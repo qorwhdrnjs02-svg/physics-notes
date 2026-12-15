@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="520" viewBox="0 0 1100 520" font-family="Noto Sans CJK KR, sans-serif" font-size="15">
+<defs>
+  <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker>
+  <marker id="arb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e9e"/></marker>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker>
+</defs>
+<rect width="1100" height="520" fill="#fff"/>
+
+<!-- ===== Panel 1 ===== -->
+<text x="20" y="28" font-weight="bold">① 실제 기관 (가역 아닐 수도)</text>
+<!-- reservoirs -->
+<g>
+  <line x1="40" y1="70" x2="130" y2="70" stroke="#222" stroke-width="3"/><text x="50" y="62">T₁</text>
+  <line x1="150" y1="70" x2="240" y2="70" stroke="#222" stroke-width="3"/><text x="160" y="62">T₂</text>
+  <line x1="260" y1="70" x2="330" y2="70" stroke="#222" stroke-width="3"/><text x="275" y="62">T₃ …</text>
+</g>
+<!-- engine -->
+<circle cx="185" cy="190" r="48" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="185" y="195" text-anchor="middle">Engine</text>
+<!-- heat arrows -->
+<line x1="85" y1="72" x2="150" y2="155" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="60" y="120">đQ₁</text>
+<line x1="195" y1="72" x2="190" y2="140" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="200" y="110">đQ₂</text>
+<line x1="295" y1="72" x2="222" y2="155" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="275" y="120">đQ₃</text>
+<!-- work -->
+<line x1="233" y1="190" x2="300" y2="190" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="305" y="195" fill="#b42318">ΔW</text>
+<text x="40" y="275" font-size="13">đQᵢ : 기관이 흡수한 열 (부호 포함, 방출이면 음수)</text>
+<text x="40" y="295" font-size="13">한 cycle: ΔU = 0 → Σ đQᵢ = ΔW</text>
+
+<!-- ===== Panel 2 ===== -->
+<text x="390" y="28" font-weight="bold">② 각 đQᵢ를 공통 저장고 T에서 작은 Carnot Cᵢ로 공급</text>
+<!-- common reservoir -->
+<line x1="400" y1="70" x2="720" y2="70" stroke="#1f4e9e" stroke-width="4"/>
+<text x="725" y="75" fill="#1f4e9e" font-weight="bold">T (공통)</text>
+<!-- three branches -->
+<g>
+  <!-- branch 1 -->
+  <line x1="450" y1="72" x2="450" y2="100" stroke="#1f4e9e" stroke-width="1.8" marker-end="url(#arb)"/>
+  <text x="458" y="92" fill="#1f4e9e" font-size="13">đQ_h¹</text>
+  <circle cx="450" cy="122" r="20" fill="#eef3fb" stroke="#1f4e9e" stroke-width="1.5"/><text x="450" y="127" text-anchor="middle" font-size="13">C₁</text>
+  <line x1="470" y1="122" x2="500" y2="122" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/><text x="503" y="127" fill="#b42318" font-size="12">đW₁</text>
+  <line x1="450" y1="142" x2="450" y2="168" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+  <rect x="425" y="170" width="50" height="16" fill="none" stroke="#222"/><text x="450" y="183" text-anchor="middle" font-size="12">T₁</text>
+  <line x1="450" y1="186" x2="520" y2="230" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="400" y="205" font-size="12">đQ₁</text>
+  <!-- branch 2 -->
+  <line x1="560" y1="72" x2="560" y2="100" stroke="#1f4e9e" stroke-width="1.8" marker-end="url(#arb)"/>
+  <text x="568" y="92" fill="#1f4e9e" font-size="13">đQ_h²</text>
+  <circle cx="560" cy="122" r="20" fill="#eef3fb" stroke="#1f4e9e" stroke-width="1.5"/><text x="560" y="127" text-anchor="middle" font-size="13">C₂</text>
+  <line x1="580" y1="122" x2="610" y2="122" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/><text x="613" y="127" fill="#b42318" font-size="12">đW₂</text>
+  <line x1="560" y1="142" x2="560" y2="168" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+  <rect x="535" y="170" width="50" height="16" fill="none" stroke="#222"/><text x="560" y="183" text-anchor="middle" font-size="12">T₂</text>
+  <line x1="560" y1="186" x2="560" y2="215" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+  <!-- branch 3 -->
+  <line x1="670" y1="72" x2="670" y2="100" stroke="#1f4e9e" stroke-width="1.8" marker-end="url(#arb)"/>
+  <text x="678" y="92" fill="#1f4e9e" font-size="13">đQ_h³</text>
+  <circle cx="670" cy="122" r="20" fill="#eef3fb" stroke="#1f4e9e" stroke-width="1.5"/><text x="670" y="127" text-anchor="middle" font-size="13">C₃</text>
+  <line x1="690" y1="122" x2="720" y2="122" stroke="#b42318" stroke-width="1.5" marker-end="url(#arr)"/><text x="723" y="127" fill="#b42318" font-size="12">đW₃</text>
+  <line x1="670" y1="142" x2="670" y2="168" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+  <rect x="645" y="170" width="50" height="16" fill="none" stroke="#222"/><text x="670" y="183" text-anchor="middle" font-size="12">T₃</text>
+  <line x1="670" y1="186" x2="600" y2="230" stroke="#222" stroke-width="1.8" marker-end="url(#ar)"/>
+</g>
+<!-- engine -->
+<circle cx="560" cy="262" r="42" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="560" y="267" text-anchor="middle">Engine</text>
+<line x1="602" y1="262" x2="660" y2="262" stroke="#b42318" stroke-width="2" marker-end="url(#arr)"/>
+<text x="665" y="267" fill="#b42318">ΔW</text>
+<text x="400" y="330" font-size="13">Tᵢ 저장고는 받은 만큼 넘김 → 알짜 0 (통과점일 뿐)</text>
+<text x="400" y="350" font-size="13">Cᵢ (Carnot, T↔Tᵢ):  đQ_hⁱ / T = đQᵢ / Tᵢ ,   đQ_hⁱ = đQᵢ + đWᵢ</text>
+
+<!-- ===== Panel 3 ===== -->
+<text x="800" y="28" font-weight="bold">③ 합성 장치 = 저장고 하나</text>
+<line x1="810" y1="70" x2="1080" y2="70" stroke="#1f4e9e" stroke-width="4"/>
+<text x="1040" y="62" fill="#1f4e9e" font-weight="bold">T</text>
+<line x1="945" y1="72" x2="945" y2="150" stroke="#1f4e9e" stroke-width="2.5" marker-end="url(#arb)"/>
+<text x="955" y="115" fill="#1f4e9e">Q_tot = Σ đQ_hⁱ</text>
+<circle cx="945" cy="215" r="62" fill="none" stroke="#b42318" stroke-width="2.5"/>
+<text x="945" y="208" text-anchor="middle" font-size="12">Engine + C₁ + C₂ + …</text>
+<text x="945" y="226" text-anchor="middle" font-size="12">+ T₁, T₂, … (알짜 0)</text>
+<line x1="1007" y1="215" x2="1070" y2="215" stroke="#b42318" stroke-width="2.5" marker-end="url(#arr)"/>
+<text x="1015" y="245" fill="#b42318">W_tot</text>
+<text x="800" y="310" font-size="13">W_tot = ΔW + Σ đWᵢ = Q_tot</text>
+<text x="800" y="330" font-size="13">저장고 하나 → 열 전부 일로?</text>
+<text x="800" y="350" font-size="13" font-weight="bold">Kelvin: W_tot ≤ 0</text>
+
+<!-- ===== bottom derivation ===== -->
+<rect x="20" y="385" width="1060" height="115" fill="#f6f6f6" stroke="#ccc"/>
+<text x="40" y="412" font-size="14">W_tot = Σ đQᵢ + Σ đWᵢ = Σ đQᵢ + Σ ( (T/Tᵢ) đQᵢ − đQᵢ ) = T · Σ đQᵢ / Tᵢ  ≤ 0</text>
+<text x="40" y="445" font-size="14">T &gt; 0 으로 나누면</text>
+<text x="330" y="447" font-size="18" font-weight="bold">Σ đQᵢ / Tᵢ ≤ 0   →   ∮ đQ / T ≤ 0</text>
+<text x="40" y="482" font-size="13" fill="#555">가역 cycle이면 거꾸로 돌려 −đQᵢ로도 성립 → 등호.  Carnot 검산: Q_h/T_h + (−Q_c)/T_c = 0</text>
+</svg>

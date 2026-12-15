@@ -1,0 +1,30 @@
+# 물리 노트 사이트 설정. Quartz 기본값에서 바꾼 것만 적는다.
+extends: default
+configuration:
+  pageTitle: 물리 노트
+  locale: ko-KR
+  analytics: null
+  baseUrl: qorwhdrnjs02-svg.github.io/physics-notes
+  theme:
+    typography:
+      header: Noto Sans KR
+      body: Noto Sans KR
+      code: IBM Plex Mono
+plugins:
+  - source: "@quartz-community/og-image"
+    enabled: false
+  - source: "@quartz-community/cname"
+    enabled: false
+  - source: "@quartz-community/explorer"
+    options:
+      folderDefaultState: open
+  - source: "@quartz-community/note-properties"
+    options:
+      hidePropertiesView: true
+  - source: "@quartz-community/tag-list"
+    enabled: true
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        GitHub: null
+        Discord Community: null
