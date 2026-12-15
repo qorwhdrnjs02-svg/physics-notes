@@ -17,7 +17,10 @@ plugins:
     enabled: false
   - source: "@quartz-community/explorer"
     options:
-      folderDefaultState: open
+      folderDefaultState: collapsed
+      sort:
+        - { by: folder, direction: desc }
+        - title
   - source: "@quartz-community/note-properties"
     options:
       hidePropertiesView: true
