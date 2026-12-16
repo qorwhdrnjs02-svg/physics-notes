@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이중슬릿과 단일 슬릿</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.15)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--mute);font-size:11px}
+.curve{fill:var(--fill);stroke:var(--a);stroke-width:2}
+.env{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:6 4}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<h2>스크린 위 세기 I / I(0) — 가로축 sin θ</h2>
+<svg id="g" viewBox="0 0 680 240" role="img" aria-label="이중슬릿 세기와 단일 슬릿 봉투"></svg>
+<div class="key"><span><i></i>폭 D인 슬릿 두 개 (실제 이중슬릿)</span><span><i class="d"></i>슬릿 하나의 회절 (봉투)</span></div>
+<div class="ctl">
+  <label for="a">슬릿 간격 a / λ</label><input id="a" type="range" min="4" max="40" step="1" value="12"><output id="ao"></output>
+  <label for="D">슬릿 폭 D / λ</label><input id="D" type="range" min="0.5" max="10" step="0.5" value="3"><output id="Do"></output>
+</div>
+<p class="read">줄무늬 간격 sin θ ≈ λ/a = <b id="f"></b> · 봉투의 첫 어두운 곳 sin θ = λ/D = <b id="m"></b> · 가운데 봉우리 안의 밝은 줄 <b id="n"></b>개</p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  var W=680,H=240,L=34,R=8,T=10,B=26,S=0.6; // 가로축 −S … S
+  function X(s){return L+(W-L-R)*(s+S)/(2*S)} function Y(v){return H-B-(H-T-B)*v}
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function sinc(x){return Math.abs(x)<1e-9?1:Math.sin(x)/x}
+  function draw(){
+    var a=+$('a').value,D=+$('D').value,g=$('g');g.textContent='';
+    g.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));g.appendChild(el('line',{class:'ax',x1:X(0),y1:T,x2:X(0),y2:H-B}));
+    [[0,'0'],[.5,'0.5'],[1,'1']].forEach(function(v){g.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));g.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    [-.6,-.3,0,.3,.6].forEach(function(v){g.appendChild(el('text',{class:'tick',x:X(v),y:H-B+15,'text-anchor':'middle'},v))});
+    var N=1200,d1='',d2='';
+    for(var i=0;i<=N;i++){var s=-S+2*S*i/N,b=Math.PI*D*s,al=Math.PI*a*s,e=sinc(b)*sinc(b),v=e*Math.cos(al)*Math.cos(al);
+      d1+=(i?'L':'M')+X(s).toFixed(1)+' '+Y(v).toFixed(1);d2+=(i?'L':'M')+X(s).toFixed(1)+' '+Y(e).toFixed(1)}
+    g.appendChild(el('path',{class:'curve',d:d1+'L'+X(S)+' '+Y(0)+'L'+X(-S)+' '+Y(0)+'Z'}));
+    g.appendChild(el('path',{class:'env',d:d2}));
+    $('ao').textContent=a;$('Do').textContent=D;$('f').textContent=(1/a).toFixed(3);$('m').textContent=D>=1/S?(1/D).toFixed(3):'화면 밖';
+    // 가운데 봉우리(|sinθ| < 1/D) 안에서 a sinθ = mλ인 m의 개수
+    $('n').textContent=2*Math.ceil(a/D-1e-9)-1;
+  }
+  $('a').addEventListener('input',draw);$('D').addEventListener('input',draw);draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

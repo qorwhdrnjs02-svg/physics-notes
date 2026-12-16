@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rayleigh 기준</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.15)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.panel{flex:1 1 320px;min-width:0}
+.panel.s{flex:0 1 200px}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:#000}
+.ax{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--mute);font-size:11px}
+.sum{fill:var(--fill);stroke:var(--a);stroke-width:2.2}
+.one{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>두 점의 상을 지나는 단면의 세기 — 가로축은 q / q₁</h2>
+    <svg id="g" viewBox="0 0 420 220" role="img" aria-label="두 Airy 무늬와 그 합"></svg>
+    <div class="key"><span><i></i>두 상의 세기 합</span><span><i class="d"></i>각 점의 Airy 무늬</span></div>
+  </div>
+  <div class="panel s">
+    <h2>초점면에서 본 모습</h2>
+    <canvas id="c" width="200" height="200"></canvas>
+  </div>
+</div>
+<div class="ctl">
+  <label for="s">두 상의 간격 Δl / q₁</label><input id="s" type="range" min="0.2" max="2" step="0.05" value="1"><output id="so"></output>
+</div>
+<p class="read">가운데 세기 ÷ 봉우리 세기 = <b id="r"></b> · <b id="v"></b></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},U1=3.8317;
+  // J1(x) = (1/π)∫₀^π cos(τ − x sin τ) dτ  (Simpson)
+  function J1(x){var n=64,h=Math.PI/n,s=0;for(var i=0;i<=n;i++){var t=i*h,f=Math.cos(t-x*Math.sin(t));s+=(i==0||i==n?1:(i%2?4:2))*f}return s*h/3/Math.PI}
+  // 미리 표로 만든다: q/q1 = 0 … 4
+  var TB=[],NT=800,QM=4;for(var i=0;i<=NT;i++){var u=U1*QM*i/NT;TB.push(u<1e-6?1:Math.pow(2*J1(u)/u,2))}
+  function airy(q){q=Math.abs(q);if(q>=QM)return 0;var p=q/QM*NT,i=Math.floor(p),f=p-i;return TB[i]*(1-f)+TB[Math.min(i+1,NT)]*f}
+  var W=420,H=220,L=34,R=8,T=10,B=26,XM=3;
+  function X(q){return L+(W-L-R)*(q+XM)/(2*XM)} function Y(v){return H-B-(H-T-B)*v/1.25}
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function draw(){
+    var s=+$('s').value,g=$('g');g.textContent='';
+    g.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    [[0,'0'],[.5,'0.5'],[1,'1']].forEach(function(v){g.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));g.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    [-3,-2,-1,0,1,2,3].forEach(function(v){g.appendChild(el('text',{class:'tick',x:X(v),y:H-B+15,'text-anchor':'middle'},v))});
+    var N=400,d0='',d1='',d2='',mx=0;
+    for(var i=0;i<=N;i++){var q=-XM+2*XM*i/N,a=airy(q+s/2),b=airy(q-s/2),v=a+b;if(v>mx)mx=v;
+      d0+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(v).toFixed(1);d1+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(a).toFixed(1);d2+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(b).toFixed(1)}
+    g.appendChild(el('path',{class:'sum',d:d0+'L'+X(XM)+' '+Y(0)+'L'+X(-XM)+' '+Y(0)+'Z'}));
+    g.appendChild(el('path',{class:'one',d:d1}));g.appendChild(el('path',{class:'one',d:d2}));
+    var r=2*airy(s/2)/mx;$('so').textContent=s.toFixed(2);$('r').textContent=r.toFixed(2);
+    $('v').textContent=Math.abs(s-1)<0.026?'Rayleigh 기준 — 겨우 둘로 구분된다':(r>0.99?'한 덩어리로 보인다':(s>1?'뚜렷이 둘로 보인다':'가운데가 조금 패인다'));
+    // 초점면 그림
+    var cv=$('c'),c=cv.getContext('2d'),n=200,im=c.createImageData(n,n),sc=6/n;
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){var qx=(x-n/2)*sc,qy=(y-n/2)*sc,I=airy(Math.hypot(qx+s/2,qy))+airy(Math.hypot(qx-s/2,qy)),k=Math.min(255,Math.round(255*Math.pow(I/1.1,0.5))),o=4*(y*n+x);
+      im.data[o]=k;im.data[o+1]=Math.round(k*0.9);im.data[o+2]=Math.round(k*0.6);im.data[o+3]=255}
+    c.putImageData(im,0,0);
+  }
+  $('s').addEventListener('input',draw);draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
