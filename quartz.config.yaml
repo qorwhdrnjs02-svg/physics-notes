@@ -18,8 +18,11 @@ plugins:
   - source: "@quartz-community/explorer"
     options:
       folderDefaultState: collapsed
+      # 맨 위에 질문함, 맨 아래에 시험이 오게 한다. 태그가 없는 항목은 뒤로 가므로,
+      # 과목 폴더에는 index.md로 태그를 붙이고 시험 폴더에는 붙이지 않는다.
       sort:
         - { by: folder, direction: desc }
+        - { by: tag, firstTagOnly: true }
         - title
   - source: "@quartz-community/note-properties"
     options:
