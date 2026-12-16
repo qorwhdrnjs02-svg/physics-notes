@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마루의 속도와 묶음의 속도</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="panel"><h2>자유 입자의 파동 묶음 (ħ = m = 1, k₀ = 5)</h2><svg id="g1" viewBox="0 0 680 230" role="img" aria-label="움직이는 파동 묶음"></svg>
+  <div class="key"><span><i></i>덮개 ±|Ψ|</span><span><i class="d"></i>실수부</span><span>● 묶음의 가운데</span><span>◆ 처음에 가운데에 있던 마루</span></div></div>
+<div class="ctl"><label for="t">시간</label><input id="t" type="range" min="0" max="6" step="0.02" value="0"><output id="to"></output></div>
+<div class="btns"><button id="play">재생</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  function pth(f,a,b,n,X,Y){var d='',i,x,y,pen=false;for(i=0;i<=n;i++){x=a+(b-a)*i/n;y=f(x);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+  function num(v,n){return (v<0?'−':'')+Math.abs(v).toFixed(n)}
+  function player(id,sl,step){var tm=null,b=$(id),s=$(sl);b.addEventListener('click',function(){if(tm){clearInterval(tm);tm=null;b.textContent='재생';b.classList.remove('on')}else{b.textContent='멈춤';b.classList.add('on');tm=setInterval(function(){var v=+s.value+step;if(v>+s.max)v=+s.min;s.value=v;draw()},40)}})}
+  var K0=5,S=1.6,X0=-4,X1=36;
+  function wave(x,t){var ta=t/(2*S*S),u=x-K0*t,den=4*S*S*(1+ta*ta),mag=Math.pow(2*Math.PI*S*S,-.25)*Math.pow(1+ta*ta,-.25)*Math.exp(-u*u/den),
+    ph=K0*(x-K0*t/2)+u*u*ta/den-.5*Math.atan(ta);return [mag,ph]}
+  function crest(t){var x=K0*t/2,i,e=1e-4;for(i=0;i<30;i++){var p=wave(x,t)[1],q=(wave(x+e,t)[1]-p)/e;x-=p/q}return x}
+  function draw(){
+    var t=+$('t').value,g=$('g1');g.textContent='';
+    var X=function(x){return 10+660*(x-X0)/(X1-X0)},Y=function(v){return 105-90*v/.55};
+    g.appendChild(el('line',{class:'ax',x1:10,y1:105,x2:670,y2:105}));
+    g.appendChild(el('path',{class:'lim',d:pth(function(x){var w=wave(x,t);return w[0]*Math.cos(w[1])},X0,X1,1400,X,Y),style:'stroke-dasharray:none;stroke-width:1;opacity:.7'}));
+    g.appendChild(el('path',{class:'curve',d:pth(function(x){return wave(x,t)[0]},X0,X1,500,X,Y)}));
+    g.appendChild(el('path',{class:'curve',d:pth(function(x){return -wave(x,t)[0]},X0,X1,500,X,Y)}));
+    var xc=K0*t,xp=crest(t),yp=Y(wave(xp,t)[0]);
+    g.appendChild(el('circle',{class:'dot',cx:X(xc),cy:Y(wave(xc,t)[0])-10,r:5}));
+    g.appendChild(el('path',{class:'dotb',d:'M'+X(xp)+' '+(yp-16)+'l6 6l-6 6l-6 -6z'}));
+    [0,10,20,30].forEach(function(x){g.appendChild(el('text',{class:'tick',x:X(x),y:216,'text-anchor':'middle'},x))});g.appendChild(el('text',{class:'tick',x:670,y:228,'text-anchor':'end'},'x'));
+    $('to').textContent=t.toFixed(2);
+    $('rd').innerHTML='묶음의 가운데 = <b>'+xc.toFixed(1)+'</b> (속도 k₀ = 5) · 마루 = <b>'+xp.toFixed(1)+'</b> (속도 k₀/2 = 2.5) · 마루는 묶음의 뒤쪽으로 밀려나고 앞쪽에서 새 마루가 생긴다. 묶음은 가면서 넓어진다';
+  }
+  $('t').addEventListener('input',draw);player('play','t',0.02);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

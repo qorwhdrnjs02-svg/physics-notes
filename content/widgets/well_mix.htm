@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정상상태 둘을 섞기</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>확률밀도 |Ψ(x,t)|²</h2><svg id="g1" viewBox="0 0 340 230" role="img" aria-label="우물 안의 확률밀도"></svg>
+    <div class="key"><span><i></i>지금의 |Ψ|²</span><span><i class="d"></i>위치의 기댓값 ⟨x⟩</span></div></div>
+  <div class="panel"><h2>두 항의 위상</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="두 항의 위상 화살표"></svg>
+    <div class="key"><span><i></i>c₁e^(−iE₁t/ħ)</span><span><i class="d"></i>c₂e^(−iE₂t/ħ)</span></div></div>
+</div>
+<div class="ctl"><label for="w">ψ₂가 섞인 비율 |c₂|²</label><input id="w" type="range" min="0" max="1" step="0.01" value="0.5"><output id="wo"></output>
+<label for="t">시간 (단위 ħ/E₁)</label><input id="t" type="range" min="0" max="6.28" step="0.02" value="0"><output id="to"></output></div>
+<div class="btns"><button id="play">재생</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  function pth(f,a,b,n,X,Y){var d='',i,x,y,pen=false;for(i=0;i<=n;i++){x=a+(b-a)*i/n;y=f(x);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+  function num(v,n){return (v<0?'−':'')+Math.abs(v).toFixed(n)}
+  function player(id,sl,step){var tm=null,b=$(id),s=$(sl);b.addEventListener('click',function(){if(tm){clearInterval(tm);tm=null;b.textContent='재생';b.classList.remove('on')}else{b.textContent='멈춤';b.classList.add('on');tm=setInterval(function(){var v=+s.value+step;if(v>+s.max)v=+s.min;s.value=v;draw()},40)}})}
+  var W=340,H=230,L=14,R=14,T=12,B=26,PI=Math.PI;
+  function draw(){
+    var w=+$('w').value,t=+$('t').value,c1=Math.sqrt(1-w),c2=Math.sqrt(w),g=$('g1'),h=$('g2');g.textContent='';h.textContent='';
+    var X=function(x){return L+(W-L-R)*x},Y=function(v){return H-B-(H-T-B)*v/4.2};
+    g.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    g.appendChild(el('line',{class:'hot',x1:L,y1:T,x2:L,y2:H-B}));g.appendChild(el('line',{class:'hot',x1:W-R,y1:T,x2:W-R,y2:H-B}));
+    var f=function(x){var a=Math.sin(PI*x),b=Math.sin(2*PI*x);return 2*(c1*c1*a*a+c2*c2*b*b+2*c1*c2*a*b*Math.cos(3*t))};
+    g.appendChild(el('path',{class:'curve',d:pth(f,0,1,160,X,Y)}));
+    var xm=.5-32/(9*PI*PI)*c1*c2*Math.cos(3*t);
+    g.appendChild(el('line',{class:'lim',x1:X(xm),y1:T,x2:X(xm),y2:H-B}));
+    g.appendChild(el('text',{class:'tick',x:L,y:H-8},'0'));g.appendChild(el('text',{class:'tick',x:W-R,y:H-8,'text-anchor':'end'},'a'));
+    var cx=170,cy=108,r=82;h.appendChild(el('circle',{class:'ax',cx:cx,cy:cy,r:r}));
+    h.appendChild(el('line',{class:'ax',x1:cx-r-8,y1:cy,x2:cx+r+8,y2:cy}));h.appendChild(el('line',{class:'ax',x1:cx,y1:cy-r-8,x2:cx,y2:cy+r+8}));
+    h.appendChild(el('line',{class:'curve',x1:cx,y1:cy,x2:cx+r*c1*Math.cos(t),y2:cy+r*c1*Math.sin(t)}));
+    h.appendChild(el('line',{class:'lim',x1:cx,y1:cy,x2:cx+r*c2*Math.cos(4*t),y2:cy+r*c2*Math.sin(4*t),style:'stroke-width:2.5'}));
+    h.appendChild(el('text',{class:'tick',x:cx,y:H-6,'text-anchor':'middle'},'두 화살표의 각도 차이가 상대 위상이다'));
+    $('wo').textContent=w.toFixed(2);$('to').textContent=t.toFixed(2);
+    var st=(w<.005||w>.995)?'정상상태 하나뿐이라 확률밀도가 멈춰 있다':'확률밀도가 각진동수 (E₂−E₁)/ħ로 출렁인다';
+    $('rd').innerHTML='⟨x⟩ = <b>'+xm.toFixed(3)+'</b> a · ⟨H⟩ = <b>'+(1+3*w).toFixed(2)+'</b> E₁ (시간에 따라 변하지 않는다) · '+st;
+  }
+  $('w').addEventListener('input',draw);$('t').addEventListener('input',draw);player('play','t',0.02);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

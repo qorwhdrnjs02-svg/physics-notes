@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에너지가 맞아야 먼 곳에서 죽는다</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>가운데에서부터 풀어 나간 ψ(ξ)</h2><svg id="g1" viewBox="0 0 340 230" role="img" aria-label="풀어 나간 파동함수"></svg></div>
+  <div class="panel"><h2>ξ = 4.5에서의 값 (K에 따라)</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="먼 곳에서의 값"></svg>
+    <div class="key"><span><i></i>0을 지나는 K가 허용되는 에너지</span></div></div>
+</div>
+<div class="btns"><button id="ev" class="on">짝함수 (a₀에서 시작)</button><button id="od">홀함수 (a₁에서 시작)</button></div>
+<div class="ctl"><label for="k">에너지 K = 2E/ħω</label><input id="k" type="range" min="0.2" max="12" step="0.01" value="4.2"><output id="ko"></output></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  function pth(f,a,b,n,X,Y){var d='',i,x,y,pen=false;for(i=0;i<=n;i++){x=a+(b-a)*i/n;y=f(x);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+  function num(v,n){return (v<0?'−':'')+Math.abs(v).toFixed(n)}
+  function player(id,sl,step){var tm=null,b=$(id),s=$(sl);b.addEventListener('click',function(){if(tm){clearInterval(tm);tm=null;b.textContent='재생';b.classList.remove('on')}else{b.textContent='멈춤';b.classList.add('on');tm=setInterval(function(){var v=+s.value+step;if(v>+s.max)v=+s.min;s.value=v;draw()},40)}})}
+  var W=340,H=230,odd=0,XM=4.5,ST=450,tab=null;
+  function solve(K,odd,keep){var h=XM/ST,y=odd?0:1,v=odd?1:0,x=0,i,out=keep?[[0,y]]:null,f=function(x,y){return (x*x-K)*y};
+    for(i=0;i<ST;i++){var k1=v,l1=f(x,y),k2=v+h*l1/2,l2=f(x+h/2,y+h*k1/2),k3=v+h*l2/2,l3=f(x+h/2,y+h*k2/2),k4=v+h*l3,l4=f(x+h,y+h*k3);
+      y+=h*(k1+2*k2+2*k3+k4)/6;v+=h*(l1+2*l2+2*l3+l4)/6;x+=h;if(keep)out.push([x,y])}return keep?out:y}
+  function table(){var i;tab=[];for(i=0;i<=236;i++){var K=.2+11.8*i/236;tab.push([K,solve(K,odd,false)])}}
+  function sq(v){return (v<0?-1:1)*Math.log(1+Math.abs(v))}
+  function draw(){
+    var K=+$('k').value,g=$('g1'),h=$('g2'),i,d='';g.textContent='';h.textContent='';if(!tab)table();
+    var X=function(x){return 170+155*x/XM},Y=function(v){return 108-92*v/2.4};
+    g.appendChild(el('line',{class:'ax',x1:10,y1:108,x2:330,y2:108}));g.appendChild(el('line',{class:'ax',x1:170,y1:10,x2:170,y2:206}));
+    var s=solve(K,odd,true),sc=1;if(odd){var m=0;s.forEach(function(p){if(p[0]<1.2)m=Math.max(m,Math.abs(p[1]))});sc=1/m}
+    var cut=s.length-1;for(i=0;i<s.length;i++)if(Math.abs(sc*s[i][1])>2.5){cut=i;break}
+    for(i=cut;i>=0;i--)d+=(d?'L':'M')+X(-s[i][0]).toFixed(1)+' '+Y((odd?-1:1)*sc*s[i][1]).toFixed(1);
+    for(i=1;i<=cut;i++)d+='L'+X(s[i][0]).toFixed(1)+' '+Y(sc*s[i][1]).toFixed(1);
+    g.appendChild(el('path',{class:'curve',d:d}));
+    if(cut<s.length-1)[1,-1].forEach(function(sg){g.appendChild(el('text',{class:'tick',x:X(sg*s[cut][0])+(sg>0?6:-6),y:Y((sg<0&&odd?-1:1)*sc*s[cut][1])+(s[cut][1]>0==(sg>0||!odd)?10:-2),'text-anchor':sg>0?'start':'end'},'발산'))});g.appendChild(el('text',{class:'tick',x:330,y:224,'text-anchor':'end'},'ξ'));
+    [-4,-2,2,4].forEach(function(x){g.appendChild(el('text',{class:'tick',x:X(x),y:122,'text-anchor':'middle'},x<0?'−'+(-x):x))});
+    var X2=function(k){return 28+300*(k-.2)/11.8},mx=0;tab.forEach(function(p){mx=Math.max(mx,Math.abs(sq(p[1])))});
+    var Y2=function(v){return 108-90*sq(v)/mx};d='';
+    h.appendChild(el('line',{class:'ax',x1:28,y1:108,x2:328,y2:108}));
+    tab.forEach(function(p,j){d+=(j?'L':'M')+X2(p[0]).toFixed(1)+' '+Y2(p[1]).toFixed(1)});h.appendChild(el('path',{class:'thin',d:d,style:'opacity:1'}));
+    for(i=1;i<=11;i+=2){var on=(i%4==1)!=!!odd;h.appendChild(el('text',{class:on?'lab':'tick',x:X2(i),y:128,'text-anchor':'middle'},i));if(on)h.appendChild(el('circle',{class:'dotb',cx:X2(i),cy:108,r:3.5}))}
+    h.appendChild(el('circle',{class:'dot',cx:X2(K),cy:Y2(solve(K,odd,false)),r:5.5}));h.appendChild(el('text',{class:'tick',x:328,y:224,'text-anchor':'end'},'K'));
+    var near=Math.round((K-(odd?3:1))/4)*4+(odd?3:1);if(near<1)near=odd?3:1;
+    $('ko').textContent=K.toFixed(2);
+    $('rd').innerHTML=(Math.abs(K-near)<.015?'K = <b>'+near+'</b>, 곧 n = <b>'+(near-1)/2+'</b>이다. 먼 곳에서 0으로 간다':'K = <b>'+K.toFixed(2)+'</b>에서는 먼 곳에서 <b>'+(solve(K,odd,false)>0?'위':'아래')+'</b>로 발산한다. 가장 가까운 허용값은 K = <b>'+near+'</b>이다')+' · 발산하는 방향이 바뀌는 사이에 허용되는 에너지가 하나 있다';
+  }
+  $('k').addEventListener('input',draw);
+  $('ev').addEventListener('click',function(){odd=0;tab=null;$('ev').classList.add('on');$('od').classList.remove('on');draw()});
+  $('od').addEventListener('click',function(){odd=1;tab=null;$('od').classList.add('on');$('ev').classList.remove('on');draw()});
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
