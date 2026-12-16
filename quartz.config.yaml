@@ -24,6 +24,21 @@ plugins:
   - source: "@quartz-community/note-properties"
     options:
       hidePropertiesView: true
+  # 그래프: 태그 점을 빼고(폴더 구조와 겹친다), 이름이 바로 보이게 하고, 점 사이를 넓힌다.
+  - source: "@quartz-community/graph"
+    options:
+      localGraph:
+        showTags: false
+        repelForce: 0.8
+        linkDistance: 40
+        opacityScale: 4
+      globalGraph:
+        showTags: false
+        enableRadial: false
+        repelForce: 1.2
+        centerForce: 0.3
+        linkDistance: 50
+        opacityScale: 2
   - source: "@quartz-community/tag-list"
     enabled: true
   - source: "@quartz-community/footer"
