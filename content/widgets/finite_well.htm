@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유한 우물의 속박 상태</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>두 곡선이 만나는 곳</h2><svg id="g1" viewBox="0 0 340 230" role="img" aria-label="그래프로 푸는 조건"></svg>
+    <div class="key"><span><i></i>tan z (짝)</span><span><i class="d"></i>−cot z (홀)</span><span>굵은 선: √((z₀/z)²−1)</span></div></div>
+  <div class="panel"><h2>우물 안의 준위</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="우물과 준위"></svg></div>
+</div>
+<div class="ctl"><label for="z">우물의 크기 z₀ = (a/ħ)√(2mV₀)</label><input id="z" type="range" min="0.3" max="8" step="0.01" value="4"><output id="zo"></output></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  function pth(f,a,b,n,X,Y){var d='',i,x,y,pen=false;for(i=0;i<=n;i++){x=a+(b-a)*i/n;y=f(x);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+  function num(v,n){return (v<0?'−':'')+Math.abs(v).toFixed(n)}
+  function player(id,sl,step){var tm=null,b=$(id),s=$(sl);b.addEventListener('click',function(){if(tm){clearInterval(tm);tm=null;b.textContent='재생';b.classList.remove('on')}else{b.textContent='멈춤';b.classList.add('on');tm=setInterval(function(){var v=+s.value+step;if(v>+s.max)v=+s.min;s.value=v;draw()},40)}})}
+  var W=340,H=230,PI=Math.PI,ZM=8.6,YM=6;
+  function rhs(z,z0){return z<z0?Math.sqrt(z0*z0/(z*z)-1):0}
+  function roots(z0){var out=[],j,a,b,i,f;for(j=0;j<12;j++){var odd=j%2,lo=j*PI/2;if(lo>=z0)break;a=lo+1e-6;b=Math.min((j+1)*PI/2-1e-6,z0);
+      f=function(z){return (odd?-1/Math.tan(z):Math.tan(z))-rhs(z,z0)};for(i=0;i<60;i++){var m=(a+b)/2;if(f(m)>0)b=m;else a=m}out.push([(a+b)/2,odd])}return out}
+  function draw(){
+    var z0=+$('z').value,g=$('g1'),h=$('g2'),j;g.textContent='';h.textContent='';
+    var X=function(z){return 26+300*z/ZM},Y=function(v){return 196-176*v/YM};
+    g.appendChild(el('line',{class:'ax',x1:26,y1:196,x2:326,y2:196}));g.appendChild(el('line',{class:'ax',x1:26,y1:20,x2:26,y2:196}));
+    for(j=0;j<6;j++){var lo=j*PI/2,hi=Math.min((j+1)*PI/2,ZM);if(lo>=ZM)break;
+      var f=j%2?function(z){var v=-1/Math.tan(z);return v>=0&&v<=YM?v:NaN}:function(z){var v=Math.tan(z);return v>=0&&v<=YM?v:NaN};
+      g.appendChild(el('path',{class:j%2?'lim':'thin',d:pth(f,lo+.002,hi-.002,160,X,Y),style:j%2?'':'opacity:1;stroke-width:1.8'}));
+      if(j)g.appendChild(el('text',{class:'tick',x:X(lo),y:210,'text-anchor':'middle'},j==1?'π/2':j==2?'π':j+'π/2'))}
+    g.appendChild(el('path',{class:'hot',d:pth(function(z){var v=rhs(z,z0);return v<=YM?v:NaN},.02,Math.min(z0,ZM),300,X,Y)}));
+    g.appendChild(el('text',{class:'lab',x:X(Math.min(z0,ZM)),y:Y(0)-6,'text-anchor':'middle'},'z₀'));g.appendChild(el('text',{class:'tick',x:326,y:224,'text-anchor':'end'},'z = la'));
+    var rs=roots(z0),ne=0,no=0;rs.forEach(function(r){var v=rhs(r[0],z0);if(v<=YM)g.appendChild(el('circle',{class:r[1]?'dotb':'dot',cx:X(r[0]),cy:Y(v),r:4.5}));if(r[1])no++;else ne++});
+    var xl=90,xr=250,yt=40,yb=196;h.appendChild(el('path',{class:'curve',d:'M20 '+yt+'L'+xl+' '+yt+'L'+xl+' '+yb+'L'+xr+' '+yb+'L'+xr+' '+yt+'L320 '+yt}));
+    h.appendChild(el('text',{class:'tick',x:24,y:yt-6},'E = 0'));h.appendChild(el('text',{class:'tick',x:24,y:yb+4},'E = −V₀'));
+    rs.forEach(function(r){var y=yb-(yb-yt)*r[0]*r[0]/(z0*z0);h.appendChild(el('line',{class:r[1]?'lim':'hot',x1:xl,y1:y,x2:xr,y2:y,style:r[1]?'stroke-width:2.5':''}));
+      h.appendChild(el('text',{class:'tick',x:xr+6,y:y+4},r[1]?'홀':'짝'))});
+    $('zo').textContent=z0.toFixed(2);
+    $('rd').innerHTML='속박 상태 <b>'+rs.length+'</b>개 (짝 <b>'+ne+'</b>, 홀 <b>'+no+'</b>) · z₀이 π/2 = 1.57을 넘을 때마다 하나씩 는다 · 가장 깊은 준위는 바닥에서 V₀의 <b>'+(100*rs[0][0]*rs[0][0]/(z0*z0)).toFixed(0)+'%</b> 높이에 있다';
+  }
+  $('z').addEventListener('input',draw);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
