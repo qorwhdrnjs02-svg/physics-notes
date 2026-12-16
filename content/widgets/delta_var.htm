@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>델타 우물의 변분</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>에너지 기댓값 (단위 mα²/ħ²)</h2><svg id="g1" viewBox="0 0 340 230" role="img" aria-label="폭에 따른 에너지"></svg>
+    <div class="key"><span><i></i>Gauss 시험함수의 ⟨H⟩</span><span><i class="d"></i>정확한 값 −0.5</span></div></div>
+  <div class="panel"><h2>파동함수의 모양</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="파동함수 비교"></svg>
+    <div class="key"><span><i></i>Gauss 시험함수</span><span><i class="d"></i>정확한 해</span></div></div>
+</div>
+<div class="ctl"><label for="b">폭을 정하는 수 b (클수록 좁다)</label><input id="b" type="range" min="0.05" max="3" step="0.01" value="1.5"><output id="bo"></output></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var W=340,H=230,L=40,Rr=8,T=10,B=28,BM=3,PI=Math.PI;
+  function h(b){return b/2-Math.sqrt(2*b/PI)}
+  function draw(){
+    var b=+$('b').value,g1=$('g1'),g2=$('g2'),i,d='';g1.textContent='';g2.textContent='';
+    var X=function(v){return L+(W-L-Rr)*v/BM},Y=function(e){return T+(H-T-B)*(.3-e)/.9};
+    g1.appendChild(el('line',{class:'ax',x1:L,y1:Y(0),x2:W-Rr,y2:Y(0)}));g1.appendChild(el('line',{class:'ax',x1:L,y1:T,x2:L,y2:H-B}));
+    [.2,0,-.2,-.4].forEach(function(e){g1.appendChild(el('text',{class:'tick',x:L-6,y:Y(e)+4,'text-anchor':'end'},e<0?'−'+(-e):e))});
+    [0,1,2,3].forEach(function(v){g1.appendChild(el('text',{class:'tick',x:X(v),y:H-B+15,'text-anchor':'middle'},v))});g1.appendChild(el('text',{class:'tick',x:W-Rr,y:H-2,'text-anchor':'end'},'b'));
+    g1.appendChild(el('line',{class:'lim',x1:L,y1:Y(-.5),x2:W-Rr,y2:Y(-.5)}));
+    for(i=1;i<=150;i++){var v=BM*i/150;d+=(i>1?'L':'M')+X(v).toFixed(1)+' '+Y(h(v)).toFixed(1)}g1.appendChild(el('path',{class:'curve',d:d}));
+    g1.appendChild(el('circle',{class:'dotb',cx:X(2/PI),cy:Y(-1/PI),r:4}));g1.appendChild(el('text',{class:'tick',x:X(2/PI)+6,y:Y(-1/PI)+14},'최소 −0.318'));
+    g1.appendChild(el('circle',{class:'dot',cx:X(b),cy:Y(h(b)),r:6}));
+    var X2=function(x){return 10+320*(x+4)/8},Y2=function(v){return H-B-(H-T-B)*v/1.25},A=Math.pow(2*b/PI,.25),d1='',d2='';
+    g2.appendChild(el('line',{class:'ax',x1:10,y1:H-B,x2:330,y2:H-B}));g2.appendChild(el('line',{class:'ax',x1:X2(0),y1:T,x2:X2(0),y2:H-B}));
+    for(i=0;i<=200;i++){var x=-4+8*i/200;d1+=(i?'L':'M')+X2(x).toFixed(1)+' '+Y2(A*Math.exp(-b*x*x)).toFixed(1);d2+=(i?'L':'M')+X2(x).toFixed(1)+' '+Y2(Math.exp(-Math.abs(x))).toFixed(1)}
+    g2.appendChild(el('path',{class:'lim',d:d2}));g2.appendChild(el('path',{class:'curve',d:d1}));
+    g2.appendChild(el('text',{class:'tick',x:330,y:H-B+15,'text-anchor':'end'},'x (단위 ħ²/mα)'));
+    $('bo').textContent=b.toFixed(2);
+    $('rd').innerHTML='⟨T⟩ = <b>'+(b/2).toFixed(3)+'</b> · ⟨V⟩ = <b>−'+Math.sqrt(2*b/PI).toFixed(3)+'</b> · ⟨H⟩ = <b>'+(h(b)<0?'−':'')+Math.abs(h(b)).toFixed(3)+'</b> · 정확한 값 −0.5보다 <b>'+(h(b)+.5).toFixed(3)+'</b>만큼 위에 있다';
+  }
+  $('b').addEventListener('input',draw);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

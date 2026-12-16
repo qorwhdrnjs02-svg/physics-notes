@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미세구조 준위</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel" style="flex-basis:520px"><h2>보어 준위에서 내려간 정도 (단위 |E₁|α²)</h2><svg id="g1" viewBox="0 0 520 250" style="max-width:560px" role="img" aria-label="미세구조 준위"></svg></div>
+</div>
+<div class="btns"><button id="k0">상대론 보정만</button><button id="k1">스핀-궤도 결합만</button><button id="k2">둘 다</button></div>
+<div class="ctl">
+  <label for="n">n</label><input id="n" type="range" min="1" max="3" step="1" value="2"><output id="no"></output>
+  <label for="s">보정을 키워 보기</label><input id="s" type="range" min="0" max="1" step="0.01" value="1"><output id="so"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var mode=2;
+  function rel(n,l){return -(4*n/(l+.5)-3)/(4*n*n*n*n)}
+  function so(n,l,j){return l?n*(j*(j+1)-l*(l+1)-.75)/(2*n*n*n*n*l*(l+.5)*(l+1)):0}
+  function fs(n,j){return -(n/(j+.5)-.75)/(n*n*n*n)}
+  function draw(){
+    var n=+$('n').value,s=+$('s').value,g=$('g1'),l,j,S=[],G=[],i;g.textContent='';
+    for(l=0;l<n;l++)[l-.5,l+.5].forEach(function(j){if(j>0)S.push({l:l,j:j,d:mode===0?rel(n,l):mode===1?so(n,l,j):fs(n,j),k:Math.round(2*j+1)})});
+    S.sort(function(a,b){return b.d-a.d});
+    S.forEach(function(t){var q=G[G.length-1];if(q&&Math.abs(q.d-t.d)<1e-9){q.k+=t.k;q.m.push(t)}else G.push({d:t.d,k:t.k,m:[t]})});
+    var mn=0,mxv=0;G.forEach(function(q){if(q.d<mn)mn=q.d;if(q.d>mxv)mxv=q.d});var span=(mxv-mn)||1,y0=40+150*mxv/span,Y=function(d){return y0-150*s*d/span};
+    g.appendChild(el('line',{class:'thin',x1:20,y1:y0,x2:120,y2:y0}));g.appendChild(el('text',{class:'tick',x:20,y:y0-8},'보어 준위 E'+['','₁','₂','₃'][n]+' ('+(2*n*n)+'개)'));
+    G.forEach(function(q){var y=Y(q.d);g.appendChild(el('line',{class:'ax',x1:120,y1:y0,x2:180,y2:y,'stroke-dasharray':'2 4'}));
+      g.appendChild(el('line',{class:'curve',x1:180,y1:y,x2:280,y2:y}));
+      var nm=q.m.map(function(t){return 'l='+t.l+(mode===0?'':', j='+fr(t.j))}).filter(function(v,i,a){return a.indexOf(v)===i}).join(' · ');
+      g.appendChild(el('text',{class:'lab',x:290,y:y+4},(q.d>0?'+':q.d<0?'−':'')+Math.abs(q.d).toFixed(4)+' · '+nm+' · '+q.k+'개'))});
+    for(i=0;i<3;i++)$('k'+i).className=i===mode?'on':'';$('no').textContent=n;$('so').textContent='×'+s.toFixed(2);
+    $('rd').innerHTML=mode===0?'운동에너지의 상대론 보정은 <b>l</b>에 따라 다르다. 모두 아래로 내려간다.':
+      mode===1?'스핀-궤도 결합은 <b>l과 j</b>에 따라 다르다. j = l+½은 올라가고 j = l−½은 내려간다. l = 0에서는 0이다.':
+      '둘을 더하면 <b>j가 같은 준위끼리 겹친다</b>. l은 사라지고 n과 j만 남는다. l = 0의 값은 앞의 두 값을 더한 것과 다르다. 수업에서 다루지 않은 항(Darwin 항)이 더 들어가서 공식과 맞는다.';
+  }
+  [0,1,2].forEach(function(i){$('k'+i).addEventListener('click',function(){mode=i;draw()})});
+  $('n').addEventListener('input',draw);$('s').addEventListener('input',draw);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
