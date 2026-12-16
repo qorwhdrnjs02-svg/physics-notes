@@ -18,6 +18,7 @@ $$
 - **연산자는 행렬**: $|v'\rangle=\hat\Omega|v\rangle$의 성분은 $v_i'=\sum_j\Omega_{ij}v_j$이다. 행렬에 열벡터를 곱한 것이다([[선형사상과 행렬]]).
 - **앞의 것과 잇기**: $c_n=\int\psi_n^*\Psi\,dx$는 $\langle\psi_n|\Psi\rangle$이다([[전개 계수와 에너지 측정]]).
 - **쓰이는 곳**: 스핀은 처음부터 성분 두 개와 $2\times2$ 행렬로 적는다([[Pauli 행렬]], [[스핀 측정]]). 섭동 행렬 $W_{ij}=\langle i|H'|j\rangle$도 이 꼴이다([[축퇴 섭동론]]).
+- **양자정보에서**: 상태를 $|\psi\rangle\langle\psi|$라는 연산자로 쓴 것이 [[밀도 연산자]]이다. 대각합 $\sum_x\langle x|A|x\rangle$은 항등 연산자 $\sum_x|x\rangle\langle x|$를 끼워 넣어 얻는다.
 
 ## 생각 흐름
 

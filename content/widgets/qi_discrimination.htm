@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직교하지 않는 두 상태의 구별</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="btns" id="modes">
+  <button data-m="min">최소 오류 구별</button>
+  <button data-m="ue">오류 없는 구별</button>
+</div>
+<div class="row">
+  <div class="panel"><h2>상태와 측정 방향 (실수 평면)</h2><svg id="g1" viewBox="0 0 340 250" role="img" aria-label="상태 벡터와 측정 방향"></svg>
+    <div class="key"><span><i></i>구별할 두 상태</span><span><i class="d"></i>측정이 고르는 방향</span></div></div>
+  <div class="panel"><h2>한 번 재었을 때 (두 상태가 반반 섞여 올 때)</h2><svg id="g2" viewBox="0 0 340 250" role="img" aria-label="결과의 확률"></svg></div>
+</div>
+<div class="ctl">
+  <label for="a">두 상태 사이 각 α</label><input id="a" type="range" min="0" max="90" step="1" value="40"><output id="ao"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  var mode=(location.hash||'').indexOf('ue')>=0?'ue':'min';
+  var cx=120,cy=150,R=110;
+  function P(th,r){r=r==null?R:r;return [cx+r*Math.cos(th),cy-r*Math.sin(th)]}
+  function arrow(g,th,cls,lab,r){var q=P(th,r);g.appendChild(el('line',{class:cls,x1:cx,y1:cy,x2:q[0],y2:q[1]}));
+    var t=P(th,(r||R)+16);g.appendChild(el('text',{class:'lab',x:t[0],y:t[1]+4,'text-anchor':'middle'},lab));}
+  function bars(g,rows){rows.forEach(function(r,j){var y=30+j*70,x0=20,w=290;
+      g.appendChild(el('text',{class:'lab',x:x0,y:y-6},r[0]));
+      g.appendChild(el('rect',{class:'ax',x:x0,y:y,width:w,height:24}));
+      g.appendChild(el('rect',{class:r[2]||'bar',x:x0,y:y,width:(w*r[1]).toFixed(1),height:24}));
+      g.appendChild(el('text',{class:'tick',x:x0+w,y:y+40,'text-anchor':'end'},r[1].toFixed(3)))});}
+  function draw(){
+    var g1=$('g1'),g2=$('g2'),a=+$('a').value*Math.PI/180;g1.textContent='';g2.textContent='';
+    [].forEach.call(document.querySelectorAll('#modes button'),function(b){b.classList.toggle('on',b.dataset.m===mode)});
+    if(mode==='ue'){cy=125;draw2(a);cy=150;return;}
+    g1.appendChild(el('path',{class:'ax',d:'M'+(cx+R)+' '+cy+' A'+R+' '+R+' 0 0 0 '+cx+' '+(cy-R),'stroke-dasharray':'3 4'}));
+    g1.appendChild(el('line',{class:'ax',x1:cx-20,y1:cy,x2:cx+R+40,y2:cy}));g1.appendChild(el('line',{class:'ax',x1:cx,y1:cy+20,x2:cx,y2:cy-R-30}));
+    g1.appendChild(el('text',{class:'tick',x:cx+R+42,y:cy+4},'|↔⟩'));g1.appendChild(el('text',{class:'tick',x:cx+6,y:cy-R-24},'|↕⟩'));
+    var rd;
+    if(mode==='min'){
+      var c=Math.PI/4;arrow(g1,c-a/2,'curve','ψ₁');arrow(g1,c+a/2,'curve','ψ₂');
+      arrow(g1,0,'lim','φ₁',R*0.9);arrow(g1,Math.PI/2,'lim','φ₂',R*0.9);
+      var ps=(1+Math.sin(a))/2;
+      bars(g2,[['맞게 고른다',ps],['틀리게 고른다',1-ps,'barb'],['모른다고 답한다',0]]);
+      rd='φ₁, φ₂는 서로 직교하고 두 상태 사이의 가운데에서 45°씩 벌어져 있다. 맞힐 확률 (1+sin α)/2 = <b>'+ps.toFixed(3)+'</b>, 틀릴 확률 <b>'+(1-ps).toFixed(3)+'</b>';
+    }
+    $('ao').textContent=$('a').value+'°';$('rd').innerHTML=rd;fit();
+  }
+  function draw2(a){
+    var g1=$('g1'),g2=$('g2');g1.textContent='';
+    g1.appendChild(el('circle',{class:'ax',cx:cx,cy:cy,r:R,'stroke-dasharray':'3 4'}));
+    g1.appendChild(el('line',{class:'ax',x1:cx-R-10,y1:cy,x2:cx+R+40,y2:cy}));g1.appendChild(el('line',{class:'ax',x1:cx,y1:cy+R+10,x2:cx,y2:cy-R-10}));
+    g1.appendChild(el('text',{class:'tick',x:cx+R+42,y:cy+4},'|↔⟩'));g1.appendChild(el('text',{class:'tick',x:cx+6,y:cy-R-2},'|↕⟩'));
+    arrow(g1,-a/2,'curve','ψ₁');arrow(g1,a/2,'curve','ψ₂');
+    // 확실한 답을 주는 방향: ψ₂에 직교하면 "확실히 ψ₁", ψ₁에 직교하면 "확실히 ψ₂"
+    arrow(g1,a/2-Math.PI/2,'lim','ψ₂⊥',R*0.85);arrow(g1,Math.PI/2-a/2,'lim','ψ₁⊥',R*0.85);
+    var ok=1-Math.cos(a);
+    bars(g2,[['확실히 맞게 고른다',ok],['틀리게 고른다',0,'barb'],['모른다고 답한다 (D1)',Math.cos(a)]]);
+    $('ao').textContent=$('a').value+'°';
+    $('rd').innerHTML='ψ₂⊥ 쪽 결과가 나오면 ψ₂일 수 없으므로 확실히 ψ₁이다. 확실히 맞힐 확률 1 − cos α = <b>'+ok.toFixed(3)+'</b>, 모를 확률 cos α = <b>'+Math.cos(a).toFixed(3)+'</b>';fit();
+  }
+  $('a').addEventListener('input',draw);
+  [].forEach.call(document.querySelectorAll('#modes button'),function(b){b.addEventListener('click',function(){mode=b.dataset.m;draw()})});
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  draw();
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
