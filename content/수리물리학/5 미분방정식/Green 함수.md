@@ -19,7 +19,7 @@ $$
 - **Fourier 공간**: $d_t\to-i\omega$이다. 강제 감쇠 진동자 $(d_t^2+2\gamma d_t+\Omega^2)G=\delta$는 $\tilde G(\omega)=1/(\Omega^2-\omega^2-2i\gamma\omega)$가 되고, 해는 $\tilde x=\tilde G\,\tilde\xi$이다.
 - **검산**: 시간 영역에서 구한 $G$를 변환한 것과, 방정식을 바로 변환해 얻은 $\tilde G$가 같아야 한다. 원인이 결과보다 앞서므로 $t<0$에서 $G=0$이다.
 - **다른 과목에서**: 빛의 전기장이 유전체의 전자를 흔드는 [[Lorentz 진동자와 복소 굴절률]]의 분모 $\omega_0^2-\omega^2-i\gamma\omega$가 감쇠 진동자의 $\tilde G(\omega)$와 같은 꼴이다(그쪽 $\gamma$가 여기 $2\gamma$). 허수부가 흡수, 실수부가 굴절률을 만든다.
-- **뒤에서**: 수리물리학 2의 편미분방정식에서 Poisson 방정식의 Green 함수로 다시 나온다.
+- **뒤에서**: 수리물리학 2의 편미분방정식에서 Poisson 방정식의 Green 함수로 다시 나온다([[Poisson 방정식과 Green 함수]]).
 
 ## 생각 흐름
 
