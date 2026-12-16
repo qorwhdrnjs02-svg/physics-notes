@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>편광 상태와 파장판</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--card:#ffffff;--x:#b3541e;--y:#2f8f6b;--e:#284b63;--a:#284b63}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--card:#1e1e21;--x:#e0a070;--y:#6cc4a0;--e:#9db6c8;--a:#7b97aa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.panel{flex:1 1 260px}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+canvas{width:100%;aspect-ratio:1;display:block;border:1px solid var(--line);border-radius:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+button{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--a)}button.on{background:var(--a);color:var(--bg);border-color:var(--a)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:8px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>빛이 오는 쪽에서 본 전기장 (선 = 합성, 점선 = 성분)</h2><canvas id="cv" width="560" height="560"></canvas></div>
+  <div class="panel"><h2>두 성분의 진동 (왼쪽 점 = 지금)</h2><canvas id="tv" width="560" height="560"></canvas></div>
+</div>
+<div class="btns" id="pre">
+  <button data-p="0,1">선편광 45°</button><button data-p="180,1">선편광 −45°</button><button data-p="-90,1">오른원 (ε = −π/2)</button><button data-p="90,1">왼원 (ε = +π/2)</button><button data-p="-60,0.6">타원</button><button id="pause">멈춤</button>
+</div>
+<div class="ctl">
+  <label for="eps">위상차 ε</label><input id="eps" type="range" min="-180" max="180" step="5" value="0"><output id="epsO"></output>
+  <label for="amp">진폭비 E₀y / E₀x</label><input id="amp" type="range" min="0" max="2" step="0.05" value="1"><output id="ampO"></output>
+</div>
+<div class="btns" id="pl">
+  <button data-d="0" class="on">파장판 없음</button><button data-d="180">반파장판 (Δφ = π)</button><button data-d="90">4분의 1 파장판 (Δφ = π/2)</button>
+</div>
+<p class="read">빠른 축 = x, 느린 축 = y. 파장판은 y 성분 위상에 Δφ를 더한다. <b id="lab"></b><br><span id="eqn"></span></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d);if(!run)draw()}
+  var $=function(i){return document.getElementById(i)},cv=$('cv'),c=cv.getContext('2d'),tv=$('tv'),g=tv.getContext('2d');
+  var t=0,d=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  document.querySelectorAll('#pre [data-p]').forEach(function(b){b.onclick=function(){var p=b.dataset.p.split(',');$('eps').value=p[0];$('amp').value=p[1];upd()}});
+  document.querySelectorAll('#pl [data-d]').forEach(function(b){b.onclick=function(){d=+b.dataset.d;document.querySelectorAll('#pl button').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
+  $('pause').onclick=function(){run=!run;this.textContent=run?'멈춤':'재생';if(run)loop()};$('pause').textContent=run?'멈춤':'재생';
+  function wrap(e){var v=((e+180)%360+360)%360-180;return v===-180?180:v}
+  function name(e,a){
+    if(a<0.01)return '수평 선편광 (y 성분 없음)';
+    if(e===0)return '선편광 — 두 성분이 같은 박자 (1·3사분면)';
+    if(e===180)return '선편광 — 두 성분이 반대 박자 (2·4사분면)';
+    if(Math.abs(a-1)<0.01&&e===-90)return '오른원편광 — 시계 방향';
+    if(Math.abs(a-1)<0.01&&e===90)return '왼원편광 — 반시계 방향';
+    return '타원편광 — '+(e<0?'시계':'반시계')+' 방향';
+  }
+  function E(){return wrap(+$('eps').value+d)}
+  function upd(){
+    $('epsO').textContent=$('eps').value+'°';$('ampO').textContent=(+$('amp').value).toFixed(2);
+    var e=E(),a=+$('amp').value,s=(e<0?'− ':'+ ')+Math.abs(e)+'°';
+    $('lab').textContent=(d?'나오는 빛: ':'')+name(e,a);
+    $('eqn').textContent=(d?"ε' = "+$('eps').value+'° + '+d+'° = '+e+'° · ':'')+'Ex = E₀x cos(kz−ωt), Ey = E₀y cos(kz−ωt '+s+')';
+    if(!run)draw();
+  }
+  function arrow(x,x0,y0,x1,y1,cl,w){x.strokeStyle=cl;x.fillStyle=cl;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();if(Math.hypot(x1-x0,y1-y0)<8)return;var an=Math.atan2(y1-y0,x1-x0),h=16;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-h*Math.cos(an-.4),y1-h*Math.sin(an-.4));x.lineTo(x1-h*Math.cos(an+.4),y1-h*Math.sin(an+.4));x.fill()}
+  function draw(){
+    var e=E()*Math.PI/180,a=+$('amp').value,R=200/Math.max(1,a),cx=280,cy=280,ln=css('--line'),mu=css('--mute'),X=css('--x'),Y=css('--y'),P=css('--e');
+    c.clearRect(0,0,560,560);c.strokeStyle=ln;c.lineWidth=2;c.beginPath();c.moveTo(30,cy);c.lineTo(530,cy);c.moveTo(cx,30);c.lineTo(cx,530);c.stroke();
+    c.fillStyle=mu;c.font='24px sans-serif';c.fillText('x',534,cy-8);c.fillText('y',cx+10,40);
+    c.strokeStyle=P;c.globalAlpha=.35;c.lineWidth=4;c.beginPath();for(var k=0;k<=240;k++){var w=k/240*2*Math.PI,x=Math.cos(w),y=a*Math.cos(w-e);k?c.lineTo(cx+R*x,cy-R*y):c.moveTo(cx+R*x,cy-R*y)}c.stroke();c.globalAlpha=1;
+    var ex=Math.cos(t),ey=a*Math.cos(t-e);c.setLineDash([8,8]);arrow(c,cx,cy,cx+R*ex,cy,X,4);arrow(c,cx,cy,cx,cy-R*ey,Y,4);c.setLineDash([]);arrow(c,cx,cy,cx+R*ex,cy-R*ey,P,6);
+    g.clearRect(0,0,560,560);var H=95/Math.max(1,a);
+    [[140,'Ex',X,1,0],[410,'Ey',Y,a,e]].forEach(function(r){var y0=r[0],cl=r[2],A=r[3],ph=r[4];g.strokeStyle=ln;g.lineWidth=2;g.beginPath();g.moveTo(60,y0);g.lineTo(545,y0);g.stroke();g.fillStyle=cl;g.font='24px sans-serif';g.fillText(r[1],6,y0+8);g.strokeStyle=cl;g.lineWidth=4;g.beginPath();for(var k=0;k<=485;k++){var v=A*Math.cos(t-(k/485)*3*Math.PI-ph);k?g.lineTo(60+k,y0-H*v):g.moveTo(60,y0-H*v)}g.stroke();g.beginPath();g.arc(60,y0-H*A*Math.cos(t-ph),9,0,7);g.fill()});
+  }
+  function loop(){draw();t+=.035;if(run)requestAnimationFrame(loop)}
+  $('eps').oninput=upd;$('amp').oninput=upd;
+  theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  upd();loop();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
