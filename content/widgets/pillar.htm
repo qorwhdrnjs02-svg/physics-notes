@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상자 속 기둥 섭동</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>위에서 본 확률밀도 · 점선 안이 기둥 (V₀)</h2><canvas id="cv" width="220" height="220" role="img" aria-label="확률밀도와 기둥"></canvas></div>
+  <div class="panel"><h2>준위가 갈라지는 모습 (1차 보정 ÷ V₀)</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="준위 갈라짐"></svg></div>
+</div>
+<div class="btns" id="bs"></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var N=220,K=64/(9*Math.PI*Math.PI),cur=0,S=Math.sin,PI=Math.PI;
+  var ST=[['바닥 (1,1,1)',function(x,y){return S(PI*x)*S(PI*y)},.25,'g'],
+          ['a (1,1,2)',function(x,y){return S(PI*x)*S(PI*y)},.25,'a'],
+          ['b (1,2,1)',function(x,y){return S(PI*x)*S(2*PI*y)},.25,''],
+          ['c (2,1,1)',function(x,y){return S(2*PI*x)*S(PI*y)},.25,''],
+          ['(b+c)/√2',function(x,y){return (S(PI*x)*S(2*PI*y)+S(2*PI*x)*S(PI*y))/Math.SQRT2},.25*(1+K),'p'],
+          ['(b−c)/√2',function(x,y){return (S(PI*x)*S(2*PI*y)-S(2*PI*x)*S(PI*y))/Math.SQRT2},.25*(1-K),'m']];
+  ST.forEach(function(s,i){var b=document.createElement('button');b.textContent=s[0];b.addEventListener('click',function(){cur=i;draw()});$('bs').appendChild(b)});
+  function draw(){
+    var s=ST[cur],cv=$('cv'),c=cv.getContext('2d'),im=c.createImageData(N,N),col=rgb('--a'),i,j,mx=0,D=new Float32Array(N*N);
+    for(j=0;j<N;j++)for(i=0;i<N;i++){var w=s[1]((i+.5)/N,(j+.5)/N);w*=w;D[j*N+i]=w;if(w>mx)mx=w}
+    for(j=0;j<N;j++)for(i=0;i<N;i++){var k=((N-1-j)*N+i)*4;im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=255*D[j*N+i]/mx}
+    c.clearRect(0,0,N,N);c.putImageData(im,0,0);c.strokeStyle=css('--b');c.setLineDash([6,4]);c.lineWidth=2;c.strokeRect(1,N/2,N/2-1,N/2-1);
+    var g=$('g2');g.textContent='';
+    function lvl(x,y,cls){g.appendChild(el('line',{class:cls,x1:x,y1:y,x2:x+80,y2:y}))}
+    function txt(x,y,t,h){g.appendChild(el('text',{class:h?'lab':'tick',x:x,y:y},t))}
+    var y1=70,sc=150,yy=function(v){return y1+sc*(.25-v)},t=s[3];
+    txt(20,18,'첫째 들뜬 준위 (3겹)');lvl(20,y1+37,'thin');txt(20,y1+55,'섭동 전');
+    [[.25*(1+K),'p','(b+c)/√2'],[.25,'a','a'],[.25*(1-K),'m','(b−c)/√2']].forEach(function(v){var h=t===v[1];
+      g.appendChild(el('line',{class:'ax',x1:100,y1:y1+37,x2:150,y2:yy(v[0]),'stroke-dasharray':'2 4'}));
+      lvl(150,yy(v[0]),h?'hot':'curve');txt(238,yy(v[0])+4,'+'+v[0].toFixed(3)+'  '+v[2],h)});
+    txt(20,170,'바닥상태 (1겹)');lvl(20,212,'thin');g.appendChild(el('line',{class:'ax',x1:100,y1:212,x2:150,y2:190,'stroke-dasharray':'2 4'}));
+    lvl(150,190,t==='g'?'hot':'curve');txt(238,194,'+0.250',t==='g');
+    Array.prototype.forEach.call($('bs').children,function(b,i){b.className=i===cur?'on':''});
+    $('rd').innerHTML='기둥 안에 있을 확률 <b>'+s[2].toFixed(3)+'</b> · '+(t?'1차 보정 <b>'+s[2].toFixed(3)+' V₀</b>':'이 상태는 좋은 상태가 아니다. b와 c가 섞여서 <b>'+(.25*(1+K)).toFixed(3)+' V₀</b>와 <b>'+(.25*(1-K)).toFixed(3)+' V₀</b>로 갈라진다');
+  }
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

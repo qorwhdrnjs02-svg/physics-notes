@@ -1,0 +1,27 @@
+---
+title: "Pauli 행렬"
+tags:
+  - 양자역학/스핀
+---
+
+> [!abstract] 요지
+> 스핀 ½의 연산자를 2×2 행렬로 쓴 것이다. 어느 축으로 재어도 결과는 $\pm\hbar/2$뿐이다.
+
+$$
+\vec S=\frac\hbar2\vec\sigma,\qquad\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad\sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\quad\sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+$$
+
+- **만드는 법**: 사다리 공식에서 $S_+|\!\downarrow\rangle=\hbar|\!\uparrow\rangle$, $S_+|\!\uparrow\rangle=0$이다. 여기서 $S_\pm$의 행렬을 적고 $S_x=\frac12(S_++S_-)$, $S_y=\frac{1}{2i}(S_+-S_-)$로 조립한다.
+- **$\sigma_i^2=1$**: 고유값이 $\pm1$뿐이다. 어느 축으로 재어도 $\pm\hbar/2$가 나온다.
+- **반교환**: $i\ne j$이면 $\sigma_i\sigma_j=-\sigma_j\sigma_i$이다.
+- **임의의 축**: 단위벡터 $\hat n$에 대해 $(\hat n\cdot\vec\sigma)^2=1$이다. $z$축에서 얻은 직관이 모든 방향에 통한다.
+- **대각합이 0**: 두 고유값의 합이 0이다. $+\hbar/2$와 $-\hbar/2$가 하나씩이다.
+- **검산**: $S^2=\frac34\hbar^2\begin{pmatrix}1&0\\0&1\end{pmatrix}$이고 $s(s+1)=\frac34$과 맞는다.
+
+**함께 볼 노트**: [[스핀 측정]] · [[각운동량의 양자화]]
+
+출처: 필기 27–28쪽
+
+---
+
+**3 스핀** 2/4 · 앞: [[스핀 ½]] · 다음: [[스핀 측정]]
