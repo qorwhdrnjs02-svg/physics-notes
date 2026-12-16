@@ -21,6 +21,10 @@ $$
 - **표면 전하가 $k\cos\theta$인 구**: 안은 $V=\frac{k}{3\epsilon_0}r\cos\theta$로 균일한 장, 밖은 $\frac{kR^3}{3\epsilon_0}\frac{\cos\theta}{r^2}$로 쌍극자 장이다(Example 3.9). [[속박 전하]]의 고르게 편극된 구와 같은 문제이다.
 - **양자역학과 같은 판단**: [[지름 방정식]]에서도 원점에서 발산하는 $\rho^{-l}$과 무한대에서 발산하는 해를 버렸다. 각도 부분은 [[구면조화함수]]와 같은 방정식이고, $m$이 정수인 이유도 같다.
 
+<iframe src="../../widgets/em_sphere_field.htm#cond" title="고른 전기장 속 도체 구 둘레의 전기장선을 보는 그림" width="100%" height="520" style="border:0" loading="lazy"></iframe>
+
+*직접 움직여 보기: Example 3.8의 도체 구이다. 전기장선이 표면에 수직으로 닿고, 유도 전하는 $\cos\theta$에 비례한다. 유전체 구로 바꾸면 [[유전체의 경계 조건]]의 Example 4.7이 된다.*
+
 ## 생각 흐름
 
 > [!quote] 내 필기에서 (Sol3 46쪽)

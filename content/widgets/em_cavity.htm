@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도체 껍질의 구멍 속 전하</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>구멍 속의 전하 q를 끌어서 옮긴다</h2>
+  <svg id="g" viewBox="0 0 520 340" role="img" aria-label="도체 껍질의 구멍 속 전하와 전기장선"></svg>
+  <div class="key"><span><i></i>전기장선</span><span>구멍 벽의 파란 테두리: 유도된 − 전하 (굵을수록 짙다)</span><span>바깥 표면의 주황 테두리: 유도된 + 전하</span></div>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 점전하들 Q = [[x, y, q], …]이 만드는 전기장 (그림의 평면 안, 1/4πε₀ = 1)
+  function field(Q,x,y){var ex=0,ey=0;for(var i=0;i<Q.length;i++){var dx=x-Q[i][0],dy=y-Q[i][1],r2=dx*dx+dy*dy,r3=r2*Math.sqrt(r2);ex+=Q[i][2]*dx/r3;ey+=Q[i][2]*dy/r3}return [ex,ey]}
+  // 전기장을 따라(s = +1) 또는 거슬러(s = −1) 한 걸음씩 가며 선을 긋는다. 다른 전하에 닿거나 ok가 거짓이 되면 멈춘다
+  function trace(Q,x,y,s,ok,h){var p=[x,y],end=-1,n,i;
+    for(n=0;n<3000;n++){var e=field(Q,x,y),m=Math.hypot(e[0],e[1]);if(m<1e-9)break;
+      var f=field(Q,x+.5*h*s*e[0]/m,y+.5*h*s*e[1]/m),fm=Math.hypot(f[0],f[1]);if(fm<1e-9)break;
+      x+=h*s*f[0]/fm;y+=h*s*f[1]/fm;
+      for(i=0;i<Q.length;i++)if(Math.hypot(x-Q[i][0],y-Q[i][1])<1.5*h){end=i;x=Q[i][0];y=Q[i][1];break}
+      p.push(x,y);if(end>=0||!ok(x,y))break}
+    return {p:p,end:end}}
+  function poly(p,PX,PY,i0,i1){var d='';for(var i=i0;i<i1;i+=2)d+=(i>i0?'L':'M')+PX(p[i]).toFixed(1)+' '+PY(p[i+1]).toFixed(1);return d}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+  // 끌어서 옮기기: 그림 좌표 (x, y)를 cb에 넘긴다
+  function drag(node,svg,cb){node.style.cursor='grab';node.style.touchAction='none';
+    node.addEventListener('pointerdown',function(e){e.preventDefault();try{node.setPointerCapture(e.pointerId)}catch(x){}
+      function mv(ev){var pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;pt=pt.matrixTransform(svg.getScreenCTM().inverse());cb(pt.x,pt.y)}
+      function up(){node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up)}
+      node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up)})}
+
+var s=70,cx=260,cy=170,R2=1.5,px=.45,py=.2,PI=Math.PI,g=$('g'),dyn=el('g',{}),hc=el('g',{});
+  function PX(x){return cx+s*x}function PY(y){return cy-s*y}
+  g.appendChild(dyn);hc.appendChild(el('circle',{r:11,class:'pos'}));hc.appendChild(el('text',{class:'sgn'},'+'));g.appendChild(hc);
+  function draw(){
+    var a=Math.hypot(px,py),ph=Math.atan2(py,px),Q=[[px,py,1]],k,n=16;dyn.textContent='';
+    if(a>.02)Q.push([px/(a*a),py/(a*a),-1/a]); // 구멍 안의 장을 맞추는 가짜 전하: 구멍 밖 R²/a에 −(R/a)q
+    var df=el('defs',{}),c2=el('clipPath',{id:'ci'});c2.appendChild(el('circle',{cx:cx,cy:cy,r:s}));df.appendChild(c2);dyn.appendChild(df);
+    dyn.appendChild(el('path',{fill:'var(--fill)','fill-rule':'evenodd',d:'M'+(cx-R2*s)+' '+cy+'a'+R2*s+' '+R2*s+' 0 1 0 '+2*R2*s+' 0a'+R2*s+' '+R2*s+' 0 1 0 '+(-2*R2*s)+' 0Z M'+(cx-s)+' '+cy+'a'+s+' '+s+' 0 1 0 '+2*s+' 0a'+s+' '+s+' 0 1 0 '+(-2*s)+' 0Z'}));
+    var ins=el('g',{'clip-path':'url(#ci)'});
+    for(k=0;k<n;k++){var t=ph+(k+.5)*2*PI/n,p=trace(Q,px+.08*Math.cos(t),py+.08*Math.sin(t),1,function(x,y){return x*x+y*y<1.02},.025).p;p.unshift(px,py);
+      ins.appendChild(el('path',{class:'fl',d:poly(p,PX,PY,0,p.length)}));var m=2*Math.floor(p.length/4*.6);
+      if(p.length>16&&m>=2)head(ins,PX(p[m]),PY(p[m+1]),p[m+2]-p[m-2],-(p[m+3]-p[m-1]),'arr',4)}
+    dyn.appendChild(ins);
+    for(k=0;k<n;k++){t=(k+.5)*2*PI/n;var c=Math.cos(t),sn=Math.sin(t);dyn.appendChild(el('line',{class:'fl',x1:PX(R2*c),y1:PY(R2*sn),x2:PX(5*c),y2:PY(5*sn)}));head(dyn,PX(2*c),PY(2*sn),c,-sn)}
+    // 구멍 벽의 유도 전하: σ ÷ (고르게 퍼졌을 때의 값) = (1 − a²)/(1 + a² − 2a cos γ)^{3/2}
+    var mx=(1+a)/((1-a)*(1-a));
+    for(k=0;k<72;k++){var t0=k*PI/36,t1=(k+1)*PI/36,ga=(t0+t1)/2-ph,ra=(1-a*a)/Math.pow(1+a*a-2*a*Math.cos(ga),1.5),wd=Math.min(11,1.6*Math.sqrt(ra));
+      dyn.appendChild(el('path',{class:'sneg','stroke-width':wd.toFixed(1),d:'M'+(cx+s*Math.cos(t0)).toFixed(1)+' '+(cy-s*Math.sin(t0)).toFixed(1)+'A'+s+' '+s+' 0 0 0 '+(cx+s*Math.cos(t1)).toFixed(1)+' '+(cy-s*Math.sin(t1)).toFixed(1)}))}
+    dyn.appendChild(el('circle',{class:'spos',cx:cx,cy:cy,r:R2*s,'stroke-width':2.5}));
+    dyn.appendChild(el('text',{class:'tick',x:cx,y:cy+s*1.25+4,'text-anchor':'middle'},'도체 (E = 0)'));
+    hc.setAttribute('transform','translate('+PX(px).toFixed(1)+' '+PY(py).toFixed(1)+')');
+    $('rd').innerHTML='전하가 구멍 가운데에서 <b>'+a.toFixed(2)+' R</b> 벗어나 있다 · 구멍 벽의 유도 전하는 합이 <b>−q</b>이고, 전하와 가까운 쪽이 고를 때의 <b>'+mx.toFixed(1)+'배</b>로 짙다 · 바깥 표면의 유도 전하는 합이 <b>+q</b>이고 언제나 고르다 · 바깥의 전기장은 전하를 어디로 옮겨도 <b>달라지지 않는다</b>. 밖에서 알 수 있는 것은 안에 q만큼의 전하가 있다는 것뿐이다.';
+  }
+  drag(hc,g,function(x,y){var X=(x-cx)/s,Y=(cy-y)/s,d=Math.hypot(X,Y);if(d>.8){X*=.8/d;Y*=.8/d}px=X;py=Y;draw()});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

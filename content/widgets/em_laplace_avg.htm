@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laplace 방정식의 평균값 성질</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>네 변의 전위를 정하면 안쪽이 정해진다 · 원을 끌어서 옮긴다</h2>
+    <div class="stack" style="max-width:330px"><canvas id="cv" width="240" height="240"></canvas><svg id="g" viewBox="0 0 240 240" role="img" aria-label="정사각형 안의 전위와 평균을 재는 원"></svg></div>
+    <div class="key"><span><i class="e"></i>등전위선 (0.25 간격, 점선은 V = 0)</span><span>주황이 높은 전위, 파랑이 낮은 전위</span></div>
+  </div>
+  <div class="panel">
+    <h2>원 둘레를 한 바퀴 돌며 잰 전위</h2>
+    <svg id="g2" viewBox="0 0 340 240" role="img" aria-label="원 둘레의 전위와 그 평균"></svg>
+    <div class="key"><span><i></i>둘레의 전위</span><span><i class="d"></i>원의 중심에서의 전위</span></div>
+  </div>
+</div>
+<div class="ctl">
+  <label for="vt">위쪽 변</label><input id="vt" type="range" min="-1" max="1" step="0.05" value="1"><output id="vto"></output>
+  <label for="vb">아래쪽 변</label><input id="vb" type="range" min="-1" max="1" step="0.05" value="0"><output id="vbo"></output>
+  <label for="vl">왼쪽 변</label><input id="vl" type="range" min="-1" max="1" step="0.05" value="0"><output id="vlo"></output>
+  <label for="vr">오른쪽 변</label><input id="vr" type="range" min="-1" max="1" step="0.05" value="-0.5"><output id="vro"></output>
+  <label for="rr">원의 반지름</label><input id="rr" type="range" min="0.05" max="0.45" step="0.01" value="0.22"><output id="rro"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  // 격자에 함수값을 담아 두고, 값이 lev인 선을 찾는다 (칸마다 변에서 부호가 바뀌는 곳을 잇는다)
+  function grid(F,xa,xb,nx,ya,yb,ny){var v=new Float64Array((nx+1)*(ny+1)),dx=(xb-xa)/nx,dy=(yb-ya)/ny,i,j;
+    for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)v[j*(nx+1)+i]=F(xa+i*dx,ya+j*dy);return {v:v,nx:nx,ny:ny,xa:xa,dx:dx,ya:ya,dy:dy}}
+  function contour(g,lev,PX,PY){var d='',w=g.nx+1,i,j,k;
+    for(j=0;j<g.ny;j++)for(i=0;i<g.nx;i++){
+      var a=g.v[j*w+i]-lev,b=g.v[j*w+i+1]-lev,c=g.v[(j+1)*w+i+1]-lev,e=g.v[(j+1)*w+i]-lev,p=[],x=g.xa+i*g.dx,y=g.ya+j*g.dy;
+      if((a<0)!==(b<0))p.push(x+g.dx*a/(a-b),y);
+      if((b<0)!==(c<0))p.push(x+g.dx,y+g.dy*b/(b-c));
+      if((e<0)!==(c<0))p.push(x+g.dx*e/(e-c),y+g.dy);
+      if((a<0)!==(e<0))p.push(x,y+g.dy*a/(a-e));
+      for(k=0;k+3<p.length;k+=4)d+='M'+PX(p[k]).toFixed(1)+' '+PY(p[k+1]).toFixed(1)+'L'+PX(p[k+2]).toFixed(1)+' '+PY(p[k+3]).toFixed(1)}
+    return d}
+  // 끌어서 옮기기: 그림 좌표 (x, y)를 cb에 넘긴다
+  function drag(node,svg,cb){node.style.cursor='grab';node.style.touchAction='none';
+    node.addEventListener('pointerdown',function(e){e.preventDefault();try{node.setPointerCapture(e.pointerId)}catch(x){}
+      function mv(ev){var pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;pt=pt.matrixTransform(svg.getScreenCTM().inverse());cb(pt.x,pt.y)}
+      function up(){node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up)}
+      node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up)})}
+  // 그래프: 축과 눈금을 그리고 좌표 변환을 돌려준다
+  function plot(svg,o){var W=o.W||340,H=o.H||220,L=o.L||38,R=16,T=10,B=28,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+    function X(x){return L+(W-L-R)*(x-x0)/(x1-x0)}function Y(y){return H-B-(H-T-B)*(y-y0)/(y1-y0)}
+    svg.appendChild(el('line',{class:'ax',x1:L,y1:T,x2:L,y2:H-B}));svg.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    (o.yt||[]).forEach(function(v){svg.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));svg.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    (o.xt||[]).forEach(function(v){svg.appendChild(el('text',{class:'tick',x:X(v[0]),y:H-B+15,'text-anchor':'middle'},v[1]))});
+    if(o.xl)svg.appendChild(el('text',{class:'tick',x:W-R,y:H-3,'text-anchor':'end'},o.xl));
+    function path(f,n){var d='',i,pen=false;n=n||160;for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x);if(y!==y){pen=false;continue}y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),y));d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+    return {X:X,Y:Y,path:path}}
+
+var N=48,w=N+1,U=new Float64Array(w*w),px=.36,py=.6,PI=Math.PI,g=$('g'),dyn=el('g',{}),hc=el('circle',{r:7,class:'dot',stroke:'var(--bg)','stroke-width':2});
+  g.appendChild(dyn);g.appendChild(hc);
+  function PX(x){return 240*x}function PY(y){return 240*(1-y)}
+  // 풀이: 안쪽 점마다 이웃 넷의 평균으로 바꾸기를 되풀이한다 (조금 넘치게 고쳐서 빨리 수렴시킨다)
+  function solve(){var t=+$('vt').value,b=+$('vb').value,l=+$('vl').value,r=+$('vr').value,i,j,n;
+    for(i=0;i<w;i++){U[i]=b;U[N*w+i]=t;U[i*w]=l;U[i*w+N]=r}
+    U[0]=(b+l)/2;U[N]=(b+r)/2;U[N*w]=(t+l)/2;U[N*w+N]=(t+r)/2;
+    for(n=0;n<260;n++)for(j=1;j<N;j++)for(i=1;i<N;i++){var k=j*w+i;U[k]+=1.88*((U[k-1]+U[k+1]+U[k-w]+U[k+w])/4-U[k])}}
+  function at(x,y){x=Math.max(0,Math.min(.99999,x))*N;y=Math.max(0,Math.min(.99999,y))*N;var i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,k=j*w+i;
+    return (U[k]*(1-fx)+U[k+1]*fx)*(1-fy)+(U[k+w]*(1-fx)+U[k+w+1]*fx)*fy}
+  function draw(){
+    var c=$('cv').getContext('2d'),im=c.createImageData(240,240),A=rgb('--a'),B=rgb('--b'),i,j,k;
+    for(j=0;j<240;j++)for(i=0;i<240;i++){var v=at((i+.5)/240,1-(j+.5)/240),C=v>0?B:A;k=(j*240+i)*4;im.data[k]=C[0];im.data[k+1]=C[1];im.data[k+2]=C[2];im.data[k+3]=Math.min(255,235*Math.abs(v))}
+    c.putImageData(im,0,0);dyn.textContent='';
+    var gr={v:U,nx:N,ny:N,xa:0,dx:1/N,ya:0,dy:1/N};
+    [-.75,-.5,-.25,.25,.5,.75].forEach(function(L){dyn.appendChild(el('path',{class:'eq',d:contour(gr,L,PX,PY)}))});
+    // V = 0인 선은 변에 붙은 칸을 빼고 찾는다 (변의 값이 꼭 0일 때 변을 따라 그어지지 않게)
+    var In=new Float64Array((N-1)*(N-1));for(j=1;j<N;j++)for(i=1;i<N;i++)In[(j-1)*(N-1)+i-1]=U[j*w+i];
+    dyn.appendChild(el('path',{class:'eq',d:contour({v:In,nx:N-2,ny:N-2,xa:1/N,dx:1/N,ya:1/N,dy:1/N},0,PX,PY),'stroke-dasharray':'4 3'}));
+    var R=+$('rr').value;px=Math.max(R+.01,Math.min(.99-R,px));py=Math.max(R+.01,Math.min(.99-R,py));
+    dyn.appendChild(el('circle',{cx:PX(px),cy:PY(py),r:240*R,fill:'none',stroke:'var(--ink)','stroke-width':1.6}));
+    hc.setAttribute('cx',PX(px));hc.setAttribute('cy',PY(py));
+    var M=120,sum=0,vals=[],lo=1e9,hi=-1e9;for(k=0;k<M;k++){var t=2*PI*k/M,v=at(px+R*Math.cos(t),py+R*Math.sin(t));vals.push(v);sum+=v}
+    var mean=sum/M,vc=at(px,py),g2=$('g2');g2.textContent='';
+    var P=plot(g2,{H:240,x:[0,360],y:[-1.1,1.1],xt:[[0,'0°'],[180,'180°'],[360,'360°']],yt:[[-1,'−1'],[0,'0'],[1,'1']],xl:'원 위의 각'});
+    g2.appendChild(el('path',{class:'curve',d:P.path(function(x){return vals[Math.round(x/360*M)%M]},M)}));
+    g2.appendChild(el('line',{class:'lim',x1:P.X(0),y1:P.Y(vc),x2:P.X(360),y2:P.Y(vc)}));
+    for(j=1;j<N;j++)for(i=1;i<N;i++){v=U[j*w+i];if(v<lo)lo=v;if(v>hi)hi=v}
+    var bs=[+$('vt').value,+$('vb').value,+$('vl').value,+$('vr').value];
+    ['vt','vb','vl','vr'].forEach(function(id,i){$(id+'o').textContent=num(bs[i])});$('rro').textContent=R.toFixed(2);
+    $('rd').innerHTML='원의 중심 <b>'+num(vc,3)+'</b> · 둘레의 평균 <b>'+num(mean,3)+'</b> · 안쪽에서 가장 큰 값 <b>'+num(hi)+'</b>, 가장 작은 값 <b>'+num(lo)+'</b> · 변에서 가장 큰 값 <b>'+num(Math.max.apply(0,bs))+'</b>, 가장 작은 값 <b>'+num(Math.min.apply(0,bs))+'</b>. 원을 어디에 두어도 중심의 값은 둘레의 평균과 같고(격자로 푼 값이라 셋째 자리에서 조금 다를 수 있다), 안쪽 값은 변의 값 사이를 벗어나지 않는다.';
+  }
+  drag(hc,g,function(x,y){px=x/240;py=1-y/240;draw()});
+  ['vt','vb','vl','vr'].forEach(function(id){$(id).addEventListener('input',function(){solve();draw()})});$('rr').addEventListener('input',draw);solve();draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

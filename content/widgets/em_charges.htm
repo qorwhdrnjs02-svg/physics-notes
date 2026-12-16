@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두 점전하의 전기장선과 등전위선</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>전하를 끌어서 옮긴다</h2>
+  <svg id="g" viewBox="0 0 560 340" role="img" aria-label="두 점전하의 전기장선과 등전위선"></svg>
+  <div class="key"><span><i></i>전기장선</span><span id="k1"><i class="e"></i>등전위선</span><span id="k2"><i class="e" style="border-top-width:2.4px"></i>V = 0</span></div>
+</div>
+<div class="ctl">
+  <label for="q1">왼쪽 전하 q₁</label><input id="q1" type="range" min="-3" max="3" step="1" value="1"><output id="o1"></output>
+  <label for="q2">오른쪽 전하 q₂</label><input id="q2" type="range" min="-3" max="3" step="1" value="-1"><output id="o2"></output>
+</div>
+<div class="btns"><button id="eq">등전위선</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 격자에 함수값을 담아 두고, 값이 lev인 선을 찾는다 (칸마다 변에서 부호가 바뀌는 곳을 잇는다)
+  function grid(F,xa,xb,nx,ya,yb,ny){var v=new Float64Array((nx+1)*(ny+1)),dx=(xb-xa)/nx,dy=(yb-ya)/ny,i,j;
+    for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)v[j*(nx+1)+i]=F(xa+i*dx,ya+j*dy);return {v:v,nx:nx,ny:ny,xa:xa,dx:dx,ya:ya,dy:dy}}
+  function contour(g,lev,PX,PY){var d='',w=g.nx+1,i,j,k;
+    for(j=0;j<g.ny;j++)for(i=0;i<g.nx;i++){
+      var a=g.v[j*w+i]-lev,b=g.v[j*w+i+1]-lev,c=g.v[(j+1)*w+i+1]-lev,e=g.v[(j+1)*w+i]-lev,p=[],x=g.xa+i*g.dx,y=g.ya+j*g.dy;
+      if((a<0)!==(b<0))p.push(x+g.dx*a/(a-b),y);
+      if((b<0)!==(c<0))p.push(x+g.dx,y+g.dy*b/(b-c));
+      if((e<0)!==(c<0))p.push(x+g.dx*e/(e-c),y+g.dy);
+      if((a<0)!==(e<0))p.push(x,y+g.dy*a/(a-e));
+      for(k=0;k+3<p.length;k+=4)d+='M'+PX(p[k]).toFixed(1)+' '+PY(p[k+1]).toFixed(1)+'L'+PX(p[k+2]).toFixed(1)+' '+PY(p[k+3]).toFixed(1)}
+    return d}
+  // 점전하들 Q = [[x, y, q], …]이 만드는 전기장 (그림의 평면 안, 1/4πε₀ = 1)
+  function field(Q,x,y){var ex=0,ey=0;for(var i=0;i<Q.length;i++){var dx=x-Q[i][0],dy=y-Q[i][1],r2=dx*dx+dy*dy,r3=r2*Math.sqrt(r2);ex+=Q[i][2]*dx/r3;ey+=Q[i][2]*dy/r3}return [ex,ey]}
+  // 전기장을 따라(s = +1) 또는 거슬러(s = −1) 한 걸음씩 가며 선을 긋는다. 다른 전하에 닿거나 ok가 거짓이 되면 멈춘다
+  function trace(Q,x,y,s,ok,h){var p=[x,y],end=-1,n,i;
+    for(n=0;n<3000;n++){var e=field(Q,x,y),m=Math.hypot(e[0],e[1]);if(m<1e-9)break;
+      var f=field(Q,x+.5*h*s*e[0]/m,y+.5*h*s*e[1]/m),fm=Math.hypot(f[0],f[1]);if(fm<1e-9)break;
+      x+=h*s*f[0]/fm;y+=h*s*f[1]/fm;
+      for(i=0;i<Q.length;i++)if(Math.hypot(x-Q[i][0],y-Q[i][1])<1.5*h){end=i;x=Q[i][0];y=Q[i][1];break}
+      p.push(x,y);if(end>=0||!ok(x,y))break}
+    return {p:p,end:end}}
+  function poly(p,PX,PY,i0,i1){var d='';for(var i=i0;i<i1;i+=2)d+=(i>i0?'L':'M')+PX(p[i]).toFixed(1)+' '+PY(p[i+1]).toFixed(1);return d}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+  // 끌어서 옮기기: 그림 좌표 (x, y)를 cb에 넘긴다
+  function drag(node,svg,cb){node.style.cursor='grab';node.style.touchAction='none';
+    node.addEventListener('pointerdown',function(e){e.preventDefault();try{node.setPointerCapture(e.pointerId)}catch(x){}
+      function mv(ev){var pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;pt=pt.matrixTransform(svg.getScreenCTM().inverse());cb(pt.x,pt.y)}
+      function up(){node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up)}
+      node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up)})}
+
+var s=70,cx=280,cy=170,P=[[-1,0],[1,0]],showEq=/eq/.test(location.hash),g=$('g'),dyn=el('g',{}),hs=[];
+  function PX(x){return cx+s*x}function PY(y){return cy-s*y}
+  g.appendChild(dyn);
+  [0,1].forEach(function(i){var c=el('g',{});c.appendChild(el('circle',{r:12}));c.appendChild(el('text',{class:'sgn'}));g.appendChild(c);hs.push(c);
+    drag(c,g,function(x,y){var o=P[1-i],X=Math.max(-3.7,Math.min(3.7,(x-cx)/s)),Y=Math.max(-2.1,Math.min(2.1,(cy-y)/s)),d=Math.hypot(X-o[0],Y-o[1]);
+      if(d<.5){if(d<1e-6){X=o[0]+.5}else{X=o[0]+(X-o[0])*.5/d;Y=o[1]+(Y-o[1])*.5/d}} // 두 전하가 겹치지 않게 한다
+      P[i][0]=X;P[i][1]=Y;draw()})});
+  function ok(x,y){return Math.abs(x)<4.4&&Math.abs(y)<2.8}
+  function draw(){
+    var q=[+$('q1').value,+$('q2').value],Q=[],i,k;dyn.textContent='';
+    for(i=0;i<2;i++)if(q[i])Q.push([P[i][0],P[i][1],q[i]]);
+    if(showEq&&Q.length){
+      var gr=grid(function(x,y){var v=0;for(var i=0;i<Q.length;i++)v+=Q[i][2]/Math.max(.02,Math.hypot(x-Q[i][0],y-Q[i][1]));return v},-4,4,128,-2.5,2.5,80);
+      [.35,.5,.7,1,1.4,2,2.8,4].forEach(function(L){dyn.appendChild(el('path',{class:'eq',d:contour(gr,L,PX,PY)+contour(gr,-L,PX,PY)}))});
+      if(q[0]*q[1]<0)dyn.appendChild(el('path',{class:'eq0',d:contour(gr,0,PX,PY)}));
+    }
+    var ax=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]);
+    Q.forEach(function(c){var n=8*Math.abs(c[2]),sn=c[2]>0?1:-1;
+      for(k=0;k<n;k++){var t=ax+(k+.5)*2*Math.PI/n,r=trace(Q,c[0]+.13*Math.cos(t),c[1]+.13*Math.sin(t),sn,ok,.04),p=r.p;
+        if(sn<0&&r.end>=0)continue; // 양전하에서 이미 그은 선이다
+        dyn.appendChild(el('path',{class:'fl',d:'M'+PX(c[0]).toFixed(1)+' '+PY(c[1]).toFixed(1)+'L'+poly(p,PX,PY,0,p.length).slice(1)}));
+        var m=2*Math.floor(Math.min(p.length/2*.4,22));
+        if(p.length>20)head(dyn,PX(p[m]),PY(p[m+1]),sn*(p[m+2]-p[m-2]),-sn*(p[m+3]-p[m-1]))}});
+    for(i=0;i<2;i++){hs[i].setAttribute('transform','translate('+PX(P[i][0]).toFixed(1)+' '+PY(P[i][1]).toFixed(1)+')');
+      hs[i].firstChild.setAttribute('class',q[i]>0?'pos':q[i]<0?'neg':'zero');hs[i].lastChild.textContent=q[i]>0?'+':q[i]<0?'−':'0'}
+    $('o1').textContent=num(q[0],0)+' q';$('o2').textContent=num(q[1],0)+' q';
+    $('eq').className=showEq?'on':'';$('k1').style.display=showEq?'':'none';$('k2').style.display=showEq&&q[0]*q[1]<0?'':'none';
+    var d=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),Qt=q[0]+q[1],t='알짜 전하 <b>'+num(Qt,0)+' q</b> · 두 전하 사이 거리 <b>'+d.toFixed(2)+'</b>';
+    if(Qt===0&&q[0])t+=' · 알짜 전하가 0이어도 장은 남는다. 쌍극자 모멘트 <b>'+(Math.abs(q[0])*d).toFixed(2)+' q</b>';
+    else if(Qt!==0&&q[0]*q[1]<0)t+=' · 큰 전하에서 나온 선의 일부만 작은 전하에서 끝나고 나머지는 멀리 나간다';
+    else if(q[0]*q[1]>0)t+=' · 두 전하 사이에 장이 0인 점이 있다';
+    if(showEq&&q[0]*q[1]<0)t+=' · 굵은 선 위에서 V = 0이지만 전기장은 0이 아니다';
+    $('rd').innerHTML=t+'. 선의 수는 전하의 크기에 비례하게 그렸다.';
+  }
+  $('q1').addEventListener('input',draw);$('q2').addEventListener('input',draw);
+  $('eq').addEventListener('click',function(){showEq=!showEq;draw()});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>경계면에서 전기장이 꺾이는 모습</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>경계면의 한 점에서 본 위아래 전기장</h2>
+    <svg id="g" viewBox="0 0 340 260" role="img" aria-label="경계면 위아래의 전기장 벡터"></svg>
+    <div class="key"><span><i></i>아래쪽 전기장</span><span><i class="e" style="border-top-width:2.5px"></i>위쪽 전기장</span><span>점선: 수직·나란한 성분</span></div>
+  </div>
+  <div class="panel">
+    <h2>아래와 위에서 견준 성분</h2>
+    <svg id="g2" viewBox="0 0 340 260" role="img" aria-label="성분별 막대"></svg>
+  </div>
+</div>
+<div class="ctl">
+  <label for="al">아래쪽 장이 수직선과 이루는 각</label><input id="al" type="range" min="0" max="85" step="1" value="40"><output id="alo"></output>
+  <label for="sf" id="sfl"></label><input id="sf" type="range" min="-2" max="2" step="0.05" value="0.6"><output id="sfo"></output>
+  <label for="e1" class="di">아래쪽 물질의 ε<sub>r</sub></label><input id="e1" class="di" type="range" min="1" max="6" step="0.1" value="1"><output id="e1o" class="di"></output>
+  <label for="e2" class="di">위쪽 물질의 ε<sub>r</sub></label><input id="e2" class="di" type="range" min="1" max="6" step="0.1" value="3"><output id="e2o" class="di"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+
+var vac=/vac/.test(location.hash),g=$('g'),PI=Math.PI,s=58,ox=170,oy=130;
+  if(vac){Array.prototype.forEach.call(document.querySelectorAll('.di'),function(n){n.style.display='none'});$('e2').value=1}else $('sf').value=0;
+  function draw(){
+    var al=+$('al').value*PI/180,sf=+$('sf').value,e1=+$('e1').value,e2=+$('e2').value,k;
+    var p1=Math.sin(al),n1=Math.cos(al),p2=p1,n2=(e1*n1+sf)/e2; // 나란한 성분은 이어지고, ε E⊥는 σ_f만큼 뛴다 (ε₀ = 1)
+    var sb=(e1-1)*n1-(e2-1)*n2;g.textContent='';
+    g.appendChild(el('rect',{x:0,y:oy,width:340,height:130,fill:'var(--fill)',opacity:vac?0:Math.min(1,(e1-1)/3)}));
+    g.appendChild(el('rect',{x:0,y:0,width:340,height:oy,fill:'var(--fill)',opacity:vac?0:Math.min(1,(e2-1)/3)}));
+    g.appendChild(el('line',{x1:0,y1:oy,x2:340,y2:oy,stroke:'var(--ink)','stroke-width':1.5}));
+    g.appendChild(el('line',{class:'ax',x1:ox,y1:6,x2:ox,y2:254,'stroke-dasharray':'2 4',stroke:'var(--mute)'}));
+    g.appendChild(el('text',{class:'tick',x:6,y:16},vac?'위':'위 (εr = '+e2.toFixed(1)+')'));g.appendChild(el('text',{class:'tick',x:6,y:252},vac?'아래':'아래 (εr = '+e1.toFixed(1)+')'));
+    var ns=Math.round(Math.abs(sf)*6);for(k=0;k<ns;k++){var x=ox+(k-(ns-1)/2)*26+13;if(Math.abs(x-ox)<8)x+=0;g.appendChild(el('text',{class:'lab',x:x,y:oy+4,'text-anchor':'middle','font-weight':700,fill:sf>0?'var(--b)':'var(--a)',style:'paint-order:stroke;stroke:var(--bg);stroke-width:3px'},sf>0?'+':'−'))}
+    // 아래쪽 벡터는 경계의 점에서 끝나고, 위쪽 벡터는 그 점에서 시작한다
+    var bx=ox-s*p1,by=oy+s*n1,tx=ox+s*p2,ty=oy-s*n2;
+    g.appendChild(el('path',{class:'ax',stroke:'var(--a)','stroke-dasharray':'3 3',d:'M'+bx+' '+by+'H'+ox}));
+    g.appendChild(el('path',{class:'ax',stroke:'var(--b)','stroke-dasharray':'3 3',d:'M'+tx+' '+ty+'H'+ox+'M'+tx+' '+ty+'V'+oy}));
+    g.appendChild(el('path',{class:'ax',stroke:'var(--a)','stroke-dasharray':'3 3',d:'M'+bx+' '+by+'V'+oy}));
+    arrow(g,bx,by,ox,oy,'vec','arr');arrow(g,ox,oy,tx,ty,'vecb','arrb');
+    var g2=$('g2'),rows=[['E 나란한 성분',p1,p2],['E 수직 성분',n1,n2]],mx=1;if(!vac)rows.push(['D 수직 성분 (ε₀ 단위)',e1*n1,e2*n2]);
+    rows.forEach(function(r){mx=Math.max(mx,Math.abs(r[1]),Math.abs(r[2]))});g2.textContent='';
+    var zx=170,sc=120/mx;g2.appendChild(el('line',{class:'ax',x1:zx,y1:10,x2:zx,y2:250,stroke:'var(--mute)'}));
+    rows.forEach(function(r,i){var y=22+i*(vac?110:80);g2.appendChild(el('text',{class:'lab',x:8,y:y},r[0]));
+      [[r[1],'아래','bar'],[r[2],'위','barb']].forEach(function(b,j){var yy=y+10+j*24,wd=Math.abs(b[0])*sc;
+        g2.appendChild(el('rect',{class:b[2],x:b[0]<0?zx-wd:zx,y:yy,width:wd.toFixed(1),height:18}));
+        g2.appendChild(el('text',{class:'tick',x:8,y:yy+13},b[1]));g2.appendChild(el('text',{class:'tick',x:b[0]<0?zx+6:zx+wd+6,y:yy+13},num(b[0])))})});
+    $('alo').textContent=Math.round(al*180/PI)+'°';$('sfo').textContent=num(sf)+' ε₀E';$('e1o').textContent=e1.toFixed(1);$('e2o').textContent=e2.toFixed(1);
+    $('sfl').innerHTML=vac?'경계의 면전하 σ':'경계의 자유 면전하 σ<sub>f</sub>';
+    var a2=Math.atan2(p2,n2)*180/PI;
+    $('rd').innerHTML='나란한 성분은 위아래가 <b>같다</b> · 수직 성분의 차 <b>'+num(n2-n1)+'</b> = '+(vac?'σ/ε₀':'(σ<sub>f</sub> + σ<sub>b</sub>)/ε₀')+
+      (vac?'':' · D 수직 성분의 차 <b>'+num(e2*n2-e1*n1)+'</b> = σ<sub>f</sub> · 경계에 생긴 속박 면전하 σ<sub>b</sub> <b>'+num(sb)+'</b>')+' · 위쪽 장이 수직선과 이루는 각 <b>'+a2.toFixed(0)+'°</b>'+
+      (!vac&&Math.abs(sf)<1e-9&&n1>1e-6?' (자유 전하가 없으면 tan θ<sub>위</sub>/tan θ<sub>아래</sub> = ε<sub>위</sub>/ε<sub>아래</sub> = '+(e2/e1).toFixed(2)+')':'')+'. 아래쪽 장의 크기를 1로 둔 값이다.';
+  }
+  ['al','sf','e1','e2'].forEach(function(id){$(id).addEventListener('input',draw)});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

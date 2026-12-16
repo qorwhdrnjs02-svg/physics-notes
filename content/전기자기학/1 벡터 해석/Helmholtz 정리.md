@@ -12,8 +12,16 @@ $$
 \nabla\cdot\vec F=0\iff\vec F=\nabla\times\vec A
 $$
 
-- **정리 1, 회전이 없는 장**(irrotational): 다음 넷은 서로 같은 말이다. $\nabla\times\vec F=0$, $\int_a^b\vec F\cdot d\vec l$이 경로에 무관하다, 닫힌 경로에서 $\oint\vec F\cdot d\vec l=0$, $\vec F=-\nabla V$.
-- **정리 2, 발산이 없는 장**(solenoidal): $\nabla\cdot\vec F=0$, $\int\vec F\cdot d\vec a$가 경계만 같으면 면에 무관하다, 닫힌 면에서 $\oint\vec F\cdot d\vec a=0$, $\vec F=\nabla\times\vec A$.
+- **정리 1, 회전이 없는 장**(irrotational): 다음 넷은 서로 같은 말이다.
+  1. 어디서나 $\nabla\times\vec F=0$이다.
+  2. $\int_a^b\vec F\cdot d\vec l$이 경로에 무관하다.
+  3. 닫힌 경로에서 $\oint\vec F\cdot d\vec l=0$이다.
+  4. $\vec F=-\nabla V$로 쓸 수 있다.
+- **정리 2, 발산이 없는 장**(solenoidal): 다음 넷도 서로 같은 말이다.
+  1. 어디서나 $\nabla\cdot\vec F=0$이다.
+  2. $\int\vec F\cdot d\vec a$가 경계만 같으면 면에 무관하다.
+  3. 닫힌 면에서 $\oint\vec F\cdot d\vec a=0$이다.
+  4. $\vec F=\nabla\times\vec A$로 쓸 수 있다.
 - **부호**: 수학에서는 $\vec F=\nabla V$로 써도 된다. 전기장의 전위일 때만 관례대로 $-$를 붙인다.
 - **정전기장**: $\nabla\times\vec E=0$이므로 정리 1에 따라 [[전위]]가 있다. 강의 2.3절이 이 정리를 다시 불러와서 전위를 정의한다.
 - **구멍이 없어야 한다**: 정리 1이 성립하려면 영역에 구멍이 없어야 한다. 수업에서 다루지 않았다. 긴 솔레노이드 바깥에서는 $\nabla\times\vec A=0$인데도 $\oint\vec A\cdot d\vec l\ne0$이다. [[솔레노이드의 벡터 퍼텐셜]]과 [[Aharonov–Bohm 효과]]가 바로 이 틈에서 나온다.

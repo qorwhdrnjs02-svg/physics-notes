@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고르게 편극된 구의 속박 전하와 장</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>양전하 구와 음전하 구를 조금 어긋나게 겹친다</h2>
+    <svg id="g1" viewBox="0 0 300 240" role="img" aria-label="어긋난 두 전하 구"></svg>
+    <div class="key"><span>겹친 곳은 중성이고, 양 끝의 초승달에만 전하가 남는다</span></div>
+  </div>
+  <div class="panel">
+    <h2 id="h2"></h2>
+    <svg id="g" viewBox="0 0 340 240" role="img" aria-label="편극된 구의 장"></svg>
+    <div class="key"><span><i></i><span id="kl"></span></span><span>테두리: 속박 면전하 σ<sub>b</sub> = P cos θ</span></div>
+  </div>
+</div>
+<div class="ctl">
+  <label for="p">편극 P (어긋난 정도)</label><input id="p" type="range" min="0" max="1" step="0.02" value="0.6"><output id="po"></output>
+</div>
+<div class="btns"><button id="fe">전기장 E</button><button id="fd">전기 변위 D</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 격자에 함수값을 담아 두고, 값이 lev인 선을 찾는다 (칸마다 변에서 부호가 바뀌는 곳을 잇는다)
+  function grid(F,xa,xb,nx,ya,yb,ny){var v=new Float64Array((nx+1)*(ny+1)),dx=(xb-xa)/nx,dy=(yb-ya)/ny,i,j;
+    for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)v[j*(nx+1)+i]=F(xa+i*dx,ya+j*dy);return {v:v,nx:nx,ny:ny,xa:xa,dx:dx,ya:ya,dy:dy}}
+  function contour(g,lev,PX,PY){var d='',w=g.nx+1,i,j,k;
+    for(j=0;j<g.ny;j++)for(i=0;i<g.nx;i++){
+      var a=g.v[j*w+i]-lev,b=g.v[j*w+i+1]-lev,c=g.v[(j+1)*w+i+1]-lev,e=g.v[(j+1)*w+i]-lev,p=[],x=g.xa+i*g.dx,y=g.ya+j*g.dy;
+      if((a<0)!==(b<0))p.push(x+g.dx*a/(a-b),y);
+      if((b<0)!==(c<0))p.push(x+g.dx,y+g.dy*b/(b-c));
+      if((e<0)!==(c<0))p.push(x+g.dx*e/(e-c),y+g.dy);
+      if((a<0)!==(e<0))p.push(x,y+g.dy*a/(a-e));
+      for(k=0;k+3<p.length;k+=4)d+='M'+PX(p[k]).toFixed(1)+' '+PY(p[k+1]).toFixed(1)+'L'+PX(p[k+2]).toFixed(1)+' '+PY(p[k+3]).toFixed(1)}
+    return d}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+
+var useD=/dfield/.test(location.hash),s=55,cx=170,cy=120,g=$('g'),PI=Math.PI,dl=.22;
+  function PX(x){return cx+s*x}function PYu(y){return cy-s*y}function PYd(y){return cy+s*y}
+  var cp='M0 0H340V240H0Z M'+(cx-s)+' '+cy+'a'+s+' '+s+' 0 1 0 '+(2*s)+' 0a'+s+' '+s+' 0 1 0 '+(-2*s)+' 0Z';
+  function draw(){
+    var P=+$('p').value,g1=$('g1'),sh=22*P,n,k;g1.textContent='';
+    g1.appendChild(el('circle',{cx:150-sh/2,cy:120,r:80,fill:'var(--a)',opacity:.45}));g1.appendChild(el('circle',{cx:150+sh/2,cy:120,r:80,fill:'var(--b)',opacity:.45}));
+    if(P>.15){g1.appendChild(el('text',{class:'lab',x:150+80+sh/2-Math.max(7,sh/2),y:124,'text-anchor':'middle','font-weight':700},'+'));g1.appendChild(el('text',{class:'lab',x:150-80-sh/2+Math.max(7,sh/2),y:124,'text-anchor':'middle','font-weight':700},'−'))}
+    arrow(g1,150-30,120,150+30,120,'vec');g1.appendChild(el('text',{class:'lab',x:150,y:108,'text-anchor':'middle'},'P'));
+    g.textContent='';
+    var df=el('defs',{}),c1=el('clipPath',{id:'co'}),c2=el('clipPath',{id:'ci'});c1.appendChild(el('path',{d:cp,'clip-rule':'evenodd'}));c2.appendChild(el('circle',{cx:cx,cy:cy,r:s}));df.appendChild(c1);df.appendChild(c2);g.appendChild(df);
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'var(--fill)'}));
+    var out=el('g',{'clip-path':'url(#co)'}),ins=el('g',{'clip-path':'url(#ci)'});
+    if(P>0){
+      // 구 밖: 쌍극자의 선속 함수 Ψ = (P/3) ρ²/r³ (R = 1, ε₀ = 1). 구 안: E는 −P/3, D는 +2P/3로 고르다
+      var go=grid(function(z,r){var R=Math.max(.3,Math.hypot(z,r));return P/3*r*r/(R*R*R)},-3.2,3.2,192,0,2.3,69),inC=useD?2*P/3:P/3,dir=useD?1:-1;
+      for(n=1;n<=12;n++){var Lv=n*n*dl*dl/6;if(Lv<P/3){out.appendChild(el('path',{class:'fl',d:contour(go,Lv,PX,PYu)+contour(go,Lv,PX,PYd)}));
+          var ro=P/(3*Lv);if(ro<2.05){head(out,PX(0),PYu(ro),-1,0);head(out,PX(0),PYd(ro),-1,0)}}
+        var ri=n*dl/Math.sqrt(3*inC);if(ri<1){var h=Math.sqrt(1-ri*ri);[1,-1].forEach(function(sn){ins.appendChild(el('line',{class:'fl',x1:PX(-h),y1:cy-sn*s*ri,x2:PX(h),y2:cy-sn*s*ri}));head(ins,PX(0),cy-sn*s*ri,dir,0)})}}
+      out.appendChild(el('line',{class:'fl',x1:0,y1:cy,x2:340,y2:cy}));head(out,PX(-2.2),cy,1,0);head(out,PX(2.2),cy,1,0);
+      ins.appendChild(el('line',{class:'fl',x1:PX(-1),y1:cy,x2:PX(1),y2:cy}));head(ins,PX(0),cy,dir,0)}
+    g.appendChild(out);g.appendChild(ins);
+    for(k=0;k<48;k++){var t0=k*PI/24,t1=(k+1)*PI/24,c=Math.cos((t0+t1)/2),wd=7*P*Math.abs(c);if(wd<.3)continue;
+      g.appendChild(el('path',{class:c>0?'spos':'sneg','stroke-width':wd.toFixed(1),d:'M'+(cx+s*Math.cos(t0)).toFixed(1)+' '+(cy-s*Math.sin(t0)).toFixed(1)+'A'+s+' '+s+' 0 0 0 '+(cx+s*Math.cos(t1)).toFixed(1)+' '+(cy-s*Math.sin(t1)).toFixed(1)}))}
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'none',stroke:'var(--mute)','stroke-width':.8}));
+    $('h2').textContent=useD?'전기 변위 D = ε₀E + P의 선':'전기장 E의 선';$('kl').textContent=useD?'D의 선':'전기장선';
+    $('po').textContent=P.toFixed(2);$('fe').className=useD?'':'on';$('fd').className=useD?'on':'';
+    $('rd').innerHTML='구 안의 전기장 <b>'+num(-P/3,3)+'</b> (= −P/3ε₀, P와 반대 방향으로 고르다) · 구 안의 D <b>'+num(2*P/3,3)+'</b> (= 2P/3) · 전체 쌍극자 모멘트 p = (4/3)πR³P. '+
+      (useD?'자유 전하가 하나도 없는데 D는 0이 아니고, 선이 시작도 끝도 없이 닫힌 고리를 이룬다. D의 발산만으로는 D가 정해지지 않는다.':'전기장선은 오른쪽의 + 속박 전하에서 나와 왼쪽의 − 속박 전하로 들어간다. 그래서 구 안에서는 P와 반대 방향이다.')+' 값은 ε₀ = 1, R = 1로 둔 것이다.';
+  }
+  $('p').addEventListener('input',draw);$('fe').addEventListener('click',function(){useD=false;draw()});$('fd').addEventListener('click',function(){useD=true;draw()});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

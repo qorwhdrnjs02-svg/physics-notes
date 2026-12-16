@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고른 전기장 속에 놓인 구</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2 id="h1"></h2>
+  <svg id="g" viewBox="0 0 560 340" role="img" aria-label="고른 전기장 속 구 둘레의 장"></svg>
+  <div class="key"><span><i></i><span id="kl"></span></span><span id="ke"><i class="e"></i>등전위선</span><span>구 테두리의 굵기와 색: 표면 전하 (주황 +, 파랑 −)</span></div>
+</div>
+<div class="ctl" id="ctl">
+  <label for="er">비유전율 ε<sub>r</sub></label><input id="er" type="range" min="1" max="20" step="0.1" value="4"><output id="ero"></output>
+</div>
+<div class="btns"><button id="m0">유전체 구</button><button id="m1">도체 구</button><button id="fe">E선</button><button id="fd">D선</button><button id="eq">등전위선</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 격자에 함수값을 담아 두고, 값이 lev인 선을 찾는다 (칸마다 변에서 부호가 바뀌는 곳을 잇는다)
+  function grid(F,xa,xb,nx,ya,yb,ny){var v=new Float64Array((nx+1)*(ny+1)),dx=(xb-xa)/nx,dy=(yb-ya)/ny,i,j;
+    for(j=0;j<=ny;j++)for(i=0;i<=nx;i++)v[j*(nx+1)+i]=F(xa+i*dx,ya+j*dy);return {v:v,nx:nx,ny:ny,xa:xa,dx:dx,ya:ya,dy:dy}}
+  function contour(g,lev,PX,PY){var d='',w=g.nx+1,i,j,k;
+    for(j=0;j<g.ny;j++)for(i=0;i<g.nx;i++){
+      var a=g.v[j*w+i]-lev,b=g.v[j*w+i+1]-lev,c=g.v[(j+1)*w+i+1]-lev,e=g.v[(j+1)*w+i]-lev,p=[],x=g.xa+i*g.dx,y=g.ya+j*g.dy;
+      if((a<0)!==(b<0))p.push(x+g.dx*a/(a-b),y);
+      if((b<0)!==(c<0))p.push(x+g.dx,y+g.dy*b/(b-c));
+      if((e<0)!==(c<0))p.push(x+g.dx*e/(e-c),y+g.dy);
+      if((a<0)!==(e<0))p.push(x,y+g.dy*a/(a-e));
+      for(k=0;k+3<p.length;k+=4)d+='M'+PX(p[k]).toFixed(1)+' '+PY(p[k+1]).toFixed(1)+'L'+PX(p[k+2]).toFixed(1)+' '+PY(p[k+3]).toFixed(1)}
+    return d}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+
+var cond=/cond/.test(location.hash),useD=false,showEq=false,s=80,cx=280,cy=170,g=$('g'),PI=Math.PI,dl=.25;
+  function PX(x){return cx+s*x}function PYu(y){return cy-s*y}function PYd(y){return cy+s*y}
+  var cp='M0 0H560V340H0Z M'+(cx-s)+' '+cy+'a'+s+' '+s+' 0 1 0 '+(2*s)+' 0a'+s+' '+s+' 0 1 0 '+(-2*s)+' 0Z';
+  function draw(){
+    var er=+$('er').value,be=cond?1:(er-1)/(er+2),Ein=cond?0:3/(er+2),inC=useD&&!cond?er*Ein:Ein,n,k,sgn;g.textContent='';
+    var df=el('defs',{}),c1=el('clipPath',{id:'co'}),c2=el('clipPath',{id:'ci'});c1.appendChild(el('path',{d:cp,'clip-rule':'evenodd'}));c2.appendChild(el('circle',{cx:cx,cy:cy,r:s}));df.appendChild(c1);df.appendChild(c2);g.appendChild(df);
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'var(--fill)'}));
+    if(showEq){ // V = −z (1 − β R³/r³) 밖, −E_안 z 안
+      var gv=grid(function(z,r){var R=Math.hypot(z,r);return R>1?-z*(1-be/(R*R*R)):-Ein*z},-3.6,3.6,180,-2.2,2.2,110),L;
+      for(L=-3.5;L<=3.5;L+=.5)g.appendChild(el('path',{class:'eq',d:contour(gv,L+1e-7,PX,PYu)}))}
+    // 축을 감싼 원판을 지나는 선속 Ψ = (ρ²/2)(1 + 2β R³/r³)이 같은 곳이 장선이다 (구 밖)
+    var go=grid(function(z,r){var R=Math.max(.3,Math.hypot(z,r));return r*r/2*(1+2*be/(R*R*R))},-3.6,3.6,216,0,2.25,68),out=el('g',{'clip-path':'url(#co)'}),ins=el('g',{'clip-path':'url(#ci)'});
+    function Eout(z,r){var R=Math.hypot(z,r),c=z/R,m=be/(R*R*R);return [1+m*(3*c*c-1),m*3*c*r/R]}
+    for(n=1;n<=9;n++){var Lv=n*n*dl*dl/2;out.appendChild(el('path',{class:'fl',d:contour(go,Lv,PX,PYu)+contour(go,Lv,PX,PYd)}));
+      [-2.9,2.9].forEach(function(z){var a=0,b=2.25,i,R;for(i=0;i<40;i++){var m=(a+b)/2;R=Math.hypot(z,m);if(m*m/2*(1+2*be/(R*R*R))<Lv)a=m;else b=m}
+        if(a<2.05){var e=Eout(z,a);head(out,PX(z),PYu(a),e[0],-e[1]);head(out,PX(z),PYd(a),e[0],e[1])}});
+      if(inC>0){var ri=n*dl/Math.sqrt(inC);if(ri<1){var h=Math.sqrt(1-ri*ri);[1,-1].forEach(function(sn){ins.appendChild(el('line',{class:'fl',x1:PX(-h),y1:cy-sn*s*ri,x2:PX(h),y2:cy-sn*s*ri}));head(ins,PX(0),cy-sn*s*ri,1,0)})}}}
+    out.appendChild(el('line',{class:'fl',x1:0,y1:cy,x2:560,y2:cy}));head(out,PX(-2.9),cy,1,0);head(out,PX(2.9),cy,1,0);
+    if(inC>0){ins.appendChild(el('line',{class:'fl',x1:PX(-1),y1:cy,x2:PX(1),y2:cy}));head(ins,PX(0),cy,1,0)}
+    g.appendChild(out);g.appendChild(ins);
+    // 표면 전하 σ ∝ 3β cosθ
+    for(k=0;k<48;k++){var t0=k*PI/24,t1=(k+1)*PI/24,c=Math.cos((t0+t1)/2),wd=7*be*Math.abs(c);if(wd<.3)continue;
+      g.appendChild(el('path',{class:c>0?'spos':'sneg','stroke-width':wd.toFixed(1),d:'M'+(cx+s*Math.cos(t0)).toFixed(1)+' '+(cy-s*Math.sin(t0)).toFixed(1)+'A'+s+' '+s+' 0 0 0 '+(cx+s*Math.cos(t1)).toFixed(1)+' '+(cy-s*Math.sin(t1)).toFixed(1)}))}
+    g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'none',stroke:'var(--mute)','stroke-width':.8}));
+    $('h1').textContent='왼쪽에서 오른쪽으로 고른 장 E₀를 걸었다 · '+(cond?'대전되지 않은 도체 구':'선형 유전체 구');
+    $('kl').textContent=useD&&!cond?'전기 변위 D의 선 (표면에서 끊기지 않는다)':'전기장선';$('ke').style.display=showEq?'':'none';
+    $('ctl').style.display=cond?'none':'';$('ero').textContent=er.toFixed(1);
+    $('m0').className=cond?'':'on';$('m1').className=cond?'on':'';$('fe').className=useD&&!cond?'':'on';$('fd').className=useD&&!cond?'on':'';$('fd').disabled=cond;$('eq').className=showEq?'on':'';
+    $('rd').innerHTML=(cond?'구 안의 전기장 <b>0</b> · 유도 전하 σ = 3ε₀E₀ cos θ, 가장 큰 곳 <b>3.00 ε₀E₀</b> · 전기장선은 표면에 수직으로 닿아 유도 전하에서 끝난다. 구 전체가 등전위이다'
+      :'구 안의 전기장 <b>'+Ein.toFixed(3)+' E₀</b> = 3E₀/(ε<sub>r</sub> + 2), 고르다 · 속박 전하가 가장 큰 곳 <b>'+(3*be).toFixed(2)+' ε₀E₀</b> · '+(useD?'D의 수직 성분이 이어지므로 선이 끊기지 않고 구 쪽으로 모인다':'전기장선 일부가 표면의 속박 전하에서 끝나서 안쪽 선이 성기다'))+
+      ' · 밖에서는 고른 장에 쌍극자 p = <b>'+be.toFixed(3)+'</b> × 4πε₀R³E₀의 장이 더해진다.'+(cond?'':' ε<sub>r</sub>를 키우면 도체 구에 가까워진다.');
+  }
+  $('er').addEventListener('input',draw);$('m0').addEventListener('click',function(){cond=false;draw()});$('m1').addEventListener('click',function(){cond=true;draw()});
+  $('fe').addEventListener('click',function(){useD=false;draw()});$('fd').addEventListener('click',function(){useD=true;draw()});$('eq').addEventListener('click',function(){showEq=!showEq;draw()});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

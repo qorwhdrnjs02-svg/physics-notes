@@ -16,6 +16,10 @@ $$
 - **언제 쓰나**(강의 자료의 조언): 구, 원통, 평면처럼 대칭이 있을 때만 $\oint\vec D\cdot d\vec a$로 바로 구한다. 대칭이 없으면 다른 방법을 쓴다.
 - **경계 조건**: $D^\perp_{\text{위}}-D^\perp_{\text{아래}}=\sigma_f$, $\vec D^\parallel_{\text{위}}-\vec D^\parallel_{\text{아래}}=\vec P^\parallel_{\text{위}}-\vec P^\parallel_{\text{아래}}$이다. [[유전체의 경계 조건]]에서 이어진다.
 
+<iframe src="../../widgets/em_polarized.htm#dfield" title="고르게 편극된 구의 전기 변위를 보는 그림" width="100%" height="480" style="border:0" loading="lazy"></iframe>
+
+*직접 움직여 보기: 자유 전하가 없는 편극된 구이다. $\nabla\cdot\vec D=0$이지만 $\vec D$는 0이 아니고 선이 닫힌 고리를 이룬다. 전기장 $\vec E$로 바꾸어 보면 선이 속박 전하에서 시작하고 끝난다.*
+
 ## 생각 흐름
 
 > [!quote] 내 필기에서 (Sol3 82쪽)

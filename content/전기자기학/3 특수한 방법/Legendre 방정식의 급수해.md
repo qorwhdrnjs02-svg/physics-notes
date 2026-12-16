@@ -60,7 +60,12 @@ $$
 **지금 정리**: 발산하는 곳은 $\theta=0,\pi$, 곧 $z$축 위이다. 거기서도 전위는 유한해야 하므로 급수가 끊겨야 하고, 그 조건이 $l=0,1,2,\dots$이다.
 
 > [!quote] 내 필기에서 (Sol3 52쪽)
-> → Legendre Polynomial 역시 functional basis 이므로 $P_l(x)$ { A complete set of functions, Orthogonality Condition $\int_{-1}^{+1}P_l(x)P_{l'}(x)dx$ = 0 (if $l\ne l'$), $\frac{2}{2l+1}$ (if $l=l'$) } 정규화 상수가 "$\frac{2}{2l+1}$"
+> → Legendre Polynomial 역시 functional basis 이므로 $P_l(x)$
+>
+> - A complete set of functions
+> - Orthogonality Condition $\int_{-1}^{+1}P_l(x)P_{l'}(x)dx$ = 0 (if $l\ne l'$), $\frac{2}{2l+1}$ (if $l=l'$)
+>
+> 정규화 상수가 "$\frac{2}{2l+1}$"
 >
 > \* Legendre differential E.Q의 Solution을 Series solution으로 구했을 때, Convergent Condition이 $|x|\le1$ 일 때
 >
