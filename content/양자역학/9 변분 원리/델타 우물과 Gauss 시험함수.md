@@ -18,6 +18,10 @@ $$
 - **Gauss 적분**: $\int_{-\infty}^{\infty}e^{-2bx^2}dx=\sqrt{\frac{\pi}{2b}}$를 쓴다.
 - **모양의 차이**: 정확한 해 $e^{-\kappa|x|}$는 원점에서 꺾이고 Gauss 함수는 매끈하다. 모양이 달라도 에너지는 꽤 가깝게 나온다.
 
+<iframe src="../../widgets/delta_var.htm" title="Gauss 시험함수의 폭을 바꾸며 에너지를 보는 그림" width="100%" height="440" style="border:0" loading="lazy"></iframe>
+
+*직접 움직여 보기: 폭을 어떻게 바꾸어도 정확한 값 아래로 내려가지 않는다. 가장 낮은 점이 가장 좋은 추정이다.*
+
 **함께 볼 노트**: [[변분 원리]] · [[헬륨의 바닥상태]]
 
 출처: 필기 94–96쪽

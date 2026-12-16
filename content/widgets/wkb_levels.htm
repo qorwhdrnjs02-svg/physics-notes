@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WKB 양자화</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>퍼텐셜, WKB 준위, WKB 파동함수</h2><svg id="g1" viewBox="0 0 340 250" role="img" aria-label="퍼텐셜과 준위"></svg></div>
+  <div class="panel"><h2 id="h2"></h2><svg id="g2" viewBox="0 0 340 250" role="img" aria-label="WKB와 정확한 값"></svg></div>
+</div>
+<div class="btns" id="bs"></div>
+<div class="ctl"><label for="n">n</label><input id="n" type="range" min="1" max="6" step="1" value="3"><output id="no"></output></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var W=340,H=250,L=14,Rr=8,T=10,B=22,cur=3,q=Math.sqrt,AZ=[2.33811,4.08795,5.52056,6.78671,7.94413,9.02265];
+  var PT=[{nm:'무한 우물',k:0,xa:-.15,xb:1.15,em:40,V:function(x){return x<0||x>1?1e9:0},w:function(n){return n*n},ex:function(n){return n*n},tp:function(E){return [0,1]},p:function(x,E){return q(E)},lw:1,un:'π²ħ²/2ma²'},
+          {nm:'반쪽 조화진동자',k:1,xa:-.4,xb:5.4,em:13,V:function(x){return x<0?1e9:x*x/2},w:function(n){return 2*n-.5},ex:function(n){return 2*n-.5},tp:function(E){return [0,q(2*E)]},p:function(x,E){return q(Math.max(0,2*E-x*x))},lw:1,un:'ħω'},
+          {nm:'조화진동자',k:2,xa:-4.2,xb:4.2,em:6.6,V:function(x){return x*x/2},w:function(n){return n-.5},ex:function(n){return n-.5},tp:function(E){return [-q(2*E),q(2*E)]},p:function(x,E){return q(Math.max(0,2*E-x*x))},lw:0,un:'ħω'},
+          {nm:'바닥에서 튀는 공',k:1,xa:-.8,xb:10.6,em:10.4,V:function(x){return x<0?1e9:x},w:function(n){return Math.pow(1.5*Math.PI*(n-.25),2/3)},ex:function(n){return AZ[n-1]},tp:function(E){return [0,E]},p:function(x,E){return q(Math.max(0,E-x))},lw:1,un:'mg²ħ²/2의 세제곱근'}];
+  PT.forEach(function(s,i){var b=document.createElement('button');b.textContent=s.nm;b.addEventListener('click',function(){cur=i;draw()});$('bs').appendChild(b)});
+  function draw(){
+    var P=PT[cur],n=+$('n').value,g1=$('g1'),g2=$('g2'),i,k,d='',pen=false;g1.textContent='';g2.textContent='';
+    var X=function(x){return L+(W-L-Rr)*(x-P.xa)/(P.xb-P.xa)},Y=function(e){return H-B-(H-T-B)*e/P.em};
+    for(i=0;i<=300;i++){var x=P.xa+(P.xb-P.xa)*i/300,v=P.V(x);if(v>P.em){if(pen)d+='L'+X(x).toFixed(1)+' '+Y(P.em).toFixed(1);pen=false;continue}
+      if(!pen&&i>0&&P.V(P.xa+(P.xb-P.xa)*(i-1)/300)>P.em)d+='M'+X(x).toFixed(1)+' '+Y(P.em).toFixed(1)+'L'+X(x).toFixed(1)+' '+Y(v).toFixed(1);else d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(v).toFixed(1);pen=true}
+    g1.appendChild(el('path',{class:'ax',d:d,style:'stroke:var(--mute);stroke-width:1.5'}));
+    for(k=1;k<=6;k++){var E=P.w(k),t=P.tp(E);g1.appendChild(el('line',{class:k===n?'lim':'ax',x1:X(t[0]),y1:Y(E),x2:X(t[1]),y2:Y(E)}))}
+    var E=P.w(n),t=P.tp(E),M=400,ph=0,dx=(t[1]-t[0])/M,pm=0,xs=[],ps=[];
+    for(i=0;i<=M;i++){var x=t[0]+dx*i,p=P.p(x,E);xs.push(x);ps.push(p);if(p>pm)pm=p}
+    var amp=Math.min(16,(H-T-B)*.9/P.em*(n<6?(P.w(n+1)-E):(E-P.w(n-1)))*.5+6),dw='',pp=ps[0];pen=false;
+    for(i=0;i<=M;i++){if(i)ph+=.5*(ps[i]+ps[i-1])*dx;var a=ps[i]>1e-6?Math.sin(ph*(cur===0?Math.PI:1)+(P.lw?0:Math.PI/4))*q(pm/ps[i]):9;if(Math.abs(a)>2.6){pen=false;continue}
+      dw+=(pen?'L':'M')+X(xs[i]).toFixed(1)+' '+(Y(E)-amp*a/1.6).toFixed(1);pen=true}
+    g1.appendChild(el('path',{class:'curve',d:dw,style:'stroke-width:1.8'}));
+    t.forEach(function(x){g1.appendChild(el('circle',{class:'dotb',cx:X(x),cy:Y(E),r:3.5}))});
+    $('h2').textContent='에너지 비교 (단위 '+P.un+')';
+    ['n','WKB','정확한 값','차이'].forEach(function(s,i){g2.appendChild(el('text',{class:'tick',x:[30,110,200,300][i],y:18,'text-anchor':'end'},s))});
+    for(k=1;k<=6;k++){var a=P.w(k),b=P.ex(k),y=18+k*32,h=k===n,c=h?'lab':'tick';
+      if(h)g2.appendChild(el('rect',{x:8,y:y-18,width:310,height:26,fill:css('--fill')}));
+      [k,a.toFixed(3),b.toFixed(3),(Math.abs(a-b)<5e-4?'0':((a-b)/b*100).toFixed(2)+'%')].forEach(function(s,i){g2.appendChild(el('text',{class:c,x:[30,110,200,300][i],y:y,'text-anchor':'end'},String(s).replace('-','−')))})}
+    Array.prototype.forEach.call($('bs').children,function(b,i){b.className=i===cur?'on':''});$('no').textContent=n;
+    $('rd').innerHTML='비스듬한 전환점 <b>'+P.k+'개</b> → 조건 (1/ħ)∫p dx = <b>'+(P.k?'(n − '+['','¼','½'][P.k]+')π':'nπ')+'</b> · '+
+      (cur===3?'n이 커질수록 차이가 줄어든다.':cur===0?'벽이 수직이어서 WKB가 정확하다.':'조화진동자 꼴에서는 WKB 준위가 정확한 값과 같다.')+' 파동함수는 전환점 가까이에서 진폭이 커지고, 거기서는 믿을 수 없다.';
+  }
+  $('n').addEventListener('input',draw);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
