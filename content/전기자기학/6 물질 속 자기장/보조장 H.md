@@ -24,7 +24,7 @@ $$
   - $H^\perp_{\text{위}}-H^\perp_{\text{아래}}=-\left(M^\perp_{\text{위}}-M^\perp_{\text{아래}}\right)$
   - $\vec H^\parallel_{\text{위}}-\vec H^\parallel_{\text{아래}}=\vec K_f\times\hat n$
 - **자유 전류가 없는 곳에서**: $\nabla\times\vec H=0$이므로 $\vec H=-\nabla W$로 쓸 수 있고, $\nabla^2W=\nabla\cdot\vec M$이 된다. 정전기학의 Poisson 방정식과 같아서 3장의 방법을 그대로 쓴다(Problem 6.15).
-- **공동 속의 장 (Problem 6.13)**: 자성체에 구멍을 파는 것은 그 자리에 $-\vec M$인 물체를 겹쳐 놓는 것과 같다.
+- **공동 속의 장 (Problem 6.13)**: 자성체에 구멍을 파는 것은 그 자리에 $-\vec M$인 물체를 겹쳐 놓는 것과 같다. 아래 표의 $\vec B_0$, $\vec H_0$는 구멍을 파기 전 그 자리의 장이고, 구멍의 중심에서의 값이다.
 
 | 구멍의 모양 | $\vec B$ | $\vec H$ |
 | --- | --- | --- |
@@ -37,6 +37,8 @@ $$
 *직접 움직여 보기: 자유 전류가 하나도 없는데도 $\vec H$는 0이 아니다. 구 안에서 $\vec H=-\frac13\vec M$이고, 장선은 표면의 "자기 전하" $\vec M\cdot\hat n$에서 나와 반대쪽으로 들어간다.*
 
 ## 생각 흐름
+
+Example 6.2는 자유 전류 $I$가 고르게 흐르는 긴 구리 원기둥의 안팎에서 $\vec H$를 구하는 예제이다. 구리는 약한 반자성체여서 자화가 있다.
 
 > [!quote] 내 필기에서 (Sol6 4쪽, Example 6.2)
 > \*$H$를 구할 때는 $I_{f\text{enc}}$ ('자유전류')에만 신경쓰면된다.

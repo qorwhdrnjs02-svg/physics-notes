@@ -18,7 +18,7 @@ $$
   - 무한 평면 대칭: 납작한 상자로 잡는다. 윗면과 아랫면만 남는다.
 - **안 세는 면**: $\vec E\cdot\hat n=0$인 면은 선속에 들어가지 않는다(Example 2.4의 원통 양 끝).
 - **$\rho$, $\sigma$, $\lambda$ 읽기**: 부피 전하인지, 껍질인지, 선인지에 따라 $Q_{\text{enc}}$를 구하는 적분이 달라진다.
-- **고르게 대전된 구**: 밖에서는 점전하와 같고, 안에서는 $\vec E=\frac{1}{4\pi\epsilon_0}\frac{q}{R^3}\vec r$로 중심에서 0이다.
+- **고르게 대전된 구**: 반지름 $R$, 전하 $q$인 속이 찬 구이다. 밖에서는 점전하와 같고, 안에서는 $\vec E=\frac{1}{4\pi\epsilon_0}\frac{q}{R^3}\vec r$로 중심에서 0이다.
 - **두 평행판**: 바깥은 0, 사이는 $\sigma/\epsilon_0$이다(Example 2.6).
 
 <iframe src="../../widgets/em_gauss.htm" title="Gauss 면을 키우며 구의 전기장과 전위를 보는 그림" width="100%" height="470" style="border:0" loading="lazy"></iframe>
@@ -42,6 +42,8 @@ $$
 > $E_{\text{out}}=\frac{1}{4\pi\epsilon_0}\frac{q}{r^2}\hat r$ ; 점전하로 생각할 수 있잖나…
 >
 > ![[em_s2p15_gauss.jpg]]
+
+**지금 정리**: 문제에 $\rho$, $\sigma$, $\lambda$ 중 무엇이 주어졌는지 보고 $Q_{\text{enc}}$를 구하는 적분을 고른다. 구 대칭이면 바깥에서는 전하가 모두 중심에 모인 점전하와 같다.
 
 **함께 볼 노트**: [[전기장과 중첩 원리]] · [[정전기 경계 조건]] · [[Ampère 법칙]] · [[대칭으로 성분을 지운다]]
 

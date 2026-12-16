@@ -15,6 +15,7 @@ $$
 \vec F=\oint_{\mathcal S}\overleftrightarrow T\cdot d\vec a-\epsilon_0\mu_0\frac{d}{dt}\int_{\mathcal V}\vec S\,d\tau
 $$
 
+- **기호**: $\delta_{ij}$는 $i=j$이면 1, 아니면 0이다. 힘 식의 $\vec S=\frac{1}{\mu_0}\vec E\times\vec B$는 [[Poynting 정리]]의 Poynting 벡터이다.
 - **유도**: 단위 부피가 받는 힘 $\vec f=\rho\vec E+\vec J\times\vec B$에서 Maxwell 방정식으로 $\rho$와 $\vec J$를 지우고 장만 남긴다. 결과가 $\vec f=\nabla\cdot\overleftrightarrow T-\epsilon_0\mu_0\frac{\partial\vec S}{\partial t}$이다.
 - **성분의 뜻**: $T_{ij}$는 $j$ 방향을 향한 면의 단위 넓이가 받는 $i$ 방향의 힘이다.
   - 대각 성분 $T_{xx}$, $T_{yy}$, $T_{zz}$: 면을 수직으로 누르거나 당기는 압력이다.
@@ -49,6 +50,13 @@ $$
 
 **지금 정리**: 북반구를 감싸는 닫힌 면은 둥근 지붕과 바닥의 원판 둘로 이루어진다. 지붕에서는 구 바깥의 장을, 바닥에서는 구 안쪽의 장을 쓴다. 힘이 $z$ 방향이라는 것을 먼저 알고 있으므로 $(\overleftrightarrow T\cdot d\vec a)_z=T_{zx}\,da_x+T_{zy}\,da_y+T_{zz}\,da_z$만 계산한다. 지붕에서 $\frac{Q^2}{32\pi\epsilon_0R^2}$, 원판에서 $\frac{Q^2}{64\pi\epsilon_0R^2}$이 나온다.
 
+> [!quote] 내 필기에서 (Sol8 6쪽)
+> ∴ $F=\frac{Q^2}{32\pi\epsilon_0R^2}+\frac{Q^2}{64\pi\epsilon_0R^2}$ → "전하밀도가 변하지 않기 때문에 구가 회전한다고 해도
+>
+> 전기력에 의한 $F$는 변하지 않는다."
+>
+> ![[em_s8p06_rotate.jpg]]
+
 > [!quote] 내 필기에서 (Sol8 7쪽, Example 8.2)
 > \*다른 풀이
 >
@@ -67,13 +75,6 @@ $$
 > ![[em_s8p07_anyvolume.jpg]]
 
 **지금 정리**: 둥근 지붕을 무한히 먼 곳으로 밀어내고 바닥을 적도 평면 전체로 넓힌 면이다. 먼 곳에서는 장이 0으로 가서 기여가 없다. 적도 평면에서는 전기장이 면에 나란해 $E_z=0$이고 $T_{zz}=-\frac{\epsilon_0}{2}E^2$만 남는다. 구 바깥 부분 $r\gt R$의 적분이 앞의 지붕에서 얻은 $\frac{Q^2}{32\pi\epsilon_0R^2}$과 같다. 지붕 위에서 세 성분을 다 계산하던 것이 한 줄로 줄어든다.
-
-> [!quote] 내 필기에서 (Sol8 6쪽)
-> ∴ $F=\frac{Q^2}{32\pi\epsilon_0R^2}+\frac{Q^2}{64\pi\epsilon_0R^2}$ → "전하밀도가 변하지 않기 때문에 구가 회전한다고 해도
->
-> 전기력에 의한 $F$는 변하지 않는다."
->
-> ![[em_s8p06_rotate.jpg]]
 
 > [!quote] 내 필기에서 (Sol8 8쪽, Problem 8.3)
 > \*자기력을 셈하라고 했고, Ex)8.2의 간단한 풀이를 응용한다면 $T_{zz}$만 계산하여
