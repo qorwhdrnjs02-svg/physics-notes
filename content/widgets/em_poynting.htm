@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전류가 흐르는 도선으로 들어오는 에너지의 흐름</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>길이 L, 반지름 a인 도선의 옆모습. 전류는 오른쪽으로 흐른다</h2>
+  <svg id="g1" viewBox="0 0 640 250" role="img" aria-label="도선 표면의 전기장, 자기장, Poynting 벡터"></svg>
+  <div class="key"><span><i class="e" style="border-top-width:2.4px"></i>전기장 E</span><span>⊙ ⊗ 자기장 B</span><span><i></i>Poynting 벡터 S (에너지의 흐름)</span></div>
+</div>
+<div class="ctl">
+  <label for="v">양 끝의 전위차 V</label><input id="v" type="range" min="0" max="2" step="0.02" value="1.2"><output id="vo"></output>
+  <label for="r">도선의 저항 R</label><input id="r" type="range" min="0.5" max="3" step="0.02" value="1"><output id="ro"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+  // 그래프: 축과 눈금을 그리고 좌표 변환을 돌려준다
+  function plot(svg,o){var W=o.W||340,H=o.H||220,L=o.L||38,R=16,T=10,B=28,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+    function X(x){return L+(W-L-R)*(x-x0)/(x1-x0)}function Y(y){return H-B-(H-T-B)*(y-y0)/(y1-y0)}
+    svg.appendChild(el('line',{class:'ax',x1:L,y1:T,x2:L,y2:H-B}));svg.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    (o.yt||[]).forEach(function(v){svg.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));svg.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    (o.xt||[]).forEach(function(v){svg.appendChild(el('text',{class:'tick',x:X(v[0]),y:H-B+15,'text-anchor':'middle'},v[1]))});
+    if(o.xl)svg.appendChild(el('text',{class:'tick',x:W-R,y:H-3,'text-anchor':'end'},o.xl));
+    function path(f,n){var d='',i,pen=false;n=n||160;for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x);if(y!==y){pen=false;continue}y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),y));d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+    return {X:X,Y:Y,path:path}}
+
+
+var cy=120,x1=110,x2=530,hw=22;
+  function mark(g,x,y,out,sz,op){g.appendChild(el('circle',{cx:x,cy:y,r:sz,fill:'none',stroke:'var(--mute)','stroke-width':1.2,opacity:op}));
+    if(out)g.appendChild(el('circle',{cx:x,cy:y,r:sz*.32,fill:'var(--mute)',opacity:op}));
+    else g.appendChild(el('path',{d:'M'+(x-sz*.6).toFixed(1)+' '+(y-sz*.6).toFixed(1)+'l'+(sz*1.2).toFixed(1)+' '+(sz*1.2).toFixed(1)+'M'+(x+sz*.6).toFixed(1)+' '+(y-sz*.6).toFixed(1)+'l'+(-sz*1.2).toFixed(1)+' '+(sz*1.2).toFixed(1),stroke:'var(--mute)','stroke-width':1.2,fill:'none',opacity:op}))}
+  function draw(){
+    var V=+$('v').value,R=+$('r').value,I=V/R,P=V*I,g=$('g1'),k;g.textContent='';
+    g.appendChild(el('rect',{x:x1,y:cy-hw,width:x2-x1,height:2*hw,rx:6,class:'cond'}));
+    g.appendChild(el('text',{class:'tick',x:x1-8,y:cy+4,'text-anchor':'end'},'전위 V'));g.appendChild(el('text',{class:'tick',x:x2+8,y:cy+4},'전위 0'));
+    for(k=0;k<5;k++){var ex=x1+40+k*82;arrow(g,ex,cy,ex+8+22*V,cy,'eq0','arrb')}
+    var bs=3+5*Math.min(1.4,I),bo=(.3+.5*Math.min(1,I)).toFixed(2);
+    for(k=0;k<6;k++){var bx=x1+30+k*72;if(I>0.01){mark(g,bx,cy-hw-62,true,bs*.75,bo);mark(g,bx,cy+hw+62,false,bs*.75,bo)}}
+    for(k=0;k<6;k++){var sx=x1+66+k*72,Ls=Math.min(46,6+22*P);if(sx>x2-10)continue;
+      if(P>0.005){arrow(g,sx,cy-hw-8-Ls,sx,cy-hw-4,'vec');arrow(g,sx,cy+hw+8+Ls,sx,cy+hw+4,'vec')}}
+    g.appendChild(el('text',{class:'lab',x:x1+52,y:cy-6},'E'));g.appendChild(el('text',{class:'tick',x:x1+8,y:cy-hw-58},'B'));g.appendChild(el('text',{class:'lab',x:x1+74,y:cy-hw-30},'S'));
+    // 오른쪽 막대: 옆면으로 들어오는 에너지와 Joule 열
+    var by=238,bh=30;
+    g.appendChild(el('rect',{x:580,y:by-bh*P,width:20,height:Math.max(.5,bh*P),class:'bar'}));g.appendChild(el('rect',{x:606,y:by-bh*I*I*R,width:20,height:Math.max(.5,bh*I*I*R),class:'barb'}));
+    g.appendChild(el('text',{class:'tick',x:590,y:by+11,'text-anchor':'middle'},'∮S'));g.appendChild(el('text',{class:'tick',x:618,y:by+11,'text-anchor':'middle'},'I²R'));
+    $('vo').textContent=V.toFixed(2);$('ro').textContent=R.toFixed(2);
+    $('rd').innerHTML='전류 I = V/R <b>'+I.toFixed(2)+'</b> · 표면의 전기장 E = V/L <b>'+V.toFixed(2)+'</b> · 표면의 자기장 B = μ₀I/2πa <b>'+I.toFixed(2)+'</b> · S = VI/2πaL <b>'+P.toFixed(2)+'</b> · 옆면 전체로 들어오는 에너지 ∮S·da = VI <b>'+P.toFixed(2)+'</b> · Joule 열 I²R <b>'+(I*I*R).toFixed(2)+'</b>. S는 도선의 어디에서나 안쪽을 향한다. 에너지는 도선 속을 따라오지 않고 바깥의 장에서 옆면으로 들어와 열이 된다. 저항을 키우면 같은 전위차에서 전류와 자기장이 줄어 들어오는 에너지도 준다. 값은 L, 2πa, μ₀를 1로 둔 것이다.';
+  }
+  $('v').addEventListener('input',draw);$('r').addEventListener('input',draw);draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

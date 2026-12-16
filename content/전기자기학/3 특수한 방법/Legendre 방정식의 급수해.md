@@ -71,7 +71,7 @@ $$
 >
 > ![[em_s3p52_orthogonal.jpg]]
 
-**함께 볼 노트**: [[직교좌표의 변수분리]] · [[구좌표 Laplace 방정식]] · [[Legendre 다항식]]
+**함께 볼 노트**: [[직교좌표의 변수분리]] · [[구좌표 Laplace 방정식]] · [[Legendre 다항식]] · [[자기 쌍극자]]
 
 출처: 강의 자료 Legendre Functions 보충, 풀이 노트 Sol3 47–52쪽
 

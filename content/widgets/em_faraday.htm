@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>막대자석이 고리를 지날 때의 자기 선속과 기전력</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>긴 막대자석이 고리를 지난다 (고리를 옆에서 본 모습)</h2>
+    <svg id="g1" viewBox="0 0 320 200" role="img" aria-label="자석과 고리"></svg>
+    <div class="key"><span>고리에 이은 전구는 기전력이 클수록 밝다</span></div>
+  </div>
+  <div class="panel">
+    <h2>고리를 지나는 선속 Φ</h2>
+    <svg id="g2" viewBox="0 0 340 118" role="img" aria-label="선속의 그래프"></svg>
+    <h2>기전력 ε = −dΦ/dt</h2>
+    <svg id="g3" viewBox="0 0 340 150" role="img" aria-label="기전력의 그래프"></svg>
+  </div>
+</div>
+<div class="ctl">
+  <label for="v">자석의 속력 v</label><input id="v" type="range" min="0.5" max="3" step="0.05" value="1"><output id="vo"></output>
+  <label for="t">시간 t</label><input id="t" type="range" min="0" max="24" step="0.02" value="0"><output id="to"></output>
+</div>
+<div class="btns"><button id="pl"></button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+  // 그래프: 축과 눈금을 그리고 좌표 변환을 돌려준다
+  function plot(svg,o){var W=o.W||340,H=o.H||220,L=o.L||38,R=16,T=10,B=28,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+    function X(x){return L+(W-L-R)*(x-x0)/(x1-x0)}function Y(y){return H-B-(H-T-B)*(y-y0)/(y1-y0)}
+    svg.appendChild(el('line',{class:'ax',x1:L,y1:T,x2:L,y2:H-B}));svg.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    (o.yt||[]).forEach(function(v){svg.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));svg.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    (o.xt||[]).forEach(function(v){svg.appendChild(el('text',{class:'tick',x:X(v[0]),y:H-B+15,'text-anchor':'middle'},v[1]))});
+    if(o.xl)svg.appendChild(el('text',{class:'tick',x:W-R,y:H-3,'text-anchor':'end'},o.xl));
+    function path(f,n){var d='',i,pen=false;n=n||160;for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x);if(y!==y){pen=false;continue}y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),y));d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+    return {X:X,Y:Y,path:path}}
+
+
+var L=3,a=.6,X0=6,TM=24,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
+  // 자석을 긴 솔레노이드로 보고, 축 위의 자기장 식에 고리의 넓이를 곱해 선속을 어림한다 (Φ₀ = μ₀Mπa² = 1)
+  function gg(u){return u/Math.sqrt(u*u+a*a)}function gp(u){return a*a/Math.pow(u*u+a*a,1.5)}
+  function Phi(x){return .5*(gg(x+L/2)-gg(x-L/2))}function dPhi(x){return .5*(gp(x+L/2)-gp(x-L/2))}
+  function draw(){
+    var v=+$('v').value,t=+$('t').value,xc=-X0+v*t,em=-v*dPhi(xc),g=$('g1'),s=24,cx=160,cy=110;g.textContent='';
+    g.appendChild(el('line',{class:'ax',x1:0,y1:cy,x2:320,y2:cy,'stroke-dasharray':'2 5'}));
+    var mx=cx+s*(xc-L/2),mw=s*L;
+    g.appendChild(el('rect',{x:mx,y:cy-9,width:mw,height:18,rx:2,fill:'var(--fill)',stroke:'var(--a)'}));
+    g.appendChild(el('text',{class:'tick',x:mx+8,y:cy+4},'S'));g.appendChild(el('text',{class:'tick',x:mx+mw-14,y:cy+4},'N'));
+    arrow(g,mx+mw*.3,cy,mx+mw*.7,cy,'vec');
+    arrow(g,mx+mw/2-14,cy-22,mx+mw/2+14,cy-22,'eq0','arrb');g.appendChild(el('text',{class:'tick',x:mx+mw/2,y:cy-28,'text-anchor':'middle'},'v'));
+    g.appendChild(el('ellipse',{cx:cx,cy:cy,rx:5,ry:s*a*1.6,fill:'none',stroke:'var(--ink)','stroke-width':2.2}));
+    g.appendChild(el('path',{d:'M'+cx+' '+(cy-s*a*1.6)+'V40',stroke:'var(--ink)','stroke-width':1.2,fill:'none'}));
+    var br=Math.min(1,Math.abs(em)/1.6);
+    g.appendChild(el('circle',{cx:cx,cy:30,r:10+8*br,fill:'var(--b)',opacity:(.15+.5*br).toFixed(2)}));
+    g.appendChild(el('circle',{cx:cx,cy:30,r:9,fill:'var(--b)',opacity:(.25+.75*br).toFixed(2),stroke:'var(--ink)','stroke-width':1}));
+    g.appendChild(el('text',{class:'tick',x:cx+22,y:34},'전구'));
+    g.appendChild(el('text',{class:'tick',x:cx,y:cy+s*a*1.6+16,'text-anchor':'middle'},'고리'));
+    function tf(f){return function(tt){return f(-X0+v*tt)}}
+    var g2=$('g2');g2.textContent='';
+    var P=plot(g2,{H:118,x:[0,TM],y:[0,1.15],xt:[[0,'0'],[6,'6'],[12,'12'],[18,'18'],[24,'24']],yt:[[0,'0'],[1,'Φ₀']],xl:''});
+    g2.appendChild(el('path',{class:'curve',d:P.path(tf(Phi),480)}));
+    g2.appendChild(el('line',{class:'ax',x1:P.X(t),y1:P.Y(0),x2:P.X(t),y2:P.Y(1.15)}));g2.appendChild(el('circle',{class:'dot',cx:P.X(t),cy:P.Y(Phi(xc)),r:4.5}));
+    var ta=(X0-L/2)/v,tb=(X0+L/2)/v;
+    if(tb<TM){g2.appendChild(el('line',{class:'ghost',x1:P.X(ta),y1:P.Y(1.08),x2:P.X(tb),y2:P.Y(1.08)}));g2.appendChild(el('text',{class:'tick',x:(P.X(ta)+P.X(tb))/2,y:P.Y(1.08)-3,'text-anchor':'middle'},'L/v'))}
+    var g3=$('g3');g3.textContent='';
+    var Q=plot(g3,{H:150,x:[0,TM],y:[-3,3],xt:[[0,'0'],[6,'6'],[12,'12'],[18,'18'],[24,'24']],yt:[[-2,'−2'],[0,'0'],[2,'2']],xl:'t'});
+    g3.appendChild(el('path',{class:'lim',style:'stroke-dasharray:none;stroke-width:2.4',d:Q.path(function(tt){return -v*dPhi(-X0+v*tt)},720)}));
+    g3.appendChild(el('line',{class:'ax',x1:Q.X(t),y1:Q.Y(-3),x2:Q.X(t),y2:Q.Y(3)}));g3.appendChild(el('circle',{class:'dotb',cx:Q.X(t),cy:Q.Y(em),r:4.5}));
+    $('vo').textContent=v.toFixed(2);$('to').textContent=t.toFixed(1);$('pl').textContent=run?'멈춤':'재생';
+    var pk=v*.5*(gp(0)-gp(L));
+    $('rd').innerHTML='지금 선속 <b>'+Phi(xc).toFixed(3)+' Φ₀</b> · 지금 기전력 <b>'+num(em,3)+'</b> · 봉우리의 높이 <b>'+pk.toFixed(2)+'</b> (속력에 비례) · 봉우리 하나의 넓이 <b>'+(Phi(0)).toFixed(2)+' Φ₀</b> (속력과 무관). 자석의 앞끝이 고리에 닿을 때 선속이 늘어 기전력이 한 번 솟고, 뒤끝이 빠져나갈 때 반대 부호로 한 번 더 솟는다. 자석의 몸통이 지나는 동안에는 선속이 그대로여서 기전력이 0이다. 저항이 R이면 봉우리 하나에서 흐르는 전하가 Φ₀/R로 늘 같다. 끝에서 퍼지는 장은 솔레노이드의 축 위 식으로 어림했다.';
+  }
+  function step(now){if(run){var t=+$('t').value;if(last)t+=(now-last)/1000*4/(+$('v').value>2?1.5:1);if(t>TM||(-X0+(+$('v').value)*t)>X0+1)t=0;$('t').value=t;draw()}last=now;requestAnimationFrame(step)}
+  $('v').addEventListener('input',draw);$('t').addEventListener('input',function(){run=false;draw()});
+  $('pl').addEventListener('click',function(){run=!run;draw()});
+  draw();requestAnimationFrame(step);
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

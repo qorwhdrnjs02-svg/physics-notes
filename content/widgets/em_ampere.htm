@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ampère 고리를 키우며 보는 도선 안팎의 자기장</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:hidden}
+.stack{position:relative;margin:0 auto;border:1px solid var(--line)}
+.stack canvas{display:block;width:100%;height:auto}
+.stack svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.lim{fill:none;stroke:var(--b);stroke-width:1.8;stroke-dasharray:5 4}
+.fl{fill:none;stroke:var(--a);stroke-width:1.5}
+.eq{fill:none;stroke:var(--b);stroke-width:1;opacity:.85}
+.eq0{fill:none;stroke:var(--b);stroke-width:2.4}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.75}
+.arr{fill:var(--a);stroke:none}
+.arrb{fill:var(--b);stroke:none}
+.vec{fill:none;stroke:var(--a);stroke-width:2.5}
+.vecb{fill:none;stroke:var(--b);stroke-width:2.5}
+.cond{fill:var(--fill);stroke:var(--a);stroke-width:1.2}
+.pos{fill:var(--b)}
+.neg{fill:var(--a)}
+.zero{fill:var(--mute)}
+.spos{fill:none;stroke:var(--b)}
+.sneg{fill:none;stroke:var(--a)}
+.img{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.sgn{fill:var(--bg);font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.8px dashed var(--b)}
+.key i.e{border-top:1.5px solid var(--b)}
+.key i.g{border-top:1.5px dashed var(--mute)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel">
+    <h2>도선의 단면. 점선이 Ampère 고리 (반지름 s)</h2>
+    <svg id="g1" viewBox="0 0 300 240" role="img" aria-label="도선의 단면과 Ampère 고리"></svg>
+    <div class="key"><span>⊙ 화면에서 나오는 전류</span><span>⊗ 들어가는 전류</span></div>
+  </div>
+  <div class="panel">
+    <h2>축에서 잰 거리에 따른 자기장과 고리를 꿰뚫는 전류</h2>
+    <svg id="g2" viewBox="0 0 340 240" role="img" aria-label="자기장과 꿰뚫는 전류의 그래프"></svg>
+    <div class="key"><span><i></i>자기장 B</span><span><i class="d"></i>꿰뚫는 전류 I<sub>enc</sub></span></div>
+  </div>
+</div>
+<div class="ctl">
+  <label for="r">고리의 반지름 s</label><input id="r" type="range" min="0.05" max="3" step="0.01" value="0.6"><output id="ro"></output>
+</div>
+<div class="btns"><button id="m0">속까지 고르게 흐르는 도선</button><button id="m1">표면에만 흐르는 도선</button><button id="m2">동축 케이블</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();if(typeof draw==='function')draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function num(x,n){var s=x.toFixed(n==null?2:n);if(+s===0)s=s.replace('-','');return s.replace('-','−')}
+  // 화살촉: 화면 좌표 (x, y)에서 (ux, uy) 쪽을 가리킨다
+  function head(to,x,y,ux,uy,cls,s){var m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;s=s||5;
+    to.appendChild(el('path',{class:cls||'arr',d:'M'+(x+ux*s).toFixed(1)+' '+(y+uy*s).toFixed(1)+'L'+(x-ux*s-uy*s*.75).toFixed(1)+' '+(y-uy*s+ux*s*.75).toFixed(1)+'L'+(x-ux*s+uy*s*.75).toFixed(1)+' '+(y-uy*s-ux*s*.75).toFixed(1)+'Z'}))}
+  // 화살표: 화면 좌표로 (x1, y1)에서 (x2, y2)까지
+  function arrow(to,x1,y1,x2,y2,cls,hc){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var ux=(x2-x1)/L,uy=(y2-y1)/L,s=Math.min(6,L/2);
+    to.appendChild(el('line',{class:cls,x1:x1.toFixed(1),y1:y1.toFixed(1),x2:(x2-ux*s).toFixed(1),y2:(y2-uy*s).toFixed(1)}));head(to,x2-ux*s,y2-uy*s,ux,uy,hc,s)}
+  // 그래프: 축과 눈금을 그리고 좌표 변환을 돌려준다
+  function plot(svg,o){var W=o.W||340,H=o.H||220,L=o.L||38,R=16,T=10,B=28,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+    function X(x){return L+(W-L-R)*(x-x0)/(x1-x0)}function Y(y){return H-B-(H-T-B)*(y-y0)/(y1-y0)}
+    svg.appendChild(el('line',{class:'ax',x1:L,y1:T,x2:L,y2:H-B}));svg.appendChild(el('line',{class:'ax',x1:L,y1:H-B,x2:W-R,y2:H-B}));
+    (o.yt||[]).forEach(function(v){svg.appendChild(el('line',{class:'ax',x1:L,y1:Y(v[0]),x2:W-R,y2:Y(v[0]),'stroke-dasharray':'2 4'}));svg.appendChild(el('text',{class:'tick',x:L-6,y:Y(v[0])+4,'text-anchor':'end'},v[1]))});
+    (o.xt||[]).forEach(function(v){svg.appendChild(el('text',{class:'tick',x:X(v[0]),y:H-B+15,'text-anchor':'middle'},v[1]))});
+    if(o.xl)svg.appendChild(el('text',{class:'tick',x:W-R,y:H-3,'text-anchor':'end'},o.xl));
+    function path(f,n){var d='',i,pen=false;n=n||160;for(i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x);if(y!==y){pen=false;continue}y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),y));d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d}
+    return {X:X,Y:Y,path:path}}
+
+
+var mode=0,s=38,cx=150,cy=120,PI=Math.PI;
+  function Ie(r){if(mode===1)return r>=1?1:0;var v=r>=1?1:r*r;if(mode===2&&r>=2)v=0;return v}
+  function B(r){return Ie(r)/r}
+  function mark(g,x,y,out,cls){g.appendChild(el('circle',{cx:x,cy:y,r:5,fill:'var(--bg)',stroke:'var(--'+cls+')','stroke-width':1.3}));
+    if(out)g.appendChild(el('circle',{cx:x,cy:y,r:1.7,fill:'var(--'+cls+')'}));
+    else g.appendChild(el('path',{d:'M'+(x-3)+' '+(y-3)+'l6 6M'+(x+3)+' '+(y-3)+'l-6 6',stroke:'var(--'+cls+')','stroke-width':1.3,fill:'none'}))}
+  function draw(){
+    var r=+$('r').value,g=$('g1'),k,t;g.textContent='';
+    if(mode===1)g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'none',stroke:'var(--b)','stroke-width':5,opacity:.55}));
+    else g.appendChild(el('circle',{cx:cx,cy:cy,r:s,fill:'var(--b)',opacity:.22,stroke:'var(--b)'}));
+    if(mode===1){for(k=0;k<8;k++){t=k*PI/4;mark(g,cx+s*Math.cos(t),cy-s*Math.sin(t),true,'b')}}
+    else{mark(g,cx,cy,true,'b');for(k=0;k<6;k++){t=k*PI/3;mark(g,cx+s*.62*Math.cos(t),cy-s*.62*Math.sin(t),true,'b')}}
+    if(mode===2){g.appendChild(el('circle',{cx:cx,cy:cy,r:2*s,fill:'none',stroke:'var(--a)','stroke-width':5,opacity:.45}));
+      for(k=0;k<10;k++){t=k*PI/5+PI/10;mark(g,cx+2*s*Math.cos(t),cy-2*s*Math.sin(t),false,'a')}}
+    g.appendChild(el('text',{class:'tick',x:cx+s*.72,y:cy+s*.72+12},'R'));
+    g.appendChild(el('circle',{class:'lim',cx:cx,cy:cy,r:s*r,style:'stroke:var(--ink)'}));
+    for(k=0;k<8;k++){t=k*PI/4+PI/8;var c=Math.cos(t),n=Math.sin(t),L=22*B(r),x=cx+s*r*c,y=cy-s*r*n;
+      if(L>2)arrow(g,x+L/2*n,y+L/2*c,x-L/2*n,y-L/2*c,'vec');else g.appendChild(el('circle',{class:'dot',cx:x,cy:y,r:2.5}))}
+    var g2=$('g2');g2.textContent='';
+    var P=plot(g2,{H:240,x:[0,3],y:[0,1.2],xt:[[0,'0'],[1,'R'],[2,'2R'],[3,'3R']],yt:[[0,'0'],[.5,'0.5'],[1,'1']],xl:'s'});
+    g2.appendChild(el('line',{class:'ax',x1:P.X(1),y1:P.Y(0),x2:P.X(1),y2:P.Y(1.2),'stroke-dasharray':'2 4'}));
+    if(mode===2)g2.appendChild(el('line',{class:'ax',x1:P.X(2),y1:P.Y(0),x2:P.X(2),y2:P.Y(1.2),'stroke-dasharray':'2 4'}));
+    function seg(f,a,b){return P.path(function(x){return x>=a&&x<b?f(x):NaN},300)}
+    g2.appendChild(el('path',{class:'lim',d:seg(Ie,0,1)+seg(Ie,1,2)+seg(Ie,2,3.01)}));
+    g2.appendChild(el('path',{class:'curve',d:seg(B,.01,1)+seg(B,1,2)+seg(B,2,3.01)}));
+    g2.appendChild(el('line',{class:'ax',x1:P.X(r),y1:P.Y(0),x2:P.X(r),y2:P.Y(Math.max(B(r),Ie(r)))}));
+    g2.appendChild(el('circle',{class:'dotb',cx:P.X(r),cy:P.Y(Ie(r)),r:5}));g2.appendChild(el('circle',{class:'dot',cx:P.X(r),cy:P.Y(B(r)),r:5}));
+    $('ro').textContent=r.toFixed(2)+' R';['m0','m1','m2'].forEach(function(id,i){$(id).className=mode===i?'on':''});
+    var why=r<1?(mode===1?'고리 안에 전류가 없어 자기장이 0이다. 표면 전류를 지나는 순간 자기장이 뛴다':'꿰뚫는 전류가 s²에 비례하고 고리의 길이는 s에 비례해서, 자기장은 s에 비례한다')
+      :(mode===2&&r>=2?'안쪽 도선의 전류와 바깥 껍질의 되돌아오는 전류가 지워져 꿰뚫는 전류가 0이다. 케이블 밖에는 자기장이 없다':'꿰뚫는 전류는 더 늘지 않는데 고리는 길어지므로, 자기장은 1/s로 줄어든다. 전류가 모두 축에 모인 가는 도선과 같다');
+    $('rd').innerHTML='고리를 꿰뚫는 전류 <b>'+Ie(r).toFixed(3)+' I</b> · 고리의 길이 <b>'+(2*r).toFixed(2)+'πR</b> · 자기장 <b>'+B(r).toFixed(3)+'</b> (μ₀I/2πR을 1로 둔 값) · '+why+'.';
+  }
+  $('r').addEventListener('input',draw);['m0','m1','m2'].forEach(function(id,i){$(id).addEventListener('click',function(){mode=i;draw()})});draw();
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
