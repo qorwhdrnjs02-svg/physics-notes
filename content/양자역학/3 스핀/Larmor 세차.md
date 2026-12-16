@@ -1,0 +1,35 @@
+---
+title: "Larmor 세차"
+tags:
+  - 양자역학/스핀
+---
+
+> [!abstract] 요지
+> 자기장 속에서 스핀의 기대값 벡터는 자기장 둘레를 일정한 각속도로 돈다(Larmor precession).
+
+$$
+H=-\gamma BS_z,\qquad\chi(t)=\begin{pmatrix}\cos\frac\theta2\,e^{i\gamma Bt/2}\\[1mm]\sin\frac\theta2\,e^{-i\gamma Bt/2}\end{pmatrix},\qquad\omega=\gamma B
+$$
+
+- **자기모멘트**: 고전적으로 $\vec\mu=\frac{q}{2m}\vec L$이다. 스핀은 $\vec\mu=\gamma\vec S$로 쓰고, 에너지는 $H=-\vec\mu\cdot\vec B$이다.
+- **풀이**: $H$가 대각이어서 두 성분이 따로 움직인다. 위 성분은 $e^{i\gamma Bt/2}$, 아래 성분은 $e^{-i\gamma Bt/2}$가 붙는다.
+- **기대값**: $\langle S_x\rangle=\frac\hbar2\sin\theta\cos(\gamma Bt)$, $\langle S_y\rangle=-\frac\hbar2\sin\theta\sin(\gamma Bt)$, $\langle S_z\rangle=\frac\hbar2\cos\theta$이다. $z$ 성분은 시간에 따라 변하지 않는다.
+- **그림**: 길이가 $\hbar/2$이고 $z$축과 각 $\theta$를 이루는 벡터가 $z$축 둘레를 돈다.
+- **쓰이는 곳**: 같은 $-\vec\mu\cdot\vec B$가 [[스핀-궤도 결합]]과 [[Zeeman 효과]]의 출발이다. 통계역학에서는 [[스핀 ½ 상자성]]이 된다.
+
+## 생각 흐름
+
+> [!quote] 내 필기에서 (31쪽)
+> 초기조건 선택 (일단 받아들이기 → 결과에 맞추는 영역)
+>
+> $|\alpha(0)|^2+|\beta(0)|^2=1$ ⇒ choose $\alpha(0)=\cos\frac\theta2$, $\beta(0)=\sin\frac\theta2$
+>
+> ![[qm_p31_initial.jpg]]
+
+**지금 정리**: 처음에는 이유 없이 받아들인 선택이었다. 기대값을 구하고 나면 뜻이 보인다. 이 초기 조건은 $z$축에서 $\theta$만큼 기운 방향을 가리키는 스핀이다. $\theta=0$이면 위, $\theta=\pi$이면 아래이다.
+
+출처: 필기 30–32쪽
+
+---
+
+**3 스핀** 4/4 · 앞: [[스핀 측정]] · 다음: [[두 스핀의 덧셈]]

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>각운동량 사다리</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>사다리: m = −l, …, +l</h2><svg id="g1" viewBox="0 0 340 240" role="img" aria-label="m 사다리"></svg></div>
+  <div class="panel"><h2>벡터로 보면: 길이 √(l(l+1)), z 성분 m (단위 ħ)</h2><svg id="g2" viewBox="0 0 340 240" role="img" aria-label="각운동량 벡터"></svg></div>
+</div>
+<div class="ctl"><label for="l">각운동량 l</label><input id="l" type="range" min="0" max="6" step="1" value="2"><output id="lo"></output></div>
+<div class="btns"><button id="dn">L₋ 내리기</button><button id="up">L₊ 올리기</button></div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var l=1,m=0;
+  function draw(){
+    var g1=$('g1'),g2=$('g2'),i,mm;g1.textContent='';g2.textContent='';
+    var n=Math.round(2*l+1),st=l?Math.min(36,190/(2*l)):0,y=function(v){return 120-v*st};
+    if(l){g1.appendChild(el('line',{class:'ax',x1:110,y1:y(l),x2:110,y2:y(-l)}));g1.appendChild(el('line',{class:'ax',x1:250,y1:y(l),x2:250,y2:y(-l)}))}
+    for(i=0;i<n;i++){mm=l-i;var h=Math.abs(mm-m)<1e-9;
+      g1.appendChild(el('line',{class:h?'hot':'thin',x1:110,y1:y(mm),x2:250,y2:y(mm)}));
+      g1.appendChild(el('text',{class:h?'lab':'tick',x:100,y:y(mm)+4,'text-anchor':'end'},'m = '+fr(mm)));
+      if(h)g1.appendChild(el('circle',{class:'dotb',cx:180,cy:y(mm),r:6}))}
+    var Lm=Math.sqrt(l*(l+1)),s=Lm?100/Lm:0,ox=70,oy=120;
+    g2.appendChild(el('line',{class:'ax',x1:ox,y1:10,x2:ox,y2:230}));g2.appendChild(el('text',{class:'tick',x:ox-8,y:16,'text-anchor':'end'},'z'));
+    if(Lm){var R=Lm*s;g2.appendChild(el('path',{class:'ax',d:'M'+ox+' '+(oy-R)+'A'+R+' '+R+' 0 0 1 '+ox+' '+(oy+R)}));
+      for(i=0;i<n;i++){mm=l-i;var x=Math.sqrt(Math.max(0,Lm*Lm-mm*mm))*s;
+        g2.appendChild(el('line',{class:'ax',x1:ox,y1:oy-mm*s,x2:ox+x,y2:oy-mm*s,'stroke-dasharray':'2 4'}));
+        g2.appendChild(el('text',{class:'tick',x:ox-8,y:oy-mm*s+4,'text-anchor':'end'},fr(mm)))}
+      var vx=Math.sqrt(Math.max(0,Lm*Lm-m*m))*s;
+      g2.appendChild(el('line',{class:'curve',x1:ox,y1:oy,x2:ox+vx,y2:oy-m*s}));g2.appendChild(el('circle',{class:'dotb',cx:ox+vx,cy:oy-m*s,r:5}));
+      g2.appendChild(el('line',{class:'lim',x1:ox,y1:oy-l*s,x2:ox+R+10,y2:oy-l*s}));
+      g2.appendChild(el('text',{class:'tick',x:ox+R+14,y:oy-l*s+4},'가장 큰 m = '+fr(l)));
+      g2.appendChild(el('text',{class:'tick',x:ox+R+14,y:oy-R+4},'길이 '+Lm.toFixed(2)))}
+    else g2.appendChild(el('circle',{class:'dotb',cx:ox,cy:oy,r:5}));
+    var cu=Math.sqrt(Math.max(0,(l-m)*(l+m+1))),cd=Math.sqrt(Math.max(0,(l+m)*(l-m+1)));
+    $('up').disabled=cu<1e-9;$('dn').disabled=cd<1e-9;$('lo').textContent=fr(l);
+    $('rd').innerHTML='지금 상태 <b>|'+fr(l)+', '+fr(m)+'⟩</b> · 길이 <b>'+Lm.toFixed(2)+'ħ</b> · 올릴 때 붙는 계수 <b>'+(cu<1e-9?'0 (꼭대기)':cu.toFixed(2)+'ħ')+'</b> · 내릴 때 <b>'+(cd<1e-9?'0 (바닥)':cd.toFixed(2)+'ħ')+'</b>';
+  }
+  $('l').addEventListener('input',function(){l=+this.value/2;m=l;draw()});
+  $('up').addEventListener('click',function(){if(m<l-1e-9){m+=1;draw()}});
+  $('dn').addEventListener('click',function(){if(m>-l+1e-9){m-=1;draw()}});
+  l=+$('l').value/2;m=0;
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

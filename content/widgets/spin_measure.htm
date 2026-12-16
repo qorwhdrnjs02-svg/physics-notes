@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스핀 측정</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.18)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.25)}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.row{display:flex;flex-wrap:wrap;gap:18px}
+.panel{flex:1 1 300px;min-width:0}
+h2{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+canvas{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.tick{fill:var(--mute);font-size:11px}
+.lab{fill:var(--ink);font-size:12px}
+.curve{fill:none;stroke:var(--a);stroke-width:2.5}
+.thin{fill:none;stroke:var(--a);stroke-width:1.2;opacity:.55}
+.lim{fill:none;stroke:var(--b);stroke-width:1.5;stroke-dasharray:5 4}
+.hot{fill:none;stroke:var(--b);stroke-width:3}
+.dot{fill:var(--a)}
+.dotb{fill:var(--b)}
+.bar{fill:var(--fill);stroke:var(--a);stroke-width:1}
+.barb{fill:var(--b);opacity:.75}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:12px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+input[type=range]{width:100%;accent-color:var(--a)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:14px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{border-color:var(--a);background:var(--fill);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.read{margin:10px 0 0;color:var(--mute);font-size:14px}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute);margin-top:2px}
+.key i{display:inline-block;width:22px;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:5px}
+.key i.d{border-top:1.5px dashed var(--b)}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="panel"><h2>스핀이 가리키는 방향</h2><svg id="g1" viewBox="0 0 340 230" role="img" aria-label="스핀 방향"></svg></div>
+  <div class="panel"><h2>축마다 +ħ/2가 나올 확률</h2><svg id="g2" viewBox="0 0 340 230" role="img" aria-label="측정 확률"></svg></div>
+</div>
+<div class="ctl">
+  <label for="t">z축에서 기운 각 θ</label><input id="t" type="range" min="0" max="180" step="1" value="60"><output id="to"></output>
+  <label for="p">z축 둘레로 돈 각 φ</label><input id="p" type="range" min="0" max="360" step="1" value="0"><output id="po"></output>
+</div>
+<p class="read" id="rd"></p>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function rgb(v){var c=css(v).replace('#','');return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]}
+  function fr(x){var s=x<0?'−':'';x=Math.abs(x);return s+((x%1)?(2*x)+'/2':String(x))}
+  var cx=170,cy=118,R=88;
+  function P(x,y,z){return [cx+R*(y-.45*x),cy+R*(-z+.3*x)]}
+  function draw(){
+    var g1=$('g1'),g2=$('g2'),t=+$('t').value*Math.PI/180,p=+$('p').value*Math.PI/180,i,d='';g1.textContent='';g2.textContent='';
+    var n=[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
+    g1.appendChild(el('circle',{class:'ax',cx:cx,cy:cy,r:R}));
+    for(i=0;i<=72;i++){var a=i*Math.PI/36,q=P(Math.cos(a),Math.sin(a),0);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}
+    g1.appendChild(el('path',{class:'ax',d:d,'stroke-dasharray':'3 4'}));
+    [[1,0,0,'x'],[0,1,0,'y'],[0,0,1,'z']].forEach(function(v){var q=P(v[0]*1.25,v[1]*1.25,v[2]*1.25);
+      g1.appendChild(el('line',{class:'ax',x1:cx,y1:cy,x2:q[0],y2:q[1]}));g1.appendChild(el('text',{class:'tick',x:q[0]+5,y:q[1]+4},v[3]))});
+    var e=P(n[0],n[1],n[2]),f=P(n[0],n[1],0);
+    g1.appendChild(el('line',{class:'lim',x1:e[0],y1:e[1],x2:f[0],y2:f[1]}));g1.appendChild(el('line',{class:'lim',x1:cx,y1:cy,x2:f[0],y2:f[1]}));
+    g1.appendChild(el('line',{class:'curve',x1:cx,y1:cy,x2:e[0],y2:e[1]}));g1.appendChild(el('circle',{class:'dotb',cx:e[0],cy:e[1],r:5}));
+    ['z','x','y'].forEach(function(k,j){var pr=(1+n[k==='x'?0:k==='y'?1:2])/2,y=38+j*62,x0=60,w=250;
+      g2.appendChild(el('text',{class:'lab',x:x0-10,y:y+17,'text-anchor':'end'},'S'+k));
+      g2.appendChild(el('rect',{class:'ax',x:x0,y:y,width:w,height:26}));
+      g2.appendChild(el('rect',{class:'bar',x:x0,y:y,width:(w*pr).toFixed(1),height:26}));
+      g2.appendChild(el('text',{class:'tick',x:x0,y:y+42},'+ħ/2: '+pr.toFixed(3)));
+      g2.appendChild(el('text',{class:'tick',x:x0+w,y:y+42,'text-anchor':'end'},'−ħ/2: '+(1-pr).toFixed(3)))});
+    $('to').textContent=$('t').value+'°';$('po').textContent=$('p').value+'°';
+    $('rd').innerHTML='α = cos(θ/2) = <b>'+Math.cos(t/2).toFixed(3)+'</b> · |β| = sin(θ/2) = <b>'+Math.sin(t/2).toFixed(3)+'</b>, 위상 φ · S<sub>x</sub>가 +ħ/2일 확률 |α+β|²/2 = <b>'+((1+n[0])/2).toFixed(3)+'</b>';
+  }
+  $('t').addEventListener('input',draw);$('p').addEventListener('input',draw);
+
+  draw();
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
