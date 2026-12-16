@@ -17,6 +17,7 @@ $$
 - **비교**: 계수가 $\frac1\pi\approx0.32$와 $\frac12$이다. 정확한 값의 64%쯤 되는 깊이까지 내려간다.
 - **Gauss 적분**: $\int_{-\infty}^{\infty}e^{-2bx^2}dx=\sqrt{\frac{\pi}{2b}}$를 쓴다.
 - **모양의 차이**: 정확한 해 $e^{-\kappa|x|}$는 원점에서 꺾이고 Gauss 함수는 매끈하다. 모양이 달라도 에너지는 꽤 가깝게 나온다.
+- **수리물리에서**: δ 퍼텐셜이 그 점의 값만 뽑는 성질은 [[δ 함수]]에, 완전제곱과 미분으로 Gauss 적분을 푸는 법은 [[Gauss 적분]]에 있다.
 
 <iframe src="../../widgets/delta_var.htm" title="Gauss 시험함수의 폭을 바꾸며 에너지를 보는 그림" width="100%" height="440" style="border:0" loading="lazy"></iframe>
 
