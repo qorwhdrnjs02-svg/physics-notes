@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>벌크, 광결정, 나노막대, 원형 격자</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#dcdcdc;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.16)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#454147;--a:#7b97aa;--b:#f0a060;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+canvas{display:block;width:100%;cursor:grab;touch-action:pan-y;margin-top:6px}
+canvas.drag{cursor:grabbing}
+.read{margin:10px 0 0}
+dl{margin:8px 0 0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:8.6em 1fr;gap:0 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}dt small{display:block;font-weight:400;font-size:12.5px;line-height:1.4;color:var(--mute)}
+dd{margin:0;font-size:14px}
+h2{font-size:14px;font-weight:600;margin:14px 0 2px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600}
+td small{color:var(--mute);display:block}
+.on{background:var(--fill)}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:480px){dl div{grid-template-columns:1fr}dt small{display:inline;margin-left:6px}table{font-size:12px}th,td{padding:5px 3px}}
+</style>
+</head>
+<body>
+<div class="btns" role="group" aria-label="구조 고르기" style="margin-top:0">
+  <button data-k="bulk">벌크</button><button data-k="pc">광결정</button><button data-k="wire">나노막대</button><button data-k="ring">원형 격자</button></div>
+<canvas id="cv" role="img" tabindex="0" aria-label="고른 구조를 반으로 자른 입체 그림. 화살표 키로 돌린다"></canvas>
+<div class="btns"><button id="cut">반으로 잘라 보기</button><button id="horn">끝이 넓어지는 막대</button><button id="pause"></button></div>
+<p class="read" id="read" aria-live="polite"></p>
+<dl>
+  <div><dt>추출<small>고체 밖으로 나오나</small></dt><dd id="d0"></dd></div>
+  <div><dt>포집<small>렌즈에 들어오나</small></dt><dd id="d1"></dd></div>
+  <div><dt>내부 양자 효율<small>열 대신 빛을 내나</small></dt><dd id="d2"></dd></div>
+</dl>
+<h2>논문에 보고된 값 견주어 보기</h2>
+<table id="tb">
+  <tr><th></th><th>벌크</th><th>광결정</th><th>나노막대</th><th>원형 격자</th></tr>
+  <tr><th>빛을 내는 빠르기</th><td>1배<small>기준</small></td><td>최대 8배</td><td>최대 1.5배</td><td>3~4배</td></tr>
+  <tr><th>렌즈까지 온 몫</th><td>2% 미만<small>표면을 나온 몫, 기사</small></td><td>약 7%<small>계산, NA 0.6</small></td><td>약 75%<small>나팔 모양, NA 0.75</small></td><td>약 48%<small>NA 0.4</small></td></tr>
+  <tr><th>잘 듣는 파장 폭</th><td>가리지 않음</td><td>아주 좁음<small>Q가 5,000이면 0.2 nm</small></td><td>넓음</td><td>몇 nm</td></tr>
+</table>
+<p class="note">시료도 렌즈도 달라서 순위표로 읽을 수는 없다. 광결정의 7%는 공진기에서 나온 빛 가운데 렌즈가 받는 몫이다. 구조마다 하는 일과 이 표의 값은 기사에 없는 내용이고, 아래 논문에서 가져왔다. 광결정: Englund 외(2005). 나노막대: Bleuse 외(2011), Munsch 외(2013). 원형 격자: Davanço 외(2011), Sapienza 외(2015), Liu 외(2019).</p>
+<p class="note">구조의 가로세로 비율은 이 논문들의 치수에 맞췄다. 끝이 가늘어지는 막대만 기사 그림 3의 모양을 따른 어림이고, 기사 그림에 없는 거울을 논문대로 깔았다. 원형 격자는 홈 10개 가운데 안쪽 5개만 그렸다. 양자점은 보이도록 크게 그렸다. <b>주황색 빛은 벌크의 꺾임만 굴절 법칙으로 계산했고, 나머지 셋은 계산이 아니라 개념 그림이다.</b> 기사 그림 3에는 거울 층 사이에 양자점을 넣은 기둥(micropillar)도 있지만 여기서는 뺐다. 끌어서 돌려 볼 수 있다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={};
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['ink','mute','line','a','b','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()});C.dark=d}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  /* 길이의 단위는 µm. 잘린 면은 y=0이고 y>0 쪽이 남는다 */
+  var PI=Math.PI,TAU=2*PI,LAM=.93,N=3.5;
+  var GAAS=[112,146,172],BASE=[128,132,138],GOLD=[206,164,74],GLASS=[168,196,196];
+  var cv=$('cv'),g=cv.getContext('2d'),W=600,H=420,kind='bulk',cut=true,horn=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true,T=.35;
+  var az=-.42,elv=.4,ca,sa,ce,se,S,ox,oy,front;
+  function P(x,y,z){return [ox+S*(x*ca-y*sa),oy-S*(z*ce+(x*sa+y*ca)*se)]}
+  function facing(x,y,z){return z*se-(x*sa+y*ca)*ce}
+  function tone(c,x,y,z,m){var X=x*ca-y*sa,Y=x*sa+y*ca,k=(.6+.5*Math.max(0,-.42*X-.5*Y+.76*z))*(m||1);if(C.dark)k*=.86;return 'rgb('+c.map(function(q){return Math.min(255,Math.round(q*k))}).join(',')+')'}
+  function path(p){p.forEach(function(q,i){var s=P(q[0],q[1],q[2]);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.closePath()}
+  function face(p,c,edge){g.beginPath();path(p);g.fillStyle=c;g.fill();g.strokeStyle=edge?EDGE():c;g.lineWidth=edge?1:.6;g.lineJoin='round';g.stroke()}
+  function EDGE(){return C.dark?'rgba(0,0,0,.4)':'rgba(30,45,60,.4)'}
+  function arc(r,z,a0,a1,cx,cy,n){var o=[],i,a;n=n||Math.max(8,Math.ceil(48*Math.abs(a1-a0)/TAU));for(i=0;i<=n;i++){a=a0+(a1-a0)*i/n;o.push([(cx||0)+r*Math.cos(a),(cy||0)+r*Math.sin(a),z])}return o}
+  // 옆면: 반지름 r0(z0)에서 r1(z1)로 이어지는 곡면. s=1 바깥쪽, s=-1 안쪽
+  function wall(r0,z0,r1,z1,a0,a1,s,c,cx,cy,n){n=n||Math.ceil(56*(a1-a0)/TAU);var k=(r1-r0)/(z1-z0),l=1/Math.sqrt(1+k*k),i,a,b,m;
+    for(i=0;i<n;i++){a=a0+(a1-a0)*i/n;b=a0+(a1-a0)*(i+1)/n;m=(a+b)/2;var nx=s*l*Math.cos(m),ny=s*l*Math.sin(m),nz=-s*l*k;if(facing(nx,ny,nz)<=0)continue;
+      var q=function(r,t,z){return [cx+r*Math.cos(t),cy+r*Math.sin(t),z]};cx=cx||0;cy=cy||0;face([q(r0,a,z0),q(r0,b,z0),q(r1,b,z1),q(r1,a,z1)],tone(c,nx,ny,nz,s<0?.72:1))}}
+  function box(B,z0,z1,c,D){D=D||B;var y0=cut?0:-D;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(m){if(facing(m[0],m[1],0)<=1e-4)return;var a,b,q;if(m[0]){a=[m[0]*B,y0];b=[m[0]*B,D]}else{q=m[1]>0?D:y0;a=[-B,q];b=[B,q]}
+      face([[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],tone(c,m[0],m[1],0),1)});
+    face([[-B,y0,z1],[B,y0,z1],[B,D,z1],[-B,D,z1]],tone(c,0,0,1),1)}
+
+  /* ---------- 네 구조 ---------- */
+  var A=.248,RH=.3*A,TH=.65*A,GAP=1; // 광결정: 구멍 간격, 반지름, 막 두께, 막 아래 빈 공간
+  var LG=.36,TW=.11,TS=.19,TD=.7*TS,NR=5,RD=2*LG+NR*LG; // 원형 격자: 간격, 홈 폭, 막 두께, 홈 깊이
+  function trench(i){return [2*LG+i*LG,2*LG+i*LG+TW]} // i번째 홈의 안팎 반지름
+  function prof(){return horn?[[0,.12],[12,.775]]:[[0,.12],[1.7,.12],[2.5,.03]]}
+  function rad(z){var p=prof(),i;for(i=1;i<p.length-1&&z>p[i][0];i++);var a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0])))}
+  var K={
+    bulk:{B:1.5,bot:-1.5,top:0,up:1.35,qd:-.75,draw:function(){box(1.5,-1.5,0,GAAS,1.1)},
+      parts:[['공기',[1.5,.55,.45]],['GaAs 덩어리',[1.5,.55,-.8]],['양자점',[0,0,-.75]]]},
+    pc:{B:7.5*A,D:4.6*A,bot:-TH/2-GAP-.35,top:TH/2,up:1.5,qd:0,draw:function(){
+        var B=7.5*A,D=4.6*A,y0=cut?0:-D,z0=-TH/2,z1=TH/2,hs=[],j,i;box(B,z0-GAP-.35,z0-GAP,BASE,D);
+        if(cut)light('down');
+        for(j=5;j>=-5;j--)for(i=-9;i<=9;i++){var x=(i+(j%2?.5:0))*A,y=j*A*Math.sqrt(3)/2;if(!i&&!j||Math.abs(x)>B-RH*1.05||Math.abs(y)>D-RH*1.05||cut&&j<0)continue;hs.push([x,y,cut&&!j])}
+        hs.forEach(function(h){wall(RH,z0,RH,z1,0,h[2]?PI:TAU,-1,GAAS,h[0],h[1],h[2]?9:16)});
+        // 윗면: 구멍을 뚫은 채로 칠한다
+        var fr=[];if(cut)hs.filter(function(h){return h[2]}).sort(function(a,b){return a[0]-b[0]}).forEach(function(h){fr=fr.concat(arc(RH,z1,PI,0,h[0],0,9))});
+        g.beginPath();path([[-B,y0,z1]].concat(fr,[[B,y0,z1],[B,D,z1],[-B,D,z1]]));hs.forEach(function(h){if(!h[2])path(arc(RH,z1,0,TAU,h[0],h[1],16))});
+        g.fillStyle=tone(GAAS,0,0,1);g.fill('evenodd');g.strokeStyle=EDGE();g.lineWidth=.8;g.stroke();
+        [1,-1].forEach(function(s){if(facing(s,0,0)>0)face([[s*B,y0,z0],[s*B,D,z0],[s*B,D,z1],[s*B,y0,z1]],tone(GAAS,s,0,0),1)});
+        if(facing(0,1,0)>0)face([[-B,D,z0],[B,D,z0],[B,D,z1],[-B,D,z1]],tone(GAAS,0,1,0),1);
+        if(facing(0,-1,0)>0)(cut?solidPc():[[-B,B]]).forEach(function(q){face([[q[0],y0,z0],[q[1],y0,z0],[q[1],y0,z1],[q[0],y0,z1]],tone(GAAS,0,-1,0),1)})},
+      parts:[['공기 구멍',[5.5*A,Math.sqrt(3)/2*A,TH/2]],['반도체 막',[7.5*A,.3,0]],['빈 공간',[7.5*A,.3,-.55]],['기판',[7.5*A,.3,-TH/2-GAP-.17]],['양자점',[0,0,0]]]},
+    wire:{B:.95,bot:-.5,top:2.5,up:1.5,qd:.11,draw:function(){var p=prof(),i,a1=cut?PI:TAU,B=horn?2:.95;
+        box(B,horn?-1.2:-.5,-.12,GOLD);box(B,-.12,0,GLASS);
+        for(i=1;i<p.length;i++)wall(p[i-1][1],p[i-1][0],p[i][1],p[i][0],0,a1,1,GAAS);
+        var e=p[p.length-1];face(arc(e[1],e[0],0,a1),tone(GAAS,0,0,1),1);
+        if(front)face(p.map(function(q){return [-q[1],0,q[0]]}).concat(p.slice().reverse().map(function(q){return [q[1],0,q[0]]})),tone(GAAS,0,-1,0),1)},
+      parts:[['GaAs 막대',null],['양자점',[0,0,.11]],['거울',null]]},
+    ring:{B:RD,bot:-TS/2-GAP-.35,top:TS/2,up:2.1,qd:0,draw:function(){
+        var z0=-TS/2,z1=TS/2,zf=z1-TD,a1=cut?PI:TAU,i,t;box(RD,z0-GAP-.35,z0-GAP,BASE);if(cut)light('down');
+        wall(RD,z0,RD,z1,0,a1,1,GAAS);
+        for(i=0;i<NR;i++){t=trench(i);g.beginPath();path(arc(t[1],zf,0,a1).concat(arc(t[0],zf,a1,0)));g.fillStyle=tone(GAAS,0,0,1,.62);g.fill()}
+        for(i=0;i<NR;i++){t=trench(i);wall(t[1],zf,t[1],z1,0,a1,-1,GAAS);wall(t[0],zf,t[0],z1,0,a1,1,GAAS)}
+        for(i=0;i<=NR;i++){var r0=i?trench(i-1)[1]:0,r1=i<NR?trench(i)[0]:RD;g.beginPath();
+          if(cut)path(arc(r1,z1,0,PI).concat(r0?arc(r0,z1,PI,0):[]));else{path(arc(r1,z1,0,TAU));if(r0)path(arc(r0,z1,0,TAU))}
+          g.fillStyle=tone(GAAS,0,0,1);g.fill('evenodd');g.strokeStyle=EDGE();g.lineWidth=.8;g.stroke()}
+        if(front){var q=[[-RD,0,z0],[-RD,0,z1]];for(i=NR-1;i>=0;i--){t=trench(i);q.push([-t[1],0,z1],[-t[1],0,zf],[-t[0],0,zf],[-t[0],0,z1])}
+          for(i=0;i<NR;i++){t=trench(i);q.push([t[0],0,z1],[t[0],0,zf],[t[1],0,zf],[t[1],0,z1])}q.push([RD,0,z1],[RD,0,z0]);face(q,tone(GAAS,0,-1,0),1)}},
+      parts:[['동심원 홈',[trench(4)[0]+TW/2,0,TS/2-TD/2]],['GaAs 막',[RD*.985,.2,0]],['빈 공간',[RD,.3,-.55]],['기판',[RD,.3,-TS/2-GAP-.17]],['양자점',[0,0,0]]]}
+  };
+  function solidPc(){var o=[],x=-7.5*A,i;for(i=-7;i<=7;i++){if(!i)continue;o.push([x,i*A-RH]);x=i*A+RH}o.push([x,7.5*A]);return o}
+
+  /* ---------- 빛 (잘린 면 y=0 위에 그린다) ---------- */
+  function stroke(p,al,w,c){if(al<.015)return;g.globalAlpha=Math.min(1,al);g.strokeStyle=c||C.b;g.lineWidth=w||2;g.beginPath();p.forEach(function(q,i){var s=P(q[0],0,q[1]);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.stroke();g.globalAlpha=1}
+  // 고체 밖으로 퍼지는 빛: 허리 w, 퍼지는 반각 th, 길이 L. d=1 위, -1 아래
+  function beam(z,w,th,L,d,amp){var r0=w/Math.tan(th),n=26,m=Math.min(1.45,1.7*th),k,i,s,f0,f1;
+    g.fillStyle=C.b;for(k=5;k>0;k--){f0=th*k/5*1.25;f0=Math.min(f0,1.5);g.globalAlpha=.045*amp;g.beginPath();
+      var o=[];for(i=0;i<=n;i++){f1=-f0+2*f0*i/n;o.push([(r0+L)*Math.sin(f1),(r0+L)*Math.cos(f1)-r0])}for(i=n;i>=0;i--){f1=-f0+2*f0*i/n;o.push([r0*Math.tan(f1),0])}
+      o.forEach(function(q,i){var a=P(q[0],0,z+d*Math.max(0,q[1]));i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.fill()}g.globalAlpha=1;
+    for(s=(T%1)*LAM/2;s<L;s+=LAM/2){var fade=Math.min(1,s/.2)*(1-s/L);for(i=0;i<n;i++){f0=-m+2*m*i/n;f1=-m+2*m*(i+1)/n;var fm=(f0+f1)/2,z0=(r0+s)*Math.cos(f0)-r0,z1=(r0+s)*Math.cos(f1)-r0;if(z0<0||z1<0)continue;
+      stroke([[(r0+s)*Math.sin(f0),z+d*z0],[(r0+s)*Math.sin(f1),z+d*z1]],amp*fade*1.3*Math.exp(-2*fm*fm/th/th),2.2)}}}
+  function glow(r,a){var o=P(0,0,0),k=S*r,q=g.createRadialGradient(o[0],o[1],0,o[0],o[1],k);q.addColorStop(0,C.b);q.addColorStop(1,'rgba(240,150,80,0)');g.globalAlpha=a*(.8+.2*Math.sin(T*TAU));g.fillStyle=q;g.beginPath();g.arc(o[0],o[1],k,0,TAU);g.fill();g.globalAlpha=1}
+  // 막을 따라 옆으로 가다가 약해지는 빛. seg: 고체인 구간
+  function side(seg,h,L){var l=LAM/N/2;for(var x=(T%1)*l;x<2.4;x+=l)[1,-1].forEach(function(s){if(seg.some(function(q){return s*x>q[0]+.01&&s*x<q[1]-.01}))stroke([[s*x,-h/2],[s*x,h/2]],Math.exp(-x/L),2)})}
+  function light(part){
+    if(kind==='bulk'){
+      var tc=Math.asin(1/N),h=.75,e=h*Math.tan(tc);if(!cut||!front)return;
+      g.globalAlpha=.2;g.fillStyle=C.b;g.beginPath();[[0,-h],[-e,0],[e,0]].forEach(function(q,i){var s=P(q[0],0,q[1]);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.fill();g.globalAlpha=1;
+      g.setLineDash([9,6]);g.lineDashOffset=-T*30;
+      [-52,-40,-27,-12,-5,5,12,27,40,52].forEach(function(a){var t=a*PI/180,x=h*Math.tan(t);
+        if(Math.abs(t)<tc){var u=Math.asin(N*Math.sin(t)),L=1.3;stroke([[0,-h],[x,0],[x+L*Math.sin(u),L*Math.cos(u)]],1,2.2)}
+        else{var z=-1.3,x2=x+1.3*Math.tan(t),k=1;if(Math.abs(x2)>1.45)k=(1.45-Math.abs(x))/Math.abs(x2-x);stroke([[0,-h],[x,0],[x+(x2-x)*k,z*k]],.9,1.8,C.dark?'#e6edf2':'#1d3445')}});
+      g.setLineDash([])}
+    if(kind==='pc'){
+      if(part==='down'){beam(-TH/2,.16,.95,GAP,-1,.75);return}
+      if(cut&&front){side(solidPc(),TH,.3);glow(.3,.85)}
+      beam(TH/2,.16,.95,1.45,1,1);
+      [1,-1].forEach(function(s){g.setLineDash([5,4]);stroke([[s*.2,TH/2+.03],[s*(.2+1.4*Math.tan(.42)),TH/2+1.4]],.9,1.5,C.ink);g.setLineDash([])})}
+    if(kind==='ring'){
+      if(part==='down'){beam(-TS/2,.55,.35,GAP,-1,.4);return}
+      if(cut&&front){var z=solidR();side(z,TS,.95);glow(.38,.6);
+        for(var i=0;i<4;i++)[1,-1].forEach(function(s){var t=trench(i),x=s*(t[0]+TW/2),a=.95-.2*i,y=TS/2+.42;stroke([[x,TS/2-.04],[x*.93,y]],a,2);stroke([[x*.93-.06,y-.09],[x*.93,y],[x*.93+.06,y-.09]],a,2)})}
+      beam(TS/2,.6,.33,2.05,1,1)}
+    if(kind==='wire'){var p=prof(),top=p[p.length-1][0],y,l=horn?.28:LAM/3/2,w,al; // 나팔은 무늬를 성기게
+      if(cut&&front)for(y=.11+(T%1)*l;y<top;y+=l){w=horn?rad(y)*.92:rad(y)+(y>1.7?(y-1.7)*.28:0);for(var j=0;j<8;j++){var u0=-1+j/4,u1=u0+.25,um=(u0+u1)/2;stroke([[w*u0,y],[w*u1,y]],1.1*Math.exp(-1.6*um*um),2)}}
+      beam(top,horn?.6:.3,horn?.3:.5,horn?5:1.45,1,1)}
+  }
+  function solidR(){var o=[[-.72,.72]],i;for(i=0;i<NR;i++){var a=trench(i)[1],b=i<NR-1?trench(i+1)[0]:RD;o.push([a,b],[-b,-a])}return o}
+
+  /* ---------- 화면 ---------- */
+  function text(s,x,y,c,al,sz){g.textAlign=al||'left';g.font='600 '+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.strokeStyle=C.bg;g.lineWidth=4;g.lineJoin='round';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
+  function draw(){
+    var k=K[kind],small=W<480,lab=small?88:112,B=k.B,D=k.D||(kind==='bulk'?1.1:B),bot=k.bot,top=k.top,up=k.up,i;
+    if(kind==='wire'&&horn){B=D=2;bot=-1.2;top=12;up=5}
+    ca=Math.cos(az);sa=Math.sin(az);ce=Math.cos(elv);se=Math.sin(elv);front=cut&&facing(0,-1,0)>.02;
+    // 그림 전체가 들어가게 크기를 맞춘다
+    S=1;ox=oy=0;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,add=function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])};
+    [-B,B].forEach(function(x){[cut?0:-D,D].forEach(function(y){add(P(x,y,bot));add(P(x,y,top))})});add(P(0,0,top+up));if(kind==='wire')[-.5,.5].forEach(function(x){add(P(x*up,0,top+up*.93))});
+    S=Math.min((W-lab-14)/(x1-x0),(H-34)/(y1-y0));ox=(W-lab)/2-S*(x0+x1)/2;oy=12+(H-34-S*(y1-y0))/2-S*y0;
+    g.clearRect(0,0,W,H);k.draw();light();
+    if(front){var q=P(0,0,k.qd);g.fillStyle=C.dark?'#fff':'#fff';g.strokeStyle='#8a2f0c';g.lineWidth=2.5;g.beginPath();g.ellipse(q[0],q[1],kind==='wire'?4.5:6,kind==='wire'?3.2:4,0,0,TAU);g.fill();g.stroke()}
+    // 이름표
+    var L=k.parts.map(function(p){var z=p[1],s;if(kind==='wire'&&!z)z=p[0]==='거울'?[B,.5*B,-.06]:[rad(top*.62),0,top*.62];if(p[0]==='양자점'&&!front)return null;
+        if(!cut&&z[1]===0&&p[0]==='동심원 홈')z=[z[0]*.97,z[0]*.2,TS/2];s=P(z[0],z[1],z[2]);return {n:p[0],q:s,y:s[1]}}).filter(Boolean);
+    L.sort(function(a,b){return a.y-b.y});for(i=1;i<L.length;i++)if(L[i].y-L[i-1].y<22)L[i].y=L[i-1].y+22;
+    var over=L.length?L[L.length-1].y-(H-30):0;if(over>0)for(i=L.length-1;i>=0;i--){L[i].y-=over;if(i<L.length-1)L[i].y=Math.min(L[i].y,L[i+1].y-22);}
+    L.forEach(function(l){var x=W-lab+8;g.strokeStyle=C.mute;g.lineWidth=1;g.beginPath();g.moveTo(l.q[0],l.q[1]);g.lineTo(x-4,l.y);g.stroke();if(l.n!=='양자점'){g.fillStyle=C.ink;g.beginPath();g.arc(l.q[0],l.q[1],2.3,0,TAU);g.fill()}text(l.n,x,l.y+4.5,l.n==='양자점'?C.b:C.ink,'left',small?12:13)});
+    if(kind==='pc'){var c=P(.2+1.4*Math.tan(.42),0,TH/2+1.4);text('구멍을 손보면 좁아진다',Math.min(c[0]+4,W-(small?134:150)),Math.max(14,c[1]-4),C.ink,'left',small?11.5:12.5)}
+    // 자
+    var u=kind==='wire'&&horn?2:1,yb=H-10;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(6,yb-4);g.lineTo(6,yb);g.lineTo(6+u*S,yb);g.lineTo(6+u*S,yb-4);g.stroke();text(u+' µm',12+u*S,yb+1,C.ink,'left',12);
+  }
+
+  var TX={
+    bulk:['구조를 새기지 않은 <b>반도체 덩어리</b>에 양자점이 묻혀 있다. 빛은 모든 방향으로 나오는데, 표면에 비스듬히 닿은 빛은 전반사되어 되돌아온다. 수직에서 16.6° 안쪽으로 닿은 빛(주황)만 나온다.',
+      '2% 미만만 나온다(기사). 나머지는 덩어리 안에 갇힌다.','나온 빛도 표면에서 크게 꺾여 넓게 퍼진다. 렌즈는 그 일부만 받는다.','재료가 정한 그대로이다. 아래 세 구조의 기준이 된다.'],
+    pc:['얇은 막에 <b>공기 구멍을 규칙적으로</b> 뚫고, 가운데 구멍 하나를 비워 둔다. 구멍 배열이 옆으로 가는 빛을 막아서, 빛이 빈 자리에 갇혀 맴돌다가 위아래로 샌다. 가장 큰 강점은 <b>Purcell 효과</b>이다.',
+      '막 안에서 옆으로 새던 빛을 구멍 배열이 막는다. 남은 길은 위아래뿐이다.','그대로 두면 넓게 퍼진다. 둘레 구멍의 크기와 자리를 손보면 좁아지지만, 그만큼 빛을 가두는 힘이 줄어든다.','<b>크게 돕는다.</b> 좁은 자리에 빛이 갇혀 있어서 광자를 내보낼 상태가 많아지고, 양자점이 최대 8배 빨리 빛을 낸다. 대신 양자점의 파장이 공진기에 꼭 맞아야 한다.'],
+    wire:['빛의 파장보다 가는 <b>막대 속에 양자점</b>을 넣는다. 가는 막대는 빛이 갈 수 있는 길이 막대를 따라가는 하나뿐이라, 거의 모든 빛이 그 길로 들어간다. 가장 큰 강점은 <b>추출과 포집</b>이다.',
+      '<b>크게 돕는다.</b> 빛이 막대를 따라 끝까지 간다. 아래로 간 빛은 거울이 돌려보낸다.','',
+      '거의 돕지 않는다. 빛을 내는 빠르기는 벌크의 최대 1.5배이다. 대신 공진기가 아니라서 파장을 가리지 않는다.'],
+    ring:['얇은 막에 <b>동심원 홈</b>을 새긴다. 막을 따라 옆으로 가던 빛이 홈을 만날 때마다 일부는 가운데로 되돌아가고 일부는 위로 꺾인다. <b>셋을 고루</b> 돕는다.',
+      '<b>크게 돕는다.</b> 갇혀서 옆으로 가던 빛을 홈이 위로 꺾어 내보낸다.','<b>크게 돕는다.</b> 꺾인 빛들이 합쳐져 Gaussian에 가까운 모양이 되고, 대부분 반각 20° 안에 모인다. 아래로 새는 몫은 거울을 깔아 되돌린다. 그렇게 만든 시료는 85%를 모았다(NA 0.65).','돕는다. 가운데로 되돌아온 빛이 약한 공진기를 이루어 3~4배 빨리 빛을 낸다.']
+  };
+  var TIP=['끝을 가늘게 깎으면 빛이 막대 밖으로 서서히 번져 나와 되튀지 않고 나온다(기사 그림 3의 모양). 다만 빛의 퍼짐이 끝의 세밀한 모양에 민감하다.','<b>크게 돕는다.</b> 위로 갈수록 막대가 넓어지면 빛도 함께 넓어진다. 넓은 곳에서 나온 빛은 덜 퍼지고, 모양이 Gaussian에 가깝다.'];
+  function ui(){var t=TX[kind],i;
+    [].forEach.call(document.querySelectorAll('[data-k]'),function(b){b.setAttribute('aria-pressed',b.dataset.k===kind)});
+    $('cut').setAttribute('aria-pressed',cut);$('horn').hidden=kind!=='wire';$('horn').setAttribute('aria-pressed',horn);$('pause').textContent=paused?'▶ 움직이기':'❚❚ 화면 정지';
+    $('read').innerHTML=t[0];for(i=0;i<3;i++)$('d'+i).innerHTML=kind==='wire'&&i===1?TIP[+horn]:t[i+1];
+    var c=['bulk','pc','wire','ring'].indexOf(kind)+1;[].forEach.call($('tb').rows,function(r){[].forEach.call(r.cells,function(d,j){d.classList.toggle('on',j===c)})});
+    draw();fit()}
+  [].forEach.call(document.querySelectorAll('[data-k]'),function(b){b.onclick=function(){kind=b.dataset.k;ui()}});
+  $('cut').onclick=function(){cut=!cut;if(cut&&Math.cos(az)<.5)az=-.42;ui()};$('horn').onclick=function(){horn=!horn;ui()};$('pause').onclick=function(){paused=!paused;ui()};
+  function turn(dx,dy){az+=dx;elv=Math.max(.08,Math.min(1.3,elv+dy));if(cut)az=Math.max(-1.2,Math.min(1.2,az));draw()}
+  var pt=null;
+  cv.onpointerdown=function(e){pt=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.classList.add('drag')};
+  cv.onpointermove=function(e){if(!pt)return;turn((e.clientX-pt[0])*.009,(e.clientY-pt[1])*.007);pt=[e.clientX,e.clientY]};
+  cv.onpointerup=cv.onpointercancel=function(){pt=null;cv.classList.remove('drag')};
+  cv.onkeydown=function(e){var m={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(m){e.preventDefault();turn(m[0],m[1])}};
+
+  function size(){W=cv.clientWidth||600;H=W<480?350:430;var r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;cv.style.height=H+'px';g.setTransform(r,0,0,r,0,0);draw();fit()}
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=0;addEventListener('resize',function(){if(cv.clientWidth!==lw){lw=cv.clientWidth;size()}});
+  try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe(cv)}catch(e){}
+  var h=(location.hash||'').slice(1);if(K[h])kind=h;if(h==='horn'){kind='wire';horn=true}
+  size();ui();
+  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible&&dt>0){T+=dt*.8;draw()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
