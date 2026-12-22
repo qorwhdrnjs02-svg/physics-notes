@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>광자 하나가 검출기에 닿기까지</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#dcdcdc;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.16);--fillb:rgba(179,84,30,.16);--solid:rgba(40,40,40,.06)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#454147;--a:#7b97aa;--b:#e0a070;--fill:rgba(123,151,170,.22);--fillb:rgba(224,160,112,.2);--solid:rgba(255,255,255,.06)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.lead{margin:0 0 6px}
+canvas{display:block;width:100%}
+#pause{margin-top:6px}
+.gates{margin-top:10px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 3.6em minmax(0,.9fr);gap:0 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row b{display:block;line-height:1.4}
+.row small{display:block;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.row.x b{color:var(--a)}.row.c b{color:var(--b)}
+.pct{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;gap:4px}
+.left{font-size:12.5px;line-height:1.4;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:var(--fill);border-radius:2px;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--a);border-radius:2px;min-width:1px}
+.head{font-size:12.5px;color:var(--mute);padding:3px 0}
+input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
+.read{margin:10px 0 0}
+.read b{font-variant-numeric:tabular-nums}
+.note{margin:6px 0 0;color:var(--mute);font-size:13px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px}.row .pct{grid-column:2;grid-row:1}.head{display:none}}
+</style>
+</head>
+<body>
+<p class="lead">양자점을 한 번 들뜨게 했을 때, 광자 하나가 검출기까지 가려면 다섯 관문을 모두 지나야 한다. <b>추출</b>은 고체 밖으로 나왔는지, <b>포집</b>은 이미 나온 광자가 렌즈에 들어왔는지를 묻는다.</p>
+<canvas id="cv" role="img" aria-label="고체 속 양자점에서 나온 광자가 표면, 렌즈, 광학계를 지나 검출기로 가는 단면 그림"></canvas>
+<button id="pause"></button>
+<div class="gates">
+  <div class="row head"><span>관문</span><span>바꿔 보기</span><span class="pct">통과율</span><span>1만 번 들뜨게 했을 때</span></div>
+  <div class="row"><div><b>내부 양자 효율</b><small>열이 아니라 광자를 냈나</small></div><div class="ctl"><input id="q" type="range" min="0.1" max="1" step="0.01" value="0.9" aria-label="내부 양자 효율"></div><div class="pct" id="p0"></div><div class="left"><span id="n0"></span><div class="bar"><i id="b0"></i></div></div></div>
+  <div class="row x"><div><b>추출 효율</b><small>고체 밖으로 나왔나</small></div><div class="ctl"><button id="flat">평평한 표면</button><button id="dome">반구 표면</button></div><div class="pct" id="p1"></div><div class="left"><span id="n1"></span><div class="bar"><i id="b1"></i></div></div></div>
+  <div class="row c"><div><b>포집 효율</b><small>나온 광자가 렌즈에 들어왔나</small></div><div class="ctl"><input id="na" type="range" min="0.1" max="0.95" step="0.01" value="0.65" aria-label="렌즈의 개구수 NA"><small id="nao"></small></div><div class="pct" id="p2"></div><div class="left"><span id="n2"></span><div class="bar"><i id="b2"></i></div></div></div>
+  <div class="row"><div><b>광학계 투과율</b><small>거울, 필터에서 살아남았나</small></div><div class="ctl"><input id="o" type="range" min="0.1" max="1" step="0.01" value="0.7" aria-label="광학계 투과율"></div><div class="pct" id="p3"></div><div class="left"><span id="n3"></span><div class="bar"><i id="b3"></i></div></div></div>
+  <div class="row"><div><b>검출 효율</b><small>검출기가 알아챘나</small></div><div class="ctl"><input id="d" type="range" min="0.1" max="1" step="0.01" value="0.9" aria-label="검출 효율"></div><div class="pct" id="p4"></div><div class="left"><span id="n4"></span><div class="bar"><i id="b4"></i></div></div></div>
+</div>
+<p class="read" id="read"></p>
+<p class="note">양자점은 한 번에 광자 하나만 낸다. 그림은 여러 번 들뜨게 한 것을 겹쳐 그린 것이고, 광자마다 가는 방향이 이 단면에 놓이게 돌려 그렸다. 추출과 포집은 굴절률 3.5인 GaAs에서 모든 방향으로 고르게 나온 광자를 굴절 법칙과 Fresnel 방정식으로 계산했고, 되튀거나 아래로 간 광자는 잃은 것으로 두었다. 내부 양자 효율과 광학계 투과율의 처음 값은 보기로 정한 것이다. 기사의 광결정, 나노막대, 원형 격자는 파장만 한 구조라 광선으로 그릴 수 없어서 넣지 않았다. 반구는 기사 2.1절에 없는 것으로, 광선으로 정확히 계산되는 보기로 골랐다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={};
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);var s=getComputedStyle(root);['ink','mute','line','a','b','fill','fillb','solid','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  var cv=$('cv'),g=cv.getContext('2d'),W=0,H=350,TAU=2*Math.PI,N=3.5,TC=Math.asin(1/N);
+  var dome=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
+  var YD=264,DEP=46,YL=YD-166,YO=YL-34,ph=[],due=0,flash=0,EE; // 양자점 높이, 표면까지 거리, 렌즈 꼭대기, 광학계
+  function val(i){return +$(i).value}
+
+  /* ---------- 계산 ---------- */
+  // 고체 안에서 각 t로 표면에 닿은 광자가 나갈 확률 (편광 평균)
+  function T(t){if(t>=TC)return 0;var ci=Math.cos(t),ct=Math.cos(Math.asin(N*Math.sin(t))),rs=(N*ci-ct)/(N*ci+ct),rp=(ci-N*ct)/(ci+N*ct);return 1-(rs*rs+rp*rp)/2}
+  // 모든 방향 가운데 위쪽 각 0~m으로 나가는 비율: ½∫ T sinθ dθ
+  function out(m){var s=0,k=4000,i,t;for(i=0;i<k;i++){t=(i+.5)*m/k;s+=T(t)*Math.sin(t)}return s*m/k/2}
+  var EF=out(TC),T0=T(0);
+  function eff(){var na=val('na');return [val('q'),dome?T0/2:EF,dome?1-Math.sqrt(1-na*na):out(Math.asin(na/N))/EF,val('o'),val('d')]}
+
+  /* ---------- 그림 ---------- */
+  function txt(s,x,y,c,al,sz,bold){g.fillStyle=c||C.mute;g.textAlign=al||'left';g.font=(bold?'600 ':'')+(sz||12)+'px "Noto Sans KR",system-ui,sans-serif';g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,dash){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function geo(){var cy=dome?YD:YD-DEP;return {cx:W/2,cy:cy,R:cy-YL}} // 렌즈 면의 중심과 반지름
+  // 고체 밖으로 나가는 자리 (안쪽 각 t, 바깥 각 u). 중심에서 본 좌표
+  function exit(t){return dome?[DEP*Math.sin(t),-DEP*Math.cos(t),t]:[DEP*Math.tan(t),0,Math.asin(Math.min(1,N*Math.sin(t)))]}
+  // 그 자리에서 렌즈 면까지 간 점
+  function hit(e,R){var s=Math.sin(e[2]),c=-Math.cos(e[2]),b=e[0]*s+e[1]*c,k=-b+Math.sqrt(b*b-e[0]*e[0]-e[1]*e[1]+R*R);return [e[0]+k*s,e[1]+k*c]}
+  function edge(){var na=val('na');return dome?Math.asin(na):Math.asin(na/N)} // 렌즈가 받는 가장 큰 안쪽 각
+
+  // 광자 하나의 길: [x, y, 그 점까지 가는 빠르기, 색]
+  function shoot(){
+    var G=geo(),e=EE,p={t:0,s:[],end:''},dx=G.cx,dy=YD,sg=Math.random()<.5?-1:1;
+    if(Math.random()>e[0]){p.end='heat';p.life=.5;p.s=[[dx,dy]];return p}
+    var ct=2*Math.random()-1,t=Math.acos(ct),VI=95,VO=230; // 모든 방향으로 고르게
+    p.s.push([dx,dy]);
+    if(ct<=0||(!dome&&t>1.45)){p.s.push([dx+sg*150*Math.sin(t),dy-150*ct,VI,C.mute]);p.end='lost';return fin(p)}
+    var x=exit(t),sx=dx+sg*x[0],sy=G.cy+x[1];p.s.push([sx,sy,VI,C.mute]);
+    if(Math.random()>T(dome?0:t)){ // 되튄다
+      if(dome)p.s.push([dx-sg*100*Math.sin(t),dy+100*ct,VI,C.mute]);else p.s.push([sx+sg*140*Math.sin(t),sy+140*ct,VI,C.mute]);p.end='lost';return fin(p)}
+    if(t>edge()){p.s.push([sx+sg*W*Math.sin(x[2]),sy-W*Math.cos(x[2]),VO,C.a]);p.end='miss';return fin(p)}
+    var h=hit(x,G.R),lx=dx+sg*h[0];p.s.push([lx,G.cy+h[1],VO,C.b],[lx,YO,VO,C.b]);
+    if(Math.random()>e[3]){p.end='lost2';return fin(p)}
+    p.s.push([dx,20,VO,C.b]);p.end=Math.random()<e[4]?'hit':'lost2';return fin(p)}
+  function fin(p){p.at=[0];for(var i=1;i<p.s.length;i++){var a=p.s[i-1],b=p.s[i];p.at.push(p.at[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1])/b[2])}p.life=p.at[p.at.length-1];return p}
+  function at(p,t){t=Math.max(0,Math.min(t,p.life));for(var i=1;i<p.at.length-1&&t>p.at[i];i++);var a=p.s[i-1],b=p.s[i],d=p.at[i]-p.at[i-1],u=d?(t-p.at[i-1])/d:1;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,b[3]]}
+  function step(dt){due+=dt*60;while(due>=1){due--;ph.push(shoot())}flash=Math.max(0,flash-dt);
+    ph=ph.filter(function(p){p.t+=dt;if(p.t<p.life)return true;if(p.end==='hit')flash=.18;return false})}
+
+  function draw(){
+    if(!W)return;g.clearRect(0,0,W,H);var G=geo(),cx=G.cx,i,ed=edge(),nar=W<520,R=G.R;
+    // 고체
+    g.fillStyle=C.solid;g.strokeStyle=C.mute;g.lineWidth=1.5;g.beginPath();g.moveTo(0,G.cy);
+    if(dome){g.lineTo(cx-DEP,YD);g.arc(cx,YD,DEP,Math.PI,TAU)}g.lineTo(W,G.cy);g.stroke();g.lineTo(W,H);g.lineTo(0,H);g.fill();
+    // 고체 안에서 밖으로 나갈 수 있는 방향, 그 가운데 렌즈가 받는 방향
+    function cone(m,f){g.fillStyle=f;g.beginPath();g.moveTo(cx,YD);if(dome)g.arc(cx,YD,DEP,-Math.PI/2-m,-Math.PI/2+m);else{g.lineTo(cx-DEP*Math.tan(m),G.cy);g.lineTo(cx+DEP*Math.tan(m),G.cy)}g.fill()}
+    cone(dome?Math.PI/2:TC,C.fill);cone(ed,C.fillb);
+    // 고체 밖: 나온 빛은 표면 위 모든 쪽으로 퍼지고, 렌즈는 그 일부만 받는다
+    var x=exit(ed),h=hit(x,R),k=Math.atan2(h[0],-h[1]);
+    g.fillStyle=C.fillb;g.beginPath();g.moveTo(cx-x[0],G.cy+x[1]);g.lineTo(cx-h[0],G.cy+h[1]);g.arc(cx,G.cy,R,-Math.PI/2-k,-Math.PI/2+k);g.lineTo(cx+x[0],G.cy+x[1]);if(dome)g.arc(cx,YD,DEP,-Math.PI/2+ed,-Math.PI/2-ed,true);g.fill();
+    g.strokeStyle=C.b;g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(cx,G.cy,R,-Math.PI/2-k,-Math.PI/2+k);g.stroke();g.lineCap='butt';
+    // 광학계와 검출기
+    g.fillStyle=C.bg;g.strokeStyle=C.ink;g.lineWidth=1.5;var ow=Math.max(40,h[0]+8);g.fillRect(cx-ow,YO-5,2*ow,10);g.strokeRect(cx-ow,YO-5,2*ow,10);
+    ph.forEach(function(p){
+      if(p.end==='heat'){g.globalAlpha=1-p.t/p.life;g.strokeStyle=C.mute;g.lineWidth=1.5;g.beginPath();g.arc(cx,YD,6+14*p.t/p.life,0,TAU);g.stroke();g.globalAlpha=1;return}
+      var q=at(p,p.t),r=at(p,p.t-.06);g.globalAlpha=p.end==='lost'?Math.min(1,(p.life-p.t)*1.6)*.8:1;line(r[0],r[1],q[0],q[1],q[2],2);g.fillStyle=q[2];g.beginPath();g.arc(q[0],q[1],2.6,0,TAU);g.fill();g.globalAlpha=1});
+    g.fillStyle=flash>0?C.b:C.bg;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.arc(cx,20,15,Math.PI,TAU);g.closePath();g.fill();g.stroke();
+    g.fillStyle=C.ink;g.beginPath();g.arc(cx,YD,5,0,TAU);g.fill();
+    // 이름표
+    txt('검출기',cx+22,17,C.ink,'left',12.5,true);
+    if(cx-ow>50)txt('광학계',cx-ow-6,YO+4,C.ink,'right',12.5,true);else txt('광학계',cx+ow,YO-11,C.ink,'right',12.5,true);
+    var ly=cx-h[0]<100?17:YL+16;txt('렌즈',4,ly,C.b,'left',12.5,true);txt('받는 각 ±'+(Math.asin(val('na'))*180/Math.PI).toFixed(0)+'°',4,ly+16,C.b); // 렌즈가 넓으면 이름표를 위로 비킨다
+    txt('공기',4,G.cy-8);txt('GaAs, 굴절률 3.5',4,G.cy+17);
+    txt('양자점',cx,YD+22,C.ink,'center',12.5,true);
+    txt(dome?'위로 간 빛은 표면에 수직으로 닿는다':nar?'±'+(TC*180/Math.PI).toFixed(1)+'° 밖은 전반사':'±'+(TC*180/Math.PI).toFixed(1)+'° 밖은 전반사되어 못 나간다',W-4,H-10,C.a,'right',12.5,true);
+  }
+
+  function pc(v){v*=100;return v>=99.95?'100%':v<10?v.toFixed(1)+'%':v.toFixed(0)+'%'}
+  function ui(){
+    var e=EE=eff(),n=1e4,i;for(i=0;i<5;i++){n*=e[i];$('p'+i).textContent=pc(e[i]);$('n'+i).textContent=Math.round(n).toLocaleString('en-US')+'개 남음';$('b'+i).style.width=n/100+'%'}
+    $('nao').textContent='개구수 NA = '+val('na').toFixed(2);
+    $('flat').setAttribute('aria-pressed',!dome);$('dome').setAttribute('aria-pressed',dome);
+    $('pause').textContent=paused?'▶ 움직이기':'❚❚ 화면 정지';
+    var src=e[0]*e[1]*e[2];
+    $('read').innerHTML='검출기까지 온 광자는 <b>'+pc(src*e[3]*e[4])+'</b>이다. 광원의 몫(내부 양자 × 추출 × 포집)은 <b>'+pc(src)+'</b>이고, 기사에 나온 광원은 이 값이 65% 이상이다. '
+      +(dome?'반구로 바꾸면 전반사가 없어져 <b>추출</b>이 크게 오른다. 그래도 나온 빛이 넓게 퍼져 있어서 <b>포집</b>은 렌즈에 달려 있고, 아래로 간 절반은 여전히 잃는다.'
+      :'렌즈를 아무리 키워도 <b>포집</b>만 오른다. 전반사로 고체 안에 갇힌 광자는 렌즈까지 오지 못한다.')}
+  function size(){var r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return;W=w;cv.style.height=H+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);g.setTransform(r,0,0,r,0,0);reset()}
+  // 모양이 바뀌면 길이 달라지므로 광자를 새로 뿌린다
+  function reset(){ph=[];EE=eff();for(var i=0;i<120;i++)step(1/60);flash=0;ui();draw();fit()}
+  $('flat').onclick=function(){dome=false;reset()};$('dome').onclick=function(){dome=true;reset()};
+  $('pause').onclick=function(){paused=!paused;ui()};
+  document.querySelectorAll('input').forEach(function(i){i.addEventListener('input',function(){if(i.id==='na')reset();else{ui();fit()}})});
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  $('read').style.minHeight=matchMedia('(max-width:480px)').matches?'9.6em':'4.8em';
+  addEventListener('load',fit);var lw=0;addEventListener('resize',function(){if(cv.clientWidth!==lw){lw=cv.clientWidth;size()}});
+  try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe(cv)}catch(e){}
+  size();
+  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible&&dt>0){step(dt);draw()}requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.PE={eff:eff,shoot:shoot,out:out,T:T};
+})();
+</script>
+</body>
+</html>

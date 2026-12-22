@@ -96,3 +96,9 @@ li,
     display: none;
   }
 }
+
+// 어두운 화면에서 움직이는 그림의 틀 뒤에 흰 바탕이 깔리지 않게 한다.
+// 틀과 그 안의 문서의 color-scheme이 다르면 브라우저가 불투명한 바탕을 칠한다.
+iframe[src*="widgets/"] {
+  color-scheme: light;
+}
