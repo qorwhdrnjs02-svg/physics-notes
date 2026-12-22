@@ -50,7 +50,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
   <div class="ctl"><label for="f">흔드는 빠르기</label><output id="fo"></output><input id="f" type="range" min="0.6" max="2" step="0.05" value="1.2"></div>
 </div>
 <div data-for="mix">
-  <div class="btns"><button id="one">빛 하나 (ω)</button><button id="two">빛 둘 (ω₁, ω₂)</button><button class="pause"></button></div>
+  <div class="btns"><button class="pause"></button></div>
   <div class="ctl"><label for="e0">넣은 빛의 세기 E₀</label><output id="e0o"></output><input id="e0" type="range" min="0.1" max="1" step="0.05" value="0.8">
   <label for="c2">비선형성 χ⁽²⁾ / χ⁽¹⁾</label><output id="c2o"></output><input id="c2" type="range" min="0" max="0.6" step="0.05" value="0.4"></div>
 </div>
@@ -123,10 +123,9 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
   }
 
   /* ---------- 방법 1, 파동으로 보기. 비선형 편극: P = χ1 E + χ2 E² (ε0 = χ1 = 1) ---------- */
-  var mx={t:0,two:false,w1:1,w2:1.5};
-  function comps(){var e=+$('e0').value,c=+$('c2').value,A=mx.two?e*.55:e;
-    return mx.two?[[0,c*A*A,'0'],[.5,c*A*A,'ω₂−ω₁'],[1,A,'ω₁'],[1.5,A,'ω₂'],[2,c*A*A/2,'2ω₁'],[2.5,c*A*A,'ω₁+ω₂'],[3,c*A*A/2,'2ω₂']]:[[0,c*A*A/2,'0'],[1,A,'ω'],[2,c*A*A/2,'2ω']]}
-  function Et(t){var e=+$('e0').value;return mx.two?e*.55*(Math.cos(mx.w1*t)+Math.cos(mx.w2*t)):e*Math.cos(t)}
+  var mx={t:0};
+  function comps(){var A=+$('e0').value,c=+$('c2').value;return [[0,c*A*A/2,'0'],[1,A,'ω'],[2,c*A*A/2,'2ω']]} // E² = A²(1+cos2ωt)/2
+  function Et(t){return +$('e0').value*Math.cos(t)}
   var WL=515,WL2=425; // ω와 2ω를 칠하는 색 (구별용)
   var STR=128; // 결정 그림의 높이
   function mxTop(){ // 넣은 빛 → 떠는 전자구름 → 나온 빛
@@ -135,8 +134,8 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
     box(y,42);txt('비선형 결정',pr.xc,y+59,C.ink,'center',12.5,true);txt('넣은 빛',4,12);wave(0,a-4,Et,rgb(WL),2,0);
     for(i=0;i<3;i++)for(q=-1;q<2;q++){x=a+(b-a)*(i+.5)/3;var e=Et(mx.t-(x-a)*k),P=e+c*e*e,yy=y+q*26;g.fillStyle=C.a;g.globalAlpha=.45;g.beginPath();g.ellipse(x,yy-P*5,7,9,0,0,TAU);g.fill();g.globalAlpha=1;ball(x,yy,2.5,C.b)}
     txt('그대로 지나간 빛',b+12,12);wave(b+4,W,Et,rgb(WL),2,-14);
-    if(c>0)wave(b+4,W,function(t){var s=0;comps().forEach(function(z){if(z[0]&&Math.abs(z[0]-1)>1e-6&&!(mx.two&&z[0]===1.5))s+=z[1]*Math.cos(z[0]*t)});return s*2},rgb(WL2),2,34);
-    txt(c>0?'새로 생긴 빛 (2배로 키워 그림)':'새로 생긴 빛 없음',b+12,y+64,C.ink);
+    if(c>0)wave(b+4,W,function(t){return 2*comps()[2][1]*Math.cos(2*t)},rgb(WL2),2,34);
+    txt(c>0?'새로 생긴 빛 2ω (높이만 2배로 그림)':'새로 생긴 빛 없음',b+12,y+64,C.ink);
   }
   function box(y,h){g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.5;g.beginPath();g.rect(pr.x0,y-h,pr.x1-pr.x0,2*h);g.fill();g.stroke()}
   function mxDraw(){mxTop();g.save();g.translate(0,STR);H-=STR;mxLow();H+=STR;g.restore()}
@@ -148,18 +147,17 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
     g.strokeStyle=C.a;g.lineWidth=2.5;g.beginPath();for(i=-55;i<=55;i++){var e=i/50;g[i===-55?'moveTo':'lineTo'](cx+k*e,cy-ky*P(e))}g.stroke();
     var en=Et(mx.t);line(cx+k*en,cy,cx+k*en,cy-ky*P(en),C.b,1,[2,3]);ball(cx+k*en,cy-ky*P(en),6,C.b);
     // 시간에 따른 E와 P
-    var x0=gw+22,tw=W-x0-6,yE=22+gh*.2,yP=22+gh*.7,span=TAU*(mx.two?4:nar?2:3);
+    var x0=gw+22,tw=W-x0-6,yE=22+gh*.2,yP=22+gh*.7,span=TAU*(nar?2:3);
     function trace(y,f,sc,col,lw,dash){g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();for(var q=0;q<=tw;q+=1.5){var tt=mx.t-span*q/tw;g[q?'lineTo':'moveTo'](x0+q,y-sc*f(tt))}g.stroke();g.setLineDash([])}
     var sE=gh*.13,sP=gh*.17;
     txt('넣은 빛 E(t)',x0,14,C.mute,'left',12.5,true);line(x0,yE,x0+tw,yE,C.line);trace(yE,Et,sE,rgb(WL),2);ball(x0,yE-sE*en,4,C.b);
     txt('전자구름이 떠는 모양 P(t)',x0,yE+sE+20,C.mute,'left',12.5,true);line(x0,yP,x0+tw,yP,C.line);
     trace(yP,Et,sP,C.mute,1,[4,4]);trace(yP,function(t){return P(Et(t))},sP,C.a,2.5);ball(x0,yP-sP*P(en),4,C.b);
     // 진동수 성분
-    var L=comps(),y0=H-24,top=22+gh+34,bh=y0-top,xa=30,xw=W-60,wm=mx.two?3:2;
+    var L=comps(),y0=H-24,top=22+gh+34,bh=y0-top,xa=30,xw=W-60,wm=2;
     txt('P(t)에 들어 있는 진동수',4,top-12,C.mute,'left',12.5,true);line(4,y0,W-4,y0,C.line);
-    L.forEach(function(q){var x=xa+xw*q[0]/wm,h=bh*q[1],nw=Math.abs(q[0]-1)>1e-6&&!(mx.two&&q[0]===1.5);if(q[0]===0){g.globalAlpha=.45}g.fillStyle=nw?C.b:C.a;g.fillRect(x-9,y0-h,18,h);g.globalAlpha=1;txt(q[2],x,y0+16,C.ink,'center',nar&&mx.two?10.5:12.5);if(q[1]>.004)txt(q[1].toFixed(2),x,y0-h-4,C.mute,'center',11)});
+    L.forEach(function(q){var x=xa+xw*q[0]/wm,h=bh*q[1],nw=q[0]!==1;if(q[0]===0){g.globalAlpha=.45}g.fillStyle=nw?C.b:C.a;g.fillRect(x-9,y0-h,18,h);g.globalAlpha=1;txt(q[2],x,y0+16,C.ink,'center',12.5);if(q[1]>.004)txt(q[1].toFixed(2),x,y0-h-4,C.mute,'center',11)});
     $('read').innerHTML=c===0?'곡선이 곧은 선이라 P는 넣은 진동수로만 떤다. <b>새 진동수가 없다.</b>'
-      :mx.two?'새로 생긴 <b>ω₁+ω₂</b>와 <b>ω₂−ω₁</b>는 E²의 곱에서 나왔다. E를 더하기만 해서는 생기지 않는다.'
       :'새로 생긴 <b>2ω</b> 성분은 넣은 ω 성분의 <b>'+(50*c*+$('e0').value).toFixed(0)+'%</b>이다. 빛을 세게 할수록 이 비율이 커진다. 광자로 보면 <b>ω 광자 둘이 2ω 광자 하나로</b> 바뀐 것이다.';
   }
 
@@ -279,7 +277,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
       note:'색은 퍼져 나가는 전기장의 방향(위, 아래)이다. 전자를 흔드는 방향인 위아래로는 빛이 나가지 않는다. 오른쪽 전자는 1.2에 맞춰 흔들리는 용수철에 묶여 있어서, 빠르기가 맞을 때 가장 크게 흔들린다. 가만히 있는 전하의 전기장과 오른쪽 전자가 다시 내는 빛은 그리지 않았다.'},
     mix:{h:function(){return STR+(W<520?350:370)},geo:prGeo,step:function(dt){mx.t+=dt*2.2},draw:mxDraw,
       lead:'빛이 결정 속 전자구름을 흔들고, 흔들린 전자구름이 다시 빛을 낸다. P가 E에 곧게 비례하지 않아 찌그러지게 떨면, 다시 낸 빛에 새 진동수가 섞인다.',
-      note:'P = χ⁽¹⁾E + χ⁽²⁾E²만 그렸다(ε₀ = χ⁽¹⁾ = 1). 점선은 비선형 항이 없을 때이다. 실제 결정에서 비선형 항은 이보다 훨씬 작다. 0은 떨지 않고 한쪽으로 치우친 몫이라 빛을 내지 않는다.'},
+      note:'"하나가 둘로"는 여기 나오지 않는다. cos²ωt = ½ + ½cos2ωt라서 파동의 식에는 2ω와 떨지 않는 몫(0)만 있기 때문이다. 갈라짐은 진공의 바닥 흔들림(½ħω)이 씨앗이 되는 양자 효과라서 "광자로 보기"에만 있다. 그림은 P = χ⁽¹⁾E + χ⁽²⁾E²이고(ε₀ = χ⁽¹⁾ = 1), 점선은 비선형 항이 없을 때이다. 실제 비선형 항은 이보다 훨씬 작다.'},
     photon:{h:function(){return W<520?392:390},geo:prGeo,step:prStep,draw:prDraw,
       lead:'레이저 한 줄기에는 광자가 아주 많고, 하나하나를 따라가면 세 갈림길 가운데 하나로 간다.',
       note:'잘 보이게 합쳐지고 갈라지는 일을 아주 자주 일어나게 했다. 실제로 갈라지는 것은 백만 개에 하나도 안 되는 것이 보통이고, 결정은 보통 두 일 가운데 하나만 잘 일어나도록 맞춘다. 색은 구별하려고 칠한 것이다.'},
@@ -293,7 +291,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
   function ui(){
     $('shake').textContent=ch.on?'전자 멈추기':'전자 흔들기';
     $('fo').textContent=(+$('f').value).toFixed(2);$('e0o').textContent=(+$('e0').value).toFixed(2);$('c2o').textContent=(+$('c2').value).toFixed(2);$('so').textContent=(+$('s').value).toFixed(2);
-    press('one',!mx.two);press('two',mx.two);press('b0',!pr.basis);press('b45',!!pr.basis);press('d1',qd.mode===1);press('d3',qd.mode===3);press('las',qd.mode===0);$('sizectl').hidden=!qd.mode;
+    press('b0',!pr.basis);press('b45',!!pr.basis);press('d1',qd.mode===1);press('d3',qd.mode===3);press('las',qd.mode===0);$('sizectl').hidden=!qd.mode;
     document.querySelectorAll('[data-b]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.b===pr.br)});$('pairctl').hidden=pr.br!=='pair';$('note').textContent=(scene==='photon'&&pr.br==='pair'?PAIRNOTE:'')+S[scene].note;
     document.querySelectorAll('.pause').forEach(function(b){b.textContent=paused?'▶ 움직이기':'❚❚ 화면 정지'})}
   var PAIRNOTE='운동량 그림은 세로로 늘렸다. 편광은 두 원뿔이 겹치는 방향에서 얻는 (HV + VH)/√2 상태로 계산했다. 광자가 저절로 갈라지는 것은 고전적인 파동의 식으로는 나오지 않고 양자 이론이 필요하다. ';
@@ -307,7 +305,6 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
   function run(){paused=false;ui()}
   $('shake').onclick=function(){ch.on=!ch.on;ch.left=Infinity;if(ch.on&&ch.env<.01)ch.ph=0;run()};
   $('tap').onclick=function(){ch.on=true;if(ch.env<.01)ch.ph=0;ch.left=3*TAU;run()};
-  $('one').onclick=function(){mx.two=false;ui();draw()};$('two').onclick=function(){mx.two=true;ui();draw()};
   document.querySelectorAll('[data-b]').forEach(function(b){b.onclick=function(){pr.br=b.dataset.b;ui();draw();fit()}});
   function basis(b){pr.basis=b;pr.cnt=[0,0,0,0];pr.flash=null;ui();draw()}
   $('b0').onclick=function(){basis(0)};$('b45').onclick=function(){basis(1)};
