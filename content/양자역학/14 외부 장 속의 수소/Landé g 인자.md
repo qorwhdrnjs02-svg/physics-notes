@@ -11,11 +11,40 @@ $$
 E_Z^{(1)}=g_J\,\mu_BB\,m_j,\qquad g_J=1+\frac{j(j+1)-l(l+1)+\frac34}{2j(j+1)}
 $$
 
-- **출발**: $\langle J_z+S_z\rangle=m_j\hbar+\langle S_z\rangle$이다.
-- **상태를 곱 상태로 푼다**: $m_j=m_l+m_s$이므로 $|j,m_j\rangle=\alpha\,|m_j-\tfrac12\rangle|\!\uparrow\rangle+\beta\,|m_j+\tfrac12\rangle|\!\downarrow\rangle$이다.
-- **계수 정하기**: $J^2=L^2+S^2+2L_zS_z+L_+S_-+L_-S_+$를 작용해서 양변의 계수를 비교한다.
-- **결과**: $j=l+\frac12$이면 $\alpha=\sqrt{\frac{l+m_j+\frac12}{2l+1}}$, $\beta=\sqrt{\frac{l-m_j+\frac12}{2l+1}}$이다. $j=l-\frac12$이면 $\alpha=-\sqrt{\frac{l-m_j+\frac12}{2l+1}}$, $\beta=\sqrt{\frac{l+m_j+\frac12}{2l+1}}$이다.
-- **기대값**: $\langle S_z\rangle=\frac\hbar2\left(|\alpha|^2-|\beta|^2\right)=\pm\frac{m_j\hbar}{2l+1}$이다. 그래서 전자 하나에서는 $g_J=1\pm\frac{1}{2l+1}$이고, 위의 식은 이것을 일반적인 꼴로 쓴 것이다.
+- **출발**:
+  $$
+  \langle J_z+S_z\rangle=m_j\hbar+\langle S_z\rangle
+  $$
+- **상태를 곱 상태로 푼다**:
+  $$
+  m_j=m_l+m_s
+  $$
+  이므로
+  $$
+  |j,m_j\rangle=\alpha\,|m_j-\tfrac12\rangle|\!\uparrow\rangle+\beta\,|m_j+\tfrac12\rangle|\!\downarrow\rangle
+  $$
+- **계수 정하기**:
+  $$
+  J^2=L^2+S^2+2L_zS_z+L_+S_-+L_-S_+
+  $$
+  를 작용해서 양변의 계수를 비교한다.
+- **결과**: $j=l+\frac12$이면
+  $$
+  \alpha=\sqrt{\frac{l+m_j+\frac12}{2l+1}},\qquad \beta=\sqrt{\frac{l-m_j+\frac12}{2l+1}}
+  $$
+  $j=l-\frac12$이면
+  $$
+  \alpha=-\sqrt{\frac{l-m_j+\frac12}{2l+1}},\qquad \beta=\sqrt{\frac{l+m_j+\frac12}{2l+1}}
+  $$
+- **기대값**:
+  $$
+  \langle S_z\rangle=\frac\hbar2\left(|\alpha|^2-|\beta|^2\right)=\pm\frac{m_j\hbar}{2l+1}
+  $$
+  그래서 전자 하나에서는
+  $$
+  g_J=1\pm\frac{1}{2l+1},
+  $$
+  위의 식은 이것을 일반적인 꼴로 쓴 것이다.
 - **예**: $l=0$이면 $g_J=2$, $l=1$의 $j=\frac12$은 $\frac23$, $j=\frac32$은 $\frac43$이다.
 - **쓰이는 곳**: 통계역학의 상자성에서 준위 간격에 들어가는 $g$가 이것이다([[일반 j 상자성]]).
 

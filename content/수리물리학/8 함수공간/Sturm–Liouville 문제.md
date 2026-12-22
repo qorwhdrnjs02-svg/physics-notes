@@ -5,7 +5,11 @@ tags:
 ---
 
 > [!abstract] 요지
-> 2계 선형 미분 연산자 $L=-(p_0\partial^2+p_1\partial+p_2)$는 $p_0'=p_1$이면 $-\partial(p_0\partial)-p_2$ 꼴이 되고, 경계항이 사라지면 자기수반이다(Sturm–Liouville). 그러면 고유함수가 직교하는 완비 기저가 되고, Legendre, Hermite, Laguerre 같은 특수함수가 모두 이 틀에서 나온다.
+> 2계 선형 미분 연산자
+> $$
+> L=-(p_0\partial^2+p_1\partial+p_2)
+> $$
+> 는 $p_0'=p_1$이면 $-\partial(p_0\partial)-p_2$ 꼴이 되고, 경계항이 사라지면 자기수반이다(Sturm–Liouville). 그러면 고유함수가 직교하는 완비 기저가 되고, Legendre, Hermite, Laguerre 같은 특수함수가 모두 이 틀에서 나온다.
 
 $$
 Lf=-\big(p_0f'\big)'-p_2f=\lambda f,\qquad \Big[p_0\big(\bar f'g-\bar fg'\big)\Big]_a^b=0
@@ -13,13 +17,33 @@ $$
 
 - **언제 꺼내나**: 변수분리로 얻은 2계 상미분방정식의 해를 기저로 써서 전개하고 싶을 때, 그 해들이 서로 직교하는지 미리 알고 싶을 때이다.
 - **쓰는 순서**:
-  1. 식을 $-(p_0\partial^2+p_1\partial+p_2)f=\lambda f$로 정리한다.
+  1. 식을
+     $$
+     -(p_0\partial^2+p_1\partial+p_2)f=\lambda f
+     $$
+     로 정리한다.
   2. $p_0'=p_1$인지 본다. 아니면 무게 함수 $w$를 곱한다.
   3. 경계항 $[p_0(\bar f'g-\bar fg')]_a^b$가 경계 조건으로 사라지는지 본다.
   4. 고유함수의 직교, 완비를 쓰고, 전개 계수는 내적으로 구한다.
-- **무게 함수**: $p_0'\ne p_1$이면 $w=\frac1{p_0}\exp\!\int\frac{p_1}{p_0}dx$를 곱해 $(pf')'+(q+\lambda w)f=0$ 꼴로 만든다. 이때 직교는 $\int\bar f_nf_m\,w\,dx=0$이다([[함수공간과 내적]]의 무게 함수).
+- **무게 함수**: $p_0'\ne p_1$이면
+  $$
+  w=\frac1{p_0}\exp\!\int\frac{p_1}{p_0}dx
+  $$
+  를 곱해
+  $$
+  (pf')'+(q+\lambda w)f=0
+  $$
+  꼴로 만든다. 이때 직교는
+  $$
+  \int\bar f_nf_m\,w\,dx=0
+  $$
+  ([[함수공간과 내적]]의 무게 함수).
 - **경계항이 저절로 사라지는 경우**: $p_0$가 양 끝에서 0이면 경계 조건을 따로 주지 않아도 된다. Legendre 방정식의 $1-x^2$가 그렇다([[Legendre 다항식]]).
-- **가장 간단한 예**: $L=-\partial_x^2$, $f(0)=f(L)=0$이면 $f_k=\sqrt{2/L}\,\sin(k\pi x/L)$, $\lambda_k=(k\pi/L)^2$이다. $\lambda\le0$인 경우는 경계 조건에서 $f=0$만 남는다.
+- **가장 간단한 예**: $L=-\partial_x^2$, $f(0)=f(L)=0$이면
+  $$
+  f_k=\sqrt{2/L}\,\sin(k\pi x/L),\qquad \lambda_k=(k\pi/L)^2
+  $$
+  $\lambda\le0$인 경우는 경계 조건에서 $f=0$만 남는다.
 - **특수함수 표**: 강의자료의 표에서 확인한 것만 적는다.
 
 | 함수 | $p(x)$ | $q(x)$ | 고유값 | $w(x)$ | 구간 |
@@ -29,8 +53,16 @@ $$
 | Hermite $H_n$ | $e^{-x^2}$ | $0$ | $2n$ | $e^{-x^2}$ | $(-\infty,\infty)$ |
 | Laguerre $L_n$ | $xe^{-x}$ | $0$ | $n$ | $e^{-x}$ | $[0,\infty)$ |
 
-- **검산**: 상자 고유함수는 $\frac2L\int_0^L\sin\frac{k\pi x}L\sin\frac{k'\pi x}Ldx=\delta_{kk'}$이다. 무게 함수를 빼먹으면 Hermite, Laguerre의 직교가 맞지 않는다.
-- **다른 과목에서**: 조화진동자의 Schrödinger 방정식을 $z=\sqrt{m\omega/\hbar}\,x$로 바꾸면 Hermite 방정식이 되고, 고유값 $2n$이 에너지 $\hbar\omega(n+\frac12)$가 된다(2학기 문제집 5-5). [[양자 조화진동자]]의 계단 간격 $\hbar\omega$가 여기서 나온다.
+- **검산**: 상자 고유함수는
+  $$
+  \frac2L\int_0^L\sin\frac{k\pi x}L\sin\frac{k'\pi x}Ldx=\delta_{kk'}
+  $$
+  무게 함수를 빼먹으면 Hermite, Laguerre의 직교가 맞지 않는다.
+- **다른 과목에서**: 조화진동자의 Schrödinger 방정식을
+  $$
+  z=\sqrt{m\omega/\hbar}\,x
+  $$
+  로 바꾸면 Hermite 방정식이 되고, 고유값 $2n$이 에너지 $\hbar\omega(n+\frac12)$가 된다(2학기 문제집 5-5). [[양자 조화진동자]]의 계단 간격 $\hbar\omega$가 여기서 나온다.
 
 ## 생각 흐름
 

@@ -16,13 +16,40 @@ $$
   1. $A=A^\dagger$인지 본다.
   2. 고유값을 구한다. Hermite이면 실수가 나와야 한다.
   3. 고유벡터를 크기 1로 맞춘다.
-  4. 고유벡터를 열로 세운 $T^{-1}$은 유니터리이므로 $T=(T^{-1})^\dagger$로 역행렬을 바로 얻는다. 실수 대칭 행렬이면 $T=(T^{-1})^T$이다.
-- **유니터리의 고유값**: $\langle v,v\rangle=\langle Uv,Uv\rangle=|\lambda|^2\langle v,v\rangle$이므로 $|\lambda|=1$, 곧 $\lambda=e^{i\varphi}$이다. 유니터리끼리의 곱과 역도 유니터리이다.
+  4. 고유벡터를 열로 세운 $T^{-1}$은 유니터리이므로
+     $$
+     T=(T^{-1})^\dagger
+     $$
+     로 역행렬을 바로 얻는다. 실수 대칭 행렬이면
+     $$
+     T=(T^{-1})^T
+     $$
+- **유니터리의 고유값**:
+  $$
+  \langle v,v\rangle=\langle Uv,Uv\rangle=|\lambda|^2\langle v,v\rangle
+  $$
+  이므로 $|\lambda|=1$, 곧 $\lambda=e^{i\varphi}$이다. 유니터리끼리의 곱과 역도 유니터리이다.
 - **직교 행렬**: 성분이 실수인 유니터리가 직교 행렬 $R^TR=1$이다. 회전 행렬이 그 예이다.
-- **Hermite의 고유값은 실수**: $\lambda\langle v,v\rangle=\langle v,Av\rangle=\langle Av,v\rangle=\bar\lambda\langle v,v\rangle$이다. 켤레는 내적의 왼쪽에 붙는다([[내적과 거리 텐서]]).
-- **고유벡터는 직교**: 서로 다른 고유값이면 $(\lambda_1-\lambda_2)\langle v_1,v_2\rangle=0$이다. 축퇴가 있어도 정규직교로 고를 수 있다. 강의에서는 이것을 증명 없이 썼다.
-- **검산**: 유니터리를 곱하기 전후의 노름이 같아야 한다. 3차원 회전 행렬은 $\operatorname{Tr}R=1+2\cos\theta$이다([[기저 변환과 대각합]]).
-- **함수공간으로**: 행렬의 $A=A^\dagger$가 연산자에서는 $\langle Af,g\rangle=\langle f,Ag\rangle$가 된다. [[선형 연산자와 자기수반 연산자]]에서 이어진다.
+- **Hermite의 고유값은 실수**:
+  $$
+  \lambda\langle v,v\rangle=\langle v,Av\rangle=\langle Av,v\rangle=\bar\lambda\langle v,v\rangle
+  $$
+  켤레는 내적의 왼쪽에 붙는다([[내적과 거리 텐서]]).
+- **고유벡터는 직교**: 서로 다른 고유값이면
+  $$
+  (\lambda_1-\lambda_2)\langle v_1,v_2\rangle=0
+  $$
+  축퇴가 있어도 정규직교로 고를 수 있다. 강의에서는 이것을 증명 없이 썼다.
+- **검산**: 유니터리를 곱하기 전후의 노름이 같아야 한다. 3차원 회전 행렬은
+  $$
+  \operatorname{Tr}R=1+2\cos\theta
+  $$
+  ([[기저 변환과 대각합]]).
+- **함수공간으로**: 행렬의 $A=A^\dagger$가 연산자에서는
+  $$
+  \langle Af,g\rangle=\langle f,Ag\rangle
+  $$
+  가 된다. [[선형 연산자와 자기수반 연산자]]에서 이어진다.
 - **다른 과목에서**: Pauli 행렬은 Hermite이면서 유니터리이다([[Pauli 행렬]]). 파장판의 Jones 행렬은 유니터리이고, 기울어진 소자를 $R(-\theta)\,\mathcal A\,R(\theta)$로 만드는 것은 아래의 "기저를 바꾸고, 돌리고, 되돌린다"와 같은 꼴이다([[Jones 벡터와 행렬]]).
 
 ## 생각 흐름

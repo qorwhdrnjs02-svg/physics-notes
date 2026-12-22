@@ -17,15 +17,36 @@ $$
 
 - **언제 꺼내나**: 구대칭 문제의 각도 부분이 필요할 때이다. 구 안팎의 Laplace 방정식, 수소 원자, 각운동량이 모두 여기에 온다.
 - **쓰는 순서**:
-  1. $f=g(\theta)h(\phi)$로 변수분리한다.
+  1. $$
+     f=g(\theta)h(\phi)
+     $$
+     로 변수분리한다.
   2. $h''=-m^2h$를 푼다. $h(0)=h(2\pi)$이어야 하므로 $m$은 정수이다.
-  3. $x=\cos\theta$로 바꾸면 $\big((1-x^2)g'\big)'+\big[\ell(\ell+1)-\frac{m^2}{1-x^2}\big]g=0$이다.
+  3. $x=\cos\theta$로 바꾸면
+     $$
+     \big((1-x^2)g'\big)'+\big[\ell(\ell+1)-\frac{m^2}{1-x^2}\big]g=0
+     $$
   4. $m=0$이면 [[Legendre 다항식]]이고, 아니면 $P_\ell$을 $m$번 미분해 $P_\ell^m$을 만든다.
 - **$|m|\le\ell$인 까닭**: $P_\ell$은 $\ell$차 다항식이라 $\ell$번보다 많이 미분하면 0이다.
 - **음의 $m$**: 식에 $m^2$만 들어 있으므로 $m$과 $-m$이 같은 식을 푼다.
-- **내적의 $\sin\theta$**: $\langle Y_\ell^m,Y_{\ell'}^{m'}\rangle=\int_0^\pi d\theta\int_0^{2\pi}d\phi\,\sin\theta\,\overline{Y_\ell^m}Y_{\ell'}^{m'}=\delta_{\ell\ell'}\delta_{mm'}$이다. $\sin\theta$는 구면의 넓이 요소이다([[곡선좌표의 거리 텐서]]).
-- **전개**: 구면 위의 함수는 $f(\theta,\phi)=\sum_{\ell,m}a_{\ell m}Y_\ell^m$으로 쓰고, $a_{\ell m}=\langle Y_\ell^m,f\rangle$이다.
-- **검산**: $Y_0^0=\frac1{\sqrt{4\pi}}$, $Y_1^0=\sqrt{\frac3{4\pi}}\cos\theta$이다. 구면 전체에서 $|Y_0^0|^2$을 적분하면 1이다.
+- **내적의 $\sin\theta$**:
+  $$
+  \langle Y_\ell^m,Y_{\ell'}^{m'}\rangle=\int_0^\pi d\theta\int_0^{2\pi}d\phi\,\sin\theta\,\overline{Y_\ell^m}Y_{\ell'}^{m'}=\delta_{\ell\ell'}\delta_{mm'}
+  $$
+  $\sin\theta$는 구면의 넓이 요소이다([[곡선좌표의 거리 텐서]]).
+- **전개**: 구면 위의 함수는
+  $$
+  f(\theta,\phi)=\sum_{\ell,m}a_{\ell m}Y_\ell^m
+  $$
+  으로 쓰고,
+  $$
+  a_{\ell m}=\langle Y_\ell^m,f\rangle
+  $$
+- **검산**:
+  $$
+  Y_0^0=\frac1{\sqrt{4\pi}},\qquad Y_1^0=\sqrt{\frac3{4\pi}}\cos\theta
+  $$
+  구면 전체에서 $|Y_0^0|^2$을 적분하면 1이다.
 - **다른 과목에서**: 양자역학에서는 같은 함수를 $L^2$, $L_z$의 고유함수로 사다리 연산자를 써서 만들었다([[구면조화함수]]). 여기서는 미분방정식의 고유함수로 다시 만난다. 남은 $r$ 부분은 [[지름 방정식]]에서 푼다.
 
 ## 생각 흐름

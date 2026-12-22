@@ -13,12 +13,29 @@ $$
 \nabla^2\frac{1}{|\vec r-\vec r\,'|}=-4\pi\,\delta^3(\vec r-\vec r\,')
 $$
 
-- **모순**: $\vec v=\hat r/r^2$의 발산을 직접 계산하면 0이다(Problem 1.16). 그런데 반지름 $R$인 구면에서 $\oint\vec v\cdot d\vec a=4\pi$이다. 직접 계산은 $r=0$을 빼고 한 것이다. 발산은 $\vec v$가 무한대로 커지는 원점 한 점에 모두 모여 있다.
+- **모순**: $\vec v=\hat r/r^2$의 발산을 직접 계산하면 0이다(Problem 1.16). 그런데 반지름 $R$인 구면에서
+  $$
+  \oint\vec v\cdot d\vec a=4\pi
+  $$
+  직접 계산은 $r=0$을 빼고 한 것이다. 발산은 $\vec v$가 무한대로 커지는 원점 한 점에 모두 모여 있다.
 - **적분 구간**: $\int f(x)\,\delta(x-a)\,dx$의 적분 구간이 $a$를 포함하지 않으면 적분은 0이다. 델타 함수가 구간 밖에 서 있기 때문이다.
-- **척도 바꾸기**: $\delta(kx)=\frac{1}{|k|}\delta(x)$이다(Example 1.15).
-- **계단 함수의 도함수**: $\frac{d\theta}{dx}=\delta(x)$이다(Problem 1.46).
-- **3차원**: $\delta^3(\vec r)=\delta(x)\delta(y)\delta(z)$이다.
-- **쓰이는 곳**: 점전하의 밀도는 $\rho=q\,\delta^3(\vec r-\vec r\,')$이다. [[Gauss 법칙]]의 미분꼴 $\nabla\cdot\vec E=\rho/\epsilon_0$이 점전하에서도 성립하는 근거가 위의 둘째 식이다. 양자역학에서는 [[델타 우물과 Gauss 시험함수]]의 퍼텐셜로 나온다.
+- **척도 바꾸기**:
+  $$
+  \delta(kx)=\frac{1}{|k|}\delta(x)\quad(\text{Example 1.15})
+  $$
+- **계단 함수의 도함수**:
+  $$
+  \frac{d\theta}{dx}=\delta(x)\quad(\text{Problem 1.46})
+  $$
+- **3차원**:
+  $$
+  \delta^3(\vec r)=\delta(x)\delta(y)\delta(z)
+  $$
+- **쓰이는 곳**: 점전하의 밀도는
+  $$
+  \rho=q\,\delta^3(\vec r-\vec r\,')
+  $$
+  [[Gauss 법칙]]의 미분꼴 $\nabla\cdot\vec E=\rho/\epsilon_0$이 점전하에서도 성립하는 근거가 위의 둘째 식이다. 양자역학에서는 [[델타 우물과 Gauss 시험함수]]의 퍼텐셜로 나온다.
 - **수리물리학에서**: 1차원 델타 함수의 성질은 [[δ 함수]]에, $1/r^2$ 장의 발산이 원점에 몰려 있다는 같은 모순은 [[발산과 Gauss 정리]]에 있다. 셋째 식은 $\frac{1}{4\pi|\vec r-\vec r\,'|}$이 $-\nabla^2$의 Green 함수라는 말이다([[Poisson 방정식과 Green 함수]]).
 
 ## 생각 흐름
@@ -28,7 +45,11 @@ $$
 >
 > ![[em_s1p02_delta.jpg]]
 
-**지금 정리**: Problem 1.16에서 발산이 0으로 나온 것은 원점을 빼고 계산했기 때문이다. 원점까지 넣으면 $\nabla\cdot(\hat r/r^2)=4\pi\delta^3(\vec r)$이고, 이것으로 모순이 풀린다. 필기의 "Ex 1.16"은 이 식을 써서 같은 적분을 두 가지 방법으로 구하는 예제(Example 1.16)를 가리킨다.
+**지금 정리**: Problem 1.16에서 발산이 0으로 나온 것은 원점을 빼고 계산했기 때문이다. 원점까지 넣으면
+$$
+\nabla\cdot(\hat r/r^2)=4\pi\delta^3(\vec r),
+$$
+이것으로 모순이 풀린다. 필기의 "Ex 1.16"은 이 식을 써서 같은 적분을 두 가지 방법으로 구하는 예제(Example 1.16)를 가리킨다.
 
 > [!quote] 내 필기에서 (Sol1 27쪽, Example 1.14)
 > ※ 주의

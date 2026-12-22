@@ -23,8 +23,23 @@ $$
 | 4분의 1 파장판 | $\begin{pmatrix}1&0\\0&i\end{pmatrix}$ |
 
 - **정규화**: 궁금한 것은 편광 상태이지 전체 위상이나 세기가 아니다. 공통 인자를 떼고 크기를 1로 맞춘다.
-- **기울어진 소자**: 좌표를 돌려 소자 축을 $x$에 맞추고, 아는 행렬을 쓰고, 다시 되돌린다. $\mathcal A_\theta=R(-\theta)\,\mathcal A\,R(\theta)$이고 $R(\theta)=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}$이다. 오른쪽부터 작용한다.
-- **결과**: 기울어진 편광자는 $\begin{pmatrix}\cos^2\theta&\cos\theta\sin\theta\\\cos\theta\sin\theta&\sin^2\theta\end{pmatrix}$, 기울어진 반파장판은 $\begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix}$이다. $45°$ 반파장판은 $\binom10\leftrightarrow\binom01$을 바꾼다.
+- **기울어진 소자**: 좌표를 돌려 소자 축을 $x$에 맞추고, 아는 행렬을 쓰고, 다시 되돌린다.
+  $$
+  \begin{gathered}
+  \mathcal A_\theta=R(-\theta)\,\mathcal A\,R(\theta)\\[4pt]
+  R(\theta)=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+  \end{gathered}
+  $$
+  오른쪽부터 작용한다.
+- **결과**: 기울어진 편광자는
+  $$
+  \begin{pmatrix}\cos^2\theta&\cos\theta\sin\theta\\\cos\theta\sin\theta&\sin^2\theta\end{pmatrix},
+  $$
+  기울어진 반파장판은
+  $$
+  \begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix}
+  $$
+  $45°$ 반파장판은 $\binom10\leftrightarrow\binom01$을 바꾼다.
 - **편광자와 파장판의 구분**: 행렬에 0이 있으면 성분을 지우는 편광자, 원소 크기가 모두 1이면 위상만 바꾸는 파장판이다.
 - **양자역학과 같은 꼴**: 두 성분 복소 벡터와 2×2 행렬은 [[스핀 ½]]과 [[Pauli 행렬]]의 언어와 같다. 오른원과 왼원은 수평과 수직을 다른 기저로 다시 쓴 것이다([[스핀 측정]]).
 - **수리물리에서**: 파장판의 행렬은 유니터리라서 빛의 세기를 바꾸지 않는다. 기울어진 소자를 $R(-\theta)\,\mathcal A\,R(\theta)$로 만드는 것은 기저를 바꾸고, 아는 행렬을 쓰고, 되돌리는 일이다([[수반, 유니터리, Hermite 행렬]]).

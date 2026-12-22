@@ -11,12 +11,40 @@ $$
 v_i=\langle i|v\rangle,\qquad\sum_i|i\rangle\langle i|=1,\qquad\Omega_{ij}=\langle i|\hat\Omega|j\rangle
 $$
 
-- **기저**: 선형독립인 벡터를 가장 많이 모은 개수가 차원이다. 그 벡터들로 $|v\rangle=\sum_iv_i|i\rangle$로 쓰고, 성분 $v_i$는 하나로 정해진다. $2\times2$ 행렬의 공간은 4차원이다.
-- **정규직교 기저**: $\langle i|j\rangle=\delta_{ij}$이다. 벡터의 길이는 $\sqrt{\langle v|v\rangle}$이다. 아무 기저에서 정규직교 기저를 만드는 순서가 Gram–Schmidt 방법이다([[정사영과 정규직교 기저]]).
-- **성분은 내적**: $v_k=\langle k|v\rangle$이다. 내적은 $\langle v|w\rangle=\sum_iv_i^*w_i$가 된다.
-- **항등 연산자**: $|v\rangle=\sum_i|i\rangle\langle i|v\rangle$이므로 $\sum_i|i\rangle\langle i|$는 아무것도 바꾸지 않는 연산자이다. 식 사이에 끼워 넣어 기저를 바꾸는 데 쓴다([[δ 기저와 Fourier 기저]]의 완비성 관계).
-- **연산자는 행렬**: $|v'\rangle=\hat\Omega|v\rangle$의 성분은 $v_i'=\sum_j\Omega_{ij}v_j$이다. 행렬에 열벡터를 곱한 것이다([[선형사상과 행렬]]).
-- **앞의 것과 잇기**: $c_n=\int\psi_n^*\Psi\,dx$는 $\langle\psi_n|\Psi\rangle$이다([[전개 계수와 에너지 측정]]).
+- **기저**: 선형독립인 벡터를 가장 많이 모은 개수가 차원이다. 그 벡터들로
+  $$
+  |v\rangle=\sum_iv_i|i\rangle
+  $$
+  로 쓰고, 성분 $v_i$는 하나로 정해진다. $2\times2$ 행렬의 공간은 4차원이다.
+- **정규직교 기저**:
+  $$
+  \langle i|j\rangle=\delta_{ij}
+  $$
+  벡터의 길이는 $\sqrt{\langle v|v\rangle}$이다. 아무 기저에서 정규직교 기저를 만드는 순서가 Gram–Schmidt 방법이다([[정사영과 정규직교 기저]]).
+- **성분은 내적**:
+  $$
+  v_k=\langle k|v\rangle
+  $$
+  내적은
+  $$
+  \langle v|w\rangle=\sum_iv_i^*w_i
+  $$
+  가 된다.
+- **항등 연산자**:
+  $$
+  |v\rangle=\sum_i|i\rangle\langle i|v\rangle
+  $$
+  이므로 $\sum_i|i\rangle\langle i|$는 아무것도 바꾸지 않는 연산자이다. 식 사이에 끼워 넣어 기저를 바꾸는 데 쓴다([[δ 기저와 Fourier 기저]]의 완비성 관계).
+- **연산자는 행렬**: $|v'\rangle=\hat\Omega|v\rangle$의 성분은
+  $$
+  v_i'=\sum_j\Omega_{ij}v_j
+  $$
+  행렬에 열벡터를 곱한 것이다([[선형사상과 행렬]]).
+- **앞의 것과 잇기**:
+  $$
+  c_n=\int\psi_n^*\Psi\,dx
+  $$
+  는 $\langle\psi_n|\Psi\rangle$이다([[전개 계수와 에너지 측정]]).
 - **쓰이는 곳**: 스핀은 처음부터 성분 두 개와 $2\times2$ 행렬로 적는다([[Pauli 행렬]], [[스핀 측정]]). 섭동 행렬 $W_{ij}=\langle i|H'|j\rangle$도 이 꼴이다([[축퇴 섭동론]]).
 - **양자정보에서**: 상태를 $|\psi\rangle\langle\psi|$라는 연산자로 쓴 것이 [[밀도 연산자]]이다. 대각합 $\sum_x\langle x|A|x\rangle$은 항등 연산자 $\sum_x|x\rangle\langle x|$를 끼워 넣어 얻는다.
 

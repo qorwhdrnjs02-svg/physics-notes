@@ -12,16 +12,38 @@ $$
 $$
 
 - **언제 꺼내나**: 원천과 흡수가 어디 있는지 볼 때, 곡면 적분을 부피 적분으로 (또는 거꾸로) 바꾸어 쉽게 만들 때이다. 대칭이 높으면 Gauss 법칙으로 장을 바로 구한다.
-- **선속**: 곡면 조각 $\delta S$에서 장의 법선 성분 $u\cdot\hat n\,\delta S$를 더한 것이다. 곡면을 $r(s,t)$로 매개화하면 $dS=(\partial_sr\times\partial_tr)\,ds\,dt$이다.
+- **선속**: 곡면 조각 $\delta S$에서 장의 법선 성분 $u\cdot\hat n\,\delta S$를 더한 것이다. 곡면을 $r(s,t)$로 매개화하면
+  $$
+  dS=(\partial_sr\times\partial_tr)\,ds\,dt
+  $$
 - **쓰는 순서**:
   1. 곡면이 닫혀 있는지 본다. 열려 있으면 뚜껑을 덮고 뚜껑 몫을 뺀다.
   2. $\nabla\cdot u$를 구한다.
   3. 대칭에 맞는 좌표로 부피 적분한다.
 - **왜 성립하나**: 작은 상자에서 마주 보는 두 면의 선속 차가 $\partial_xu^x\,\delta V$이다. 상자를 쌓으면 안쪽 면은 서로 지워지고 바깥 면만 남는다.
-- **Gauss 법칙**: $\oint dS\cdot E=Q/\epsilon_0$, 국소형은 $\nabla\cdot E=\rho/\epsilon_0$이다. 점전하 장 $E\propto\hat r/r^2$는 원점을 빼면 발산이 0이고, 원점에 모든 원천이 몰려 있다.
-- **Laplace 연산자**: 기울기장의 발산 $\Delta f=\nabla\cdot\nabla f=\partial_i\partial_if$이다. $E=-\nabla\phi$를 넣으면 $\Delta\phi=-\rho/\epsilon_0$이다.
+- **Gauss 법칙**:
+  $$
+  \oint dS\cdot E=Q/\epsilon_0,
+  $$
+  국소형은
+  $$
+  \nabla\cdot E=\rho/\epsilon_0
+  $$
+  점전하 장 $E\propto\hat r/r^2$는 원점을 빼면 발산이 0이고, 원점에 모든 원천이 몰려 있다.
+- **Laplace 연산자**: 기울기장의 발산
+  $$
+  \Delta f=\nabla\cdot\nabla f=\partial_i\partial_if
+  $$
+  $E=-\nabla\phi$를 넣으면
+  $$
+  \Delta\phi=-\rho/\epsilon_0
+  $$
 - **연속 방정식**: 보존되는 양의 밀도 $\rho$와 흐름 $j$는 $\partial_t\rho+\nabla\cdot j=0$을 만족한다. 흐름이 밖으로 나가면($\nabla\cdot j>0$) 그 자리의 밀도가 준다.
-- **검산**: $\nabla\cdot r=d$ ($d$차원), $\nabla\cdot(r^n\hat r)=(n+2)r^{n-1}$ (3차원)이다. $n=-2$에서 0이 된다.
+- **검산**: $\nabla\cdot r=d$ ($d$차원),
+  $$
+  \nabla\cdot(r^n\hat r)=(n+2)r^{n-1}\quad(\text{3차원})
+  $$
+  $n=-2$에서 0이 된다.
 - **다른 과목에서**: 진공의 Maxwell 방정식 $\nabla\cdot E=0$에서 전자기파가 횡파라는 것이 나온다([[전자기 평면파]]).
 
 ## 생각 흐름
@@ -33,7 +55,11 @@ $$
 >
 > ![[mp1_a34_radial_source.jpg]]
 
-**지금 정리**: $1/r^2$ 장은 원점 밖 어디서나 발산이 0이다. 그래도 원점을 감싼 구면의 선속은 0이 아니므로, 원천은 원점 한 점에 몰려 있다. 이것이 점전하이고, 뒤에 δ 함수로 $\nabla\cdot(\hat r/r^2)=4\pi\delta^3(r)$라고 적게 된다.
+**지금 정리**: $1/r^2$ 장은 원점 밖 어디서나 발산이 0이다. 그래도 원점을 감싼 구면의 선속은 0이 아니므로, 원천은 원점 한 점에 몰려 있다. 이것이 점전하이고, 뒤에 δ 함수로
+$$
+\nabla\cdot(\hat r/r^2)=4\pi\delta^3(r)
+$$
+라고 적게 된다.
 
 문제집 2-12는 전류 밀도 $j$가 밖으로, 안으로 향할 때 전하 밀도 $\rho$가 어떻게 변하는지 묻는다.
 

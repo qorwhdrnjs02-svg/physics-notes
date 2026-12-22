@@ -11,12 +11,23 @@ $$
 \vec H\equiv\frac{1}{\mu_0}\vec B-\vec M,\qquad\nabla\times\vec H=\vec J_f,\qquad\oint\vec H\cdot d\vec l=I_{f,\text{enc}}
 $$
 
-- **유도**: $\frac{1}{\mu_0}\nabla\times\vec B=\vec J_f+\vec J_b=\vec J_f+\nabla\times\vec M$에서 $\nabla\times\vec M$을 왼쪽으로 넘긴다.
+- **유도**:
+  $$
+  \frac{1}{\mu_0}\nabla\times\vec B=\vec J_f+\vec J_b=\vec J_f+\nabla\times\vec M
+  $$
+  에서 $\nabla\times\vec M$을 왼쪽으로 넘긴다.
 - **쓰는 순서**:
   1. 대칭이 있으면 자유 전류만 세어 $\vec H$를 구한다.
-  2. $\vec B=\mu_0(\vec H+\vec M)$으로 $\vec B$를 구한다. 물질 밖에서는 $\vec M=0$이다.
+  2. $$
+     \vec B=\mu_0(\vec H+\vec M)
+     $$
+     으로 $\vec B$를 구한다. 물질 밖에서는 $\vec M=0$이다.
   3. 필요하면 $\vec M$에서 속박 전류를 구해 검산한다.
-- **조심할 것**: 회전만으로는 장이 정해지지 않는다. $\nabla\cdot\vec H=-\nabla\cdot\vec M$이어서 발산이 0이 아닐 수 있다.
+- **조심할 것**: 회전만으로는 장이 정해지지 않는다.
+  $$
+  \nabla\cdot\vec H=-\nabla\cdot\vec M
+  $$
+  이어서 발산이 0이 아닐 수 있다.
   - 자유 전류가 없다고 해서 $\vec H=0$인 것은 아니다. 막대자석 둘레에는 자유 전류가 없지만 $\vec H\ne0$이다.
   - Ampère 법칙으로 $\vec H$를 바로 얻을 수 있는 것은 원통, 평면, 솔레노이드, 토로이드 대칭이 있을 때뿐이다.
 - **전기와 견주면**: [[전기 변위 D]]와 같은 자리이다. $\vec D$가 자유 전하만 보듯이 $\vec H$는 자유 전류만 본다. 다만 $\vec D=\epsilon_0\vec E+\vec P$에서는 더하고, 여기서는 $\mu_0$로 나눈 뒤 뺀다.
@@ -102,7 +113,10 @@ Example 6.2는 자유 전류 $I$가 고르게 흐르는 긴 구리 원기둥의 
 > [!quote] 내 필기에서 (Sol6 7쪽, Problem 6.15)
 > → 이제 spherical Coordinate의 Laplace equation에 대해 우리가 고려할 것은 다음과 같다.
 >
-> i) generic solution : $W(r,\theta,\phi)$ → $W(r,\theta)$ (교과서에서는 $\phi$ Independent 한 경우에 대해서만 다룬다) ~> Solution ; $\sum_{l=0}^\infty\left(A_lr^l+\frac{B_l}{r^{l+1}}\right)P_l(\cos\theta)$
+> i) generic solution : $W(r,\theta,\phi)$ → $W(r,\theta)$ (교과서에서는 $\phi$ Independent 한 경우에 대해서만 다룬다) ~> Solution ;
+> $$
+> \sum_{l=0}^\infty\left(A_lr^l+\frac{B_l}{r^{l+1}}\right)P_l(\cos\theta)
+> $$
 >
 > ii) Boundary condition ;
 >
@@ -112,11 +126,18 @@ Example 6.2는 자유 전류 $I$가 고르게 흐르는 긴 구리 원기둥의 
 >
 > ③ $r=R$ 일때, $W_{\text{in}}=W_{\text{out}}$
 >
-> ④ 앞서 논의한 수직 성분의 불연속성 $\left[H^\perp_{\text{above}}-H^\perp_{\text{below}}=-\left(M^\perp_{\text{above}}-M^\perp_{\text{below}}\right)\right]$
+> ④ 앞서 논의한 수직 성분의 불연속성
+> $$
+> \left[H^\perp_{\text{above}}-H^\perp_{\text{below}}=-\left(M^\perp_{\text{above}}-M^\perp_{\text{below}}\right)\right]
+> $$
 >
 > ![[em_s6p07_laplaceW.jpg]]
 
-**지금 정리**: 고르게 자화된 구를 세 번째 방법으로 풀었다. 3장의 [[구좌표 Laplace 방정식]]에서 하던 네 단계가 글자만 바뀌어 그대로 나온다. 전위 $V$ 자리에 $W$, 면전하 자리에 $\vec M\cdot\hat n$이 온다. 결과는 $W_{\text{in}}=\frac M3r\cos\theta$, $\vec H_{\text{in}}=-\frac13\vec M$, $\vec B_{\text{in}}=\frac23\mu_0\vec M$으로 [[속박 전류]]의 답과 같다.
+**지금 정리**: 고르게 자화된 구를 세 번째 방법으로 풀었다. 3장의 [[구좌표 Laplace 방정식]]에서 하던 네 단계가 글자만 바뀌어 그대로 나온다. 전위 $V$ 자리에 $W$, 면전하 자리에 $\vec M\cdot\hat n$이 온다. 결과는
+$$
+W_{\text{in}}=\frac M3r\cos\theta,\qquad \vec H_{\text{in}}=-\frac13\vec M,\qquad \vec B_{\text{in}}=\frac23\mu_0\vec M
+$$
+으로 [[속박 전류]]의 답과 같다.
 
 **함께 볼 노트**: [[전기 변위 D]] · [[속박 전류]] · [[구좌표 Laplace 방정식]] · [[경계 조건이 해를 정한다]] · [[선형 자성체]]
 

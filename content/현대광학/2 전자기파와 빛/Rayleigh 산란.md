@@ -13,7 +13,11 @@ $$
 
 - **조건**: 입자 크기가 대략 $\lambda/10$보다 작을 때이다. 공기 분자는 0.2 nm 정도이고 가시광선은 수백 nm이다.
 - **누가 빛을 내나**: 정지한 전하와 등속으로 움직이는 전하는 복사하지 않는다. 가속하는 전하만 복사한다.
-- **유도의 흐름**: 쌍극자 복사 $\vec E\propto\frac1r\hat r\times(\hat r\times\ddot{\vec p})$에 [[Lorentz 진동자와 복소 굴절률]]의 $\vec p=\vec p_0e^{-i\omega t}$를 넣는다. $\ddot{\vec p}=-\omega^2\vec p$에서 $\omega^2$이 나오고, 세기는 그 제곱이라 $\omega^4$이다.
+- **유도의 흐름**: 쌍극자 복사
+  $$
+  \vec E\propto\frac1r\hat r\times(\hat r\times\ddot{\vec p})
+  $$
+  에 [[Lorentz 진동자와 복소 굴절률]]의 $\vec p=\vec p_0e^{-i\omega t}$를 넣는다. $\ddot{\vec p}=-\omega^2\vec p$에서 $\omega^2$이 나오고, 세기는 그 제곱이라 $\omega^4$이다.
 - **각분포**: $\sin^2\theta$이다. 쌍극자가 흔들리는 방향으로는 내보내지 않고, 옆으로 가장 세게 낸다.
 - **하늘이 파랗다**: 파랑 400 nm, 빨강 600 nm이면 $\omega$ 비가 1.5이고 $1.5^4\approx5$이다.
 - **구름이 희다**: 입자가 커지면 진동수 의존성이 약해진다. 물방울은 Rayleigh 조건을 벗어나서 모든 색을 비슷하게 흩는다.

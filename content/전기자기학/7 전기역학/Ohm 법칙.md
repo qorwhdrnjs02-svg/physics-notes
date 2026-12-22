@@ -11,14 +11,28 @@ $$
 \vec J=\sigma\vec E,\qquad V=IR,\qquad P=VI=I^2R
 $$
 
-- **유도**: 단위 전하가 받는 힘을 $\vec f$라 하면 $\vec J=\sigma\vec f=\sigma(\vec E+\vec v\times\vec B)$이다. 전하의 속도가 느려 둘째 항을 버리면 $\vec J=\sigma\vec E$가 남는다.
+- **유도**: 단위 전하가 받는 힘을 $\vec f$라 하면
+  $$
+  \vec J=\sigma\vec f=\sigma(\vec E+\vec v\times\vec B)
+  $$
+  전하의 속도가 느려 둘째 항을 버리면 $\vec J=\sigma\vec E$가 남는다.
 - **전도도**: $\sigma$는 물질의 성질이고 그 역수 $\rho=1/\sigma$가 비저항이다. 완전 도체는 $\sigma\to\infty$여서 전류가 흘러도 $\vec E=\vec J/\sigma=0$이다.
 - **정전기학의 도체와 다른 점**: 2장에서는 [[도체]] 안에서 $\vec E=0$이었다. 그것은 전하가 멈춘 뒤의 이야기이다. 전류가 흐르는 동안에는 도체 안에 전기장이 있다.
-- **저항**: 고른 단면 $A$, 길이 $L$인 도선에서 $I=JA=\sigma EA=\frac{\sigma A}{L}V$이므로 $R=\frac{L}{\sigma A}$이다.
+- **저항**: 고른 단면 $A$, 길이 $L$인 도선에서
+  $$
+  I=JA=\sigma EA=\frac{\sigma A}{L}V
+  $$
+  이므로 $R=\frac{L}{\sigma A}$이다.
 - **저항을 구하는 순서**:
   1. 두 전극에 $\pm Q$(또는 선전하 $\lambda$)가 있다고 두고 $\vec E$를 구한다.
-  2. $V=-\int\vec E\cdot d\vec l$로 $Q$를 $V$로 바꾼다. $Q$는 주어진 양이 아니므로 답에 남기지 않는다.
-  3. $I=\int\vec J\cdot d\vec a=\sigma\int\vec E\cdot d\vec a$를 구한다.
+  2. $$
+     V=-\int\vec E\cdot d\vec l
+     $$
+     로 $Q$를 $V$로 바꾼다. $Q$는 주어진 양이 아니므로 답에 남기지 않는다.
+  3. $$
+     I=\int\vec J\cdot d\vec a=\sigma\int\vec E\cdot d\vec a
+     $$
+     를 구한다.
   4. $R=V/I$이다.
 - **대표 결과**:
 
@@ -28,9 +42,16 @@ $$
 | 동심 원통 사이 (길이 $L$, 반지름 $a\lt b$) | $\frac{\ln(b/a)}{2\pi\sigma L}$ |
 | 동심 구 사이 (반지름 $a\lt b$) | $\frac{1}{4\pi\sigma}\left(\frac1a-\frac1b\right)$ |
 
-- **정상 전류와 Laplace 방정식**: 전도도가 고르고 전류가 정상이면 $\nabla\cdot\vec E=\frac1\sigma\nabla\cdot\vec J=0$이다. 도체 안에 전하가 쌓이지 않고 $\nabla^2V=0$이 되어, 3장의 방법과 [[유일성 정리]]를 그대로 쓴다.
+- **정상 전류와 Laplace 방정식**: 전도도가 고르고 전류가 정상이면
+  $$
+  \nabla\cdot\vec E=\frac1\sigma\nabla\cdot\vec J=0
+  $$
+  도체 안에 전하가 쌓이지 않고 $\nabla^2V=0$이 되어, 3장의 방법과 [[유일성 정리]]를 그대로 쓴다.
 - **축전기와의 관계**: 같은 두 전극 사이를 전도도 $\sigma$인 물질로 채우면 $R=\frac{\epsilon_0}{\sigma C}$이다(Problem 7.3). 저항을 구하는 순서가 [[축전기]]의 전기 용량을 구하는 순서와 같기 때문이다. 전하는 $\tau=\epsilon_0/\sigma$의 시간으로 새어 나간다.
-- **열**: 전기장이 한 일은 전하의 운동 에너지로 쌓이지 않고 충돌로 열이 된다. 단위 시간에 $P=VI=I^2R$이다(Joule 가열 법칙).
+- **열**: 전기장이 한 일은 전하의 운동 에너지로 쌓이지 않고 충돌로 열이 된다. 단위 시간에
+  $$
+  P=VI=I^2R\quad(\text{Joule 가열 법칙})
+  $$
 
 ## 생각 흐름
 

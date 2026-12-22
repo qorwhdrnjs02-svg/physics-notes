@@ -72,6 +72,15 @@ article {
   padding: 0.5rem 0;
 }
 
+// 불릿과 상자 안에서 한 줄을 차지한 수식: 앞뒤 문장과 이어 읽히게 사이를 좁힌다.
+li,
+.callout {
+  .katex-display {
+    margin: 0.55rem 0;
+    padding: 0.25rem 0;
+  }
+}
+
 @media (max-width: 800px) {
   .katex-display {
     font-size: 0.9em;

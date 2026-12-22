@@ -11,7 +11,11 @@ $$
 Q=\sum_{N=0}^\infty z^NZ_N,\qquad\bar N=z\frac{\partial\ln Q}{\partial z}
 $$
 
-- **이상기체**: $Q=\sum_N\frac{1}{N!}\left(\frac{zV}{\lambda^3}\right)^N=e^{zV/\lambda^3}$이므로 $\bar N=zV/\lambda^3$이다. [[고전 이상기체]]에서 쓴다.
+- **이상기체**:
+  $$
+  Q=\sum_N\frac{1}{N!}\left(\frac{zV}{\lambda^3}\right)^N=e^{zV/\lambda^3}
+  $$
+  이므로 $\bar N=zV/\lambda^3$이다. [[고전 이상기체]]에서 쓴다.
 - **고전 조건**: $z\ll1$은 $\lambda\ll d$와 같은 말이다. [[열적 드브로이 파장]]에서 설명한다.
 - **다음 학기**: 양자 기체를 다루는 중심 변수이다.
 - **정의된 곳**: [[대정준 앙상블]]이다.

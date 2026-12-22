@@ -12,10 +12,35 @@ $$
 $$
 
 - **증명**: $\lambda$를 $d\lambda$만큼 바꾸면 해밀토니안이 $\frac{\partial H}{\partial\lambda}d\lambda$만큼 변한다. 이것을 작은 섭동으로 보고 [[비축퇴 섭동론]]의 1차 공식을 쓴다.
-- **조화진동자**: $\lambda=\omega$로 두면 $\langle x^2\rangle=\frac{(n+\frac12)\hbar}{m\omega}$이고 $\langle V\rangle=\frac12E_n$이다.
-- **$\langle1/r\rangle$**: $\lambda=\frac{e^2}{4\pi\epsilon_0}$로 두면 $\frac{\partial H}{\partial\lambda}=-\frac1r$이고 $E_n=-\frac{m\lambda^2}{2\hbar^2n^2}$이다. 그래서 $\langle1/r\rangle=\frac{1}{n^2a}$이다.
-- **$\langle1/r^2\rangle$**: $\lambda=l$로 두면 $\frac{\partial H}{\partial l}=\frac{\hbar^2(2l+1)}{2mr^2}$이다. $n=N+l+1$에서 $N$을 고정하고 미분하면 $\frac{\partial E_n}{\partial l}=-\frac{2E_n}{n}$이므로 $\langle1/r^2\rangle=\frac{1}{n^3(l+\frac12)a^2}$이다.
-- **$\langle1/r^3\rangle$**: Kramers 관계로 $\frac{1}{l(l+\frac12)(l+1)n^3a^3}$이다. 수업에서는 결과만 썼다.
+- **조화진동자**: $\lambda=\omega$로 두면
+  $$
+  \langle x^2\rangle=\frac{(n+\frac12)\hbar}{m\omega},\qquad \langle V\rangle=\frac12E_n
+  $$
+- **$\langle1/r\rangle$**: $\lambda=\frac{e^2}{4\pi\epsilon_0}$로 두면
+  $$
+  \frac{\partial H}{\partial\lambda}=-\frac1r,\qquad E_n=-\frac{m\lambda^2}{2\hbar^2n^2}
+  $$
+  그래서
+  $$
+  \langle1/r\rangle=\frac{1}{n^2a}
+  $$
+- **$\langle1/r^2\rangle$**: $\lambda=l$로 두면
+  $$
+  \frac{\partial H}{\partial l}=\frac{\hbar^2(2l+1)}{2mr^2}
+  $$
+  $n=N+l+1$에서 $N$을 고정하고 미분하면
+  $$
+  \frac{\partial E_n}{\partial l}=-\frac{2E_n}{n}
+  $$
+  이므로
+  $$
+  \langle1/r^2\rangle=\frac{1}{n^3(l+\frac12)a^2}
+  $$
+- **$\langle1/r^3\rangle$**: Kramers 관계로
+  $$
+  \frac{1}{l(l+\frac12)(l+1)n^3a^3}
+  $$
+  수업에서는 결과만 썼다.
 - **쓰이는 곳**: 앞의 둘은 [[상대론 보정]]에, 마지막은 [[스핀-궤도 결합]]에 들어간다.
 
 ## 생각 흐름

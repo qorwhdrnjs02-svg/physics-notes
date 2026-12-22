@@ -11,14 +11,48 @@ $$
 \langle v|\hat\Omega|w\rangle^*=\langle w|\hat\Omega^\dagger|v\rangle,\qquad\text{Hermite:}\ \ \hat\Omega^\dagger=\hat\Omega
 $$
 
-- **수반**: 위 식으로 $\hat\Omega^\dagger$를 정한다. $(a\hat\Omega)^\dagger=a^*\hat\Omega^\dagger$, $(\hat\Omega_1+\hat\Omega_2)^\dagger=\hat\Omega_1^\dagger+\hat\Omega_2^\dagger$, $(\hat\Omega_1\hat\Omega_2)^\dagger=\hat\Omega_2^\dagger\hat\Omega_1^\dagger$이다. 곱은 순서가 뒤집힌다.
-- **$\hat x$**: 실수 $x$를 곱하는 것이라 $\langle f|\hat x|g\rangle^*=\langle g|\hat x|f\rangle$가 바로 나온다.
+- **수반**: 위 식으로 $\hat\Omega^\dagger$를 정한다.
+  $$
+  \begin{gathered}
+  (a\hat\Omega)^\dagger=a^*\hat\Omega^\dagger\\[4pt]
+  (\hat\Omega_1+\hat\Omega_2)^\dagger=\hat\Omega_1^\dagger+\hat\Omega_2^\dagger\\[4pt]
+  (\hat\Omega_1\hat\Omega_2)^\dagger=\hat\Omega_2^\dagger\hat\Omega_1^\dagger
+  \end{gathered}
+  $$
+  곱은 순서가 뒤집힌다.
+- **$\hat x$**: 실수 $x$를 곱하는 것이라
+  $$
+  \langle f|\hat x|g\rangle^*=\langle g|\hat x|f\rangle
+  $$
+  가 바로 나온다.
 - **$\hat p$**: 부분적분을 한 번 한다. 경계항은 먼 곳에서 0이고, 부분적분에서 바뀐 부호를 $i$의 켤레가 되돌린다([[선형 연산자와 자기수반 연산자]]).
-- **$\hat H$**: $\hat x^2$과 $\hat p^2$도 Hermite이므로 $\hat H=\frac{\hat p^2}{2m}+V(\hat x)$가 Hermite이다. [[정상상태]]에서 일단 받아들였던 "$E$는 실수"가 여기서 나온다.
-- **사다리 연산자**: $(a_+)^\dagger=a_-$이다. Hermite가 아니므로 관측량이 아니다. [[조화진동자의 에너지 준위]]에서 쓴 $\int f^*(a_+g)\,dx=\int(a_-f)^*g\,dx$가 이 말이다.
-- **행렬로 보면**: $(\Omega^\dagger)_{ij}=\Omega_{ji}^*$이다. Hermite 행렬은 대각 성분이 실수이고, 대각선 맞은편 성분끼리 켤레이다([[수반, 유니터리, Hermite 행렬]]). [[Pauli 행렬]]이 그 예이다.
-- **고유값은 실수**: $\hat\Omega|\omega\rangle=\omega|\omega\rangle$의 양쪽에 $\langle\omega|$를 곱하고 켤레와 견주면 $(\omega-\omega^*)\langle\omega|\omega\rangle=0$이다.
-- **고유벡터는 직교**: 고유값이 $\omega\ne\omega'$인 두 고유벡터에 대해 $(\omega-\omega')\langle\omega'|\omega\rangle=0$이다.
+- **$\hat H$**: $\hat x^2$과 $\hat p^2$도 Hermite이므로
+  $$
+  \hat H=\frac{\hat p^2}{2m}+V(\hat x)
+  $$
+  가 Hermite이다. [[정상상태]]에서 일단 받아들였던 "$E$는 실수"가 여기서 나온다.
+- **사다리 연산자**:
+  $$
+  (a_+)^\dagger=a_-
+  $$
+  Hermite가 아니므로 관측량이 아니다. [[조화진동자의 에너지 준위]]에서 쓴
+  $$
+  \int f^*(a_+g)\,dx=\int(a_-f)^*g\,dx
+  $$
+  가 이 말이다.
+- **행렬로 보면**:
+  $$
+  (\Omega^\dagger)_{ij}=\Omega_{ji}^*
+  $$
+  Hermite 행렬은 대각 성분이 실수이고, 대각선 맞은편 성분끼리 켤레이다([[수반, 유니터리, Hermite 행렬]]). [[Pauli 행렬]]이 그 예이다.
+- **고유값은 실수**: $\hat\Omega|\omega\rangle=\omega|\omega\rangle$의 양쪽에 $\langle\omega|$를 곱하고 켤레와 견주면
+  $$
+  (\omega-\omega^*)\langle\omega|\omega\rangle=0
+  $$
+- **고유벡터는 직교**: 고유값이 $\omega\ne\omega'$인 두 고유벡터에 대해
+  $$
+  (\omega-\omega')\langle\omega'|\omega\rangle=0
+  $$
 - **뜻**: 잰 값은 고유값 가운데 하나이므로 실수여야 하고, 고유벡터들이 직교하는 기저가 되어 주어야 확률 $|c_n|^2$을 말할 수 있다([[전개 계수와 에너지 측정]]).
 - **쓰이는 곳**: 두 Hermite 연산자가 교환하면 고유벡터를 함께 고를 수 있다([[교환하면 고유벡터를 공유한다]]).
 - **양자정보에서**: 모든 상태에서 기댓값이 실수이면 Hermite라는 사실로 측정 연산자 $\Pi_m$이 Hermite임을 보인다([[POVM]]).

@@ -37,7 +37,10 @@ $$
 >
 > 정규직교: $\langle e_k,e_{k'}\rangle=\delta_{kk'}$
 >
-> (문제에서) 직교: $\langle e^{-ikx},e^{-ik'x}\rangle=\int_{-L/2}^{L/2}e^{i(k-k')x}dx=L\cdot\delta_{kk'}$
+> (문제에서) 직교:
+> $$
+> \langle e^{-ikx},e^{-ik'x}\rangle=\int_{-L/2}^{L/2}e^{i(k-k')x}dx=L\cdot\delta_{kk'}
+> $$
 >
 > ![[mp1_a75_fourier_basis.jpg]]
 

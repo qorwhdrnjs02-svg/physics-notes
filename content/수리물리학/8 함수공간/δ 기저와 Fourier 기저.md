@@ -13,11 +13,33 @@ $$
 
 - **언제 꺼내나**: 같은 함수를 위치로도 파수로도 읽어야 할 때, 새로 고른 함수 묶음이 정말 기저인지 확인할 때이다.
 - **쓰는 순서**:
-  1. 정규직교인지 확인한다: $\langle\psi_k,\psi_{k'}\rangle=\delta_{kk'}$.
-  2. 성분을 내적으로 구한다: $f_k=\langle\psi_k,f\rangle$.
-  3. 완비성 관계를 끼워 넣어 $f=\sum_k\psi_k\langle\psi_k,f\rangle$로 되돌아오는지 본다.
-- **δ 기저**: 이산화한 공간에서 $\delta_i=Ne_i$로 두면 $f=\frac1N\sum_i\delta_if^i$이다. $N\to\infty$에서 $\delta_i$는 $\delta_x$가 되고 $\langle\delta_x,\delta_y\rangle=\delta(x-y)$이다([[δ 함수]]). 크기가 1이 아니라 δ인 것이 연속 기저의 "정규직교"이다.
-- **Fourier 기저**: 주기 경계 $[0,L]$에서 $\psi_k$는 정규직교이다. $n\ne n'$이면 적분이 $e^{i2\pi(n'-n)}-1=0$에 비례한다. 성분 $f_k$가 [[Fourier 급수]]의 계수이다.
+  1. 정규직교인지 확인한다:
+     $$
+     \langle\psi_k,\psi_{k'}\rangle=\delta_{kk'}
+     $$
+  2. 성분을 내적으로 구한다:
+     $$
+     f_k=\langle\psi_k,f\rangle
+     $$
+  3. 완비성 관계를 끼워 넣어
+     $$
+     f=\sum_k\psi_k\langle\psi_k,f\rangle
+     $$
+     로 되돌아오는지 본다.
+- **δ 기저**: 이산화한 공간에서 $\delta_i=Ne_i$로 두면
+  $$
+  f=\frac1N\sum_i\delta_if^i
+  $$
+  $N\to\infty$에서 $\delta_i$는 $\delta_x$가 되고
+  $$
+  \langle\delta_x,\delta_y\rangle=\delta(x-y)
+  $$
+  ([[δ 함수]]). 크기가 1이 아니라 δ인 것이 연속 기저의 "정규직교"이다.
+- **Fourier 기저**: 주기 경계 $[0,L]$에서 $\psi_k$는 정규직교이다. $n\ne n'$이면 적분이
+  $$
+  e^{i2\pi(n'-n)}-1=0
+  $$
+  에 비례한다. 성분 $f_k$가 [[Fourier 급수]]의 계수이다.
 - **완비성 관계**: 유한 차원에서는 $e_ie_i^T$가 $e_i$ 방향의 정사영 행렬이고, 모든 방향의 정사영을 더하면 아무것도 버리지 않으므로 항등행렬이다([[정사영과 정규직교 기저]]). 함수공간에서는 그 항등행렬이 $\delta(x-y)$이다.
 - **검산**: $\frac1L\sum_ke^{ik(x-y)}$는 $x=y$에서만 커지는 δ 함수열이다. $x\ne y$에서 더하면 위상이 고르게 퍼져 0으로 간다.
 - **다른 과목에서**: 양자역학의 위치 기저와 운동량 기저가 이 두 기저이다. 같은 상태를 다른 기저로 읽는 것은 [[같은 공간을 다르게 쪼갠다]]와 같은 일이다.
@@ -44,7 +66,11 @@ $$
 >
 > → orthonormal한 basis에 대해 "Outer Product 의 결과를 모두 더한 것이 항상 항등행렬 I. 이다" (Outer Product ≠ Vector Product → 계산 결과 행렬 / 계산 결과 벡터)
 >
-> 같은 방식으로 $\langle\delta_x,\delta_y\rangle=\delta(x-y)=\cdots=\sum_k\psi_k(x)\overline{\psi_k(y)}$ (I에 대응, transposed에 대응)
+> 같은 방식으로
+> $$
+> \langle\delta_x,\delta_y\rangle=\delta(x-y)=\cdots=\sum_k\psi_k(x)\overline{\psi_k(y)}
+> $$
+> (I에 대응, transposed에 대응)
 >
 > ![[mp2_f4p24_completeness.jpg]]
 

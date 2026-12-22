@@ -18,10 +18,30 @@ $$
   3. 위 첨자 성분은 $T$, 아래 첨자 성분과 쌍대 기저는 $T^{-1}$로 바꾼다.
   4. 내적 같은 스칼라가 그대로인지 확인한다.
 - **공변성**: 물리 법칙은 관찰자가 고른 좌표와 무관해야 한다. $\vec f=m\vec a$는 양변이 같은 방식으로 바뀌어서 어느 기저에서나 $f^j=ma^j$이다. 그래서 법칙은 텐서 식으로 쓴다(covariance).
-- **Lorentz 변환**: $x$ 방향으로 $v$로 움직이는 관성계로 가면 $\tilde x^0=\gamma(x^0-\frac vcx^1)$, $\tilde x^1=\gamma(x^1-\frac vcx^0)$이다. $\gamma=\cosh\theta$, $\gamma\frac vc=\sinh\theta$로 두면 $\Lambda=\begin{pmatrix}\cosh\theta&-\sinh\theta\\-\sinh\theta&\cosh\theta\end{pmatrix}$이고 $\tanh\theta=v/c$이다(rapidity).
+- **Lorentz 변환**: $x$ 방향으로 $v$로 움직이는 관성계로 가면
+  $$
+  \tilde x^0=\gamma(x^0-\frac vcx^1),\qquad \tilde x^1=\gamma(x^1-\frac vcx^0)
+  $$
+  $\gamma=\cosh\theta$, $\gamma\frac vc=\sinh\theta$로 두면
+  $$
+  \begin{gathered}
+  \Lambda=\begin{pmatrix}\cosh\theta&-\sinh\theta\\-\sinh\theta&\cosh\theta\end{pmatrix}\\[4pt]
+  \tanh\theta=v/c\quad(\text{rapidity})
+  \end{gathered}
+  $$
 - **Lorentz 조건**: $x_\mu x^\mu=\eta_{\mu\nu}x^\mu x^\nu$가 스칼라라서 모든 관성계에서 같아야 한다. 여기서 $\Lambda^T\eta\Lambda=\eta$가 나온다. 회전이 $R^TR=1$을 지키는 것과 같은 꼴이다([[수반, 유니터리, Hermite 행렬]]).
-- **미분은 공변이다**: 연쇄 법칙으로 $\tilde\partial_\mu=\frac{\partial x^\nu}{\partial\tilde x^\mu}\partial_\nu=\partial_\nu(\Lambda^{-1})^\nu{}_\mu$이다. 아래 첨자처럼 바뀐다.
-- **검산**: $\det\Lambda=\cosh^2\theta-\sinh^2\theta=1$이다. $\Lambda(\theta)^{-1}=\Lambda(-\theta)$이다.
+- **미분은 공변이다**: 연쇄 법칙으로
+  $$
+  \tilde\partial_\mu=\frac{\partial x^\nu}{\partial\tilde x^\mu}\partial_\nu=\partial_\nu(\Lambda^{-1})^\nu{}_\mu
+  $$
+  아래 첨자처럼 바뀐다.
+- **검산**:
+  $$
+  \det\Lambda=\cosh^2\theta-\sinh^2\theta=1
+  $$
+  $$
+  \Lambda(\theta)^{-1}=\Lambda(-\theta)
+  $$
 - **다른 과목에서**: 곡선좌표의 기울기 $\partial_if$가 공변 성분이었던 것([[좌표 기저와 국소 기저]])과 4차원 미분이 공변인 것은 같은 이유이다. 성분과 기저가 반대로 바뀌어 벡터가 그대로라는 것은 [[기저 변환과 대각합]]의 내용을 첨자로 다시 쓴 것이다.
 
 ## 생각 흐름

@@ -11,11 +11,22 @@ $$
 \vec P=\frac{(Ne^2/m)\,\vec E}{\omega_0^2-\omega^2-i\gamma\omega}=\epsilon_0(K_E-1)\vec E,\qquad\omega=\frac{c}{\tilde n}k,\quad\tilde n=\sqrt{K_E}=n_R+in_I
 $$
 
-- **운동방정식**: $-e\vec E_0e^{-i\omega t}-K\vec r-m\gamma\dot{\vec r}=m\ddot{\vec r}$이다. 차례로 빛이 흔드는 힘, 핵이 당기는 복원력, 감쇠이다.
+- **운동방정식**:
+  $$
+  -e\vec E_0e^{-i\omega t}-K\vec r-m\gamma\dot{\vec r}=m\ddot{\vec r}
+  $$
+  차례로 빛이 흔드는 힘, 핵이 당기는 복원력, 감쇠이다.
 - **부호**: 시간 의존을 $e^{-i\omega t}$로 썼기 때문에 감쇠항이 $-i\gamma\omega$이다. Hecht는 $e^{i\omega t}$를 써서 $+i\gamma\omega$이다. 어느 쪽이든 흡수는 같다.
 - **분극**: 쌍극자 모멘트 $\vec p=-e\vec r$, 단위 부피에 $N$개면 $\vec P=N\vec p$이다. $\omega$가 고유진동수 $\omega_0$에 가까울수록 커진다.
-- **물질 속 파동방정식**: 분극이 만드는 전하와 전류를 넣으면 $\nabla^2\vec E=\frac{1}{c^2}\left[1+\frac{Ne^2/m}{\epsilon_0(\omega_0^2-\omega^2-i\gamma\omega)}\right]\partial_t^2\vec E$이다. 괄호가 $K_E=\tilde n^2$이다.
-- **해의 꼴**: $\vec E=\vec E_0\,e^{-n_Ik_0z}\,e^{i(n_Rk_0z-\omega t)}$, $k_0=\omega/c$이다.
+- **물질 속 파동방정식**: 분극이 만드는 전하와 전류를 넣으면
+  $$
+  \nabla^2\vec E=\frac{1}{c^2}\left[1+\frac{Ne^2/m}{\epsilon_0(\omega_0^2-\omega^2-i\gamma\omega)}\right]\partial_t^2\vec E
+  $$
+  괄호가 $K_E=\tilde n^2$이다.
+- **해의 꼴**:
+  $$
+  \vec E=\vec E_0\,e^{-n_Ik_0z}\,e^{i(n_Rk_0z-\omega t)},\qquad k_0=\omega/c
+  $$
 - **비선형으로 가면**: 복원력이 선형이라 분극이 $E$에 비례한다. 용수철에 비조화 항이 붙으면 분극에 $E^2$, $E^3$ 항이 생기고 새 진동수의 빛이 나온다. 그 과정으로 얽힘 광자쌍을 만드는 이야기가 [[고체 양자 광원 2 고체 양자 광원 소개|고체 양자 광원 기사의 2절]]에 있다.
 
 | 부분 | 결과 |

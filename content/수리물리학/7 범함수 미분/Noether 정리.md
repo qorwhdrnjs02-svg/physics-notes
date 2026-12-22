@@ -41,12 +41,24 @@ $$
 > [!quote] 내 풀이에서 (2학기 문제집 3-3, 수리물리2 88쪽)
 > → $t$는 '묵시적 변수', $L$에 $\phi$는 독립변수이지만 식에 이에 관련된 항이 없는 것으로 보아 해당 운동에서 각운동량이 보존되는 것을 알 수 있다 → \* $\frac{\partial L}{\partial\phi}=0$ 인게 보존이랑 무슨 상관...?
 > 이는 (d)와 관련된 문제이기도 한데,
-> $L(q_i,\dot q_i,t)$에 대해 $P_i=\frac{\partial L}{\partial q_i}=0$ 이면 이에 대응하는 운동량이 시간에 대해 보존된다는 의미이다
+> $L(q_i,\dot q_i,t)$에 대해
+> $$
+> P_i=\frac{\partial L}{\partial q_i}=0
+> $$
+> 이면 이에 대응하는 운동량이 시간에 대해 보존된다는 의미이다
 > ex) $\frac{\partial L}{\partial\phi}$ → 각운동량 보존, $\frac{\partial L}{\partial\rho}$ → 선운동량 보존
 >
 > ![[mp2_p88_conserved.jpg]]
 
-**지금 정리**: $\partial L/\partial\phi=0$이 곧 보존량은 아니다. 그것을 Euler–Lagrange 방정식에 넣으면 $\frac{d}{dt}(\partial L/\partial\dot\phi)=0$이 되어, 보존되는 것은 정준 운동량 $P_\phi=\partial L/\partial\dot\phi$이다(필기의 "$P_i=\partial L/\partial q_i$"는 "$P_i=\partial L/\partial\dot q_i$"로 바로잡는다). 또 $\rho$는 지름 좌표라서 $\partial L/\partial\rho=0$이어도 선운동량이 아니라 $m\dot\rho$ 같은 지름 방향 정준 운동량이 보존된다. 선운동량은 평행 이동 좌표 $x$가 빠졌을 때 보존된다.
+**지금 정리**: $\partial L/\partial\phi=0$이 곧 보존량은 아니다. 그것을 Euler–Lagrange 방정식에 넣으면
+$$
+\frac{d}{dt}(\partial L/\partial\dot\phi)=0
+$$
+이 되어, 보존되는 것은 정준 운동량
+$$
+P_\phi=\partial L/\partial\dot\phi
+$$
+(필기의 "$P_i=\partial L/\partial q_i$"는 "$P_i=\partial L/\partial\dot q_i$"로 바로잡는다). 또 $\rho$는 지름 좌표라서 $\partial L/\partial\rho=0$이어도 선운동량이 아니라 $m\dot\rho$ 같은 지름 방향 정준 운동량이 보존된다. 선운동량은 평행 이동 좌표 $x$가 빠졌을 때 보존된다.
 
 **문제에서 쓰인 모양**: 원뿔면 위 운동에서 $\phi$가 $L$에 없어 각운동량 보존 (2학기 문제집 3-3). 중심력 문제의 $m\rho^2\dot\phi$ 보존 (2학기 문제집 3-2).
 

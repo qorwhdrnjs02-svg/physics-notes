@@ -12,15 +12,27 @@ $$
 $$
 
 - **언제 꺼내나**: 선형이고 계수가 상수인 미분방정식을 대수 방정식으로 바꿀 때, 신호를 진동수별로 볼 때, 합성곱을 풀 때이다.
-- **급수에서 변환으로**: 간격 $\delta k=2\pi/L$이 0으로 가면 $\frac1L\sum_k\to\int\frac{dk}{2\pi}$이다. 완비성은 $\int\frac{dk}{2\pi}e^{ik(x-y)}=\delta(x-y)$가 된다.
+- **급수에서 변환으로**: 간격 $\delta k=2\pi/L$이 0으로 가면 $\frac1L\sum_k\to\int\frac{dk}{2\pi}$이다. 완비성은
+  $$
+  \int\frac{dk}{2\pi}e^{ik(x-y)}=\delta(x-y)
+  $$
+  가 된다.
 - **쓰는 순서**:
   1. 방정식 양쪽을 변환한다.
   2. $\partial_x\to ik$로 바꾸어 $\tilde f$에 대해 푼다.
   3. 역변환한다. 역변환 적분이 어려우면 표나 [[합성곱 정리]]를 쓴다.
 - **성질**: 선형이다. 옮기면 위상이 붙는다($f(x-a)\to e^{-ika}\tilde f$). 늘이면 좁아진다($f(ax)\to\frac{1}{|a|}\tilde f(k/a)$).
 - **좁으면 넓다**: $e^{-\gamma|x|}$의 변환은 $\frac{2\gamma}{\gamma^2+k^2}$이다. 위치에서 폭이 $1/\gamma$이면 파수에서 폭은 $\gamma$이다. Gauss 함수는 변환해도 Gauss 함수이다([[Gauss 적분]]).
-- **여러 차원, 시간**: $d$차원은 $e^{-ik\cdot x}$로 각 성분을 변환한다. 시간 함수는 물리 관례로 $\tilde f(\omega)=\int dt\,f(t)e^{i\omega t}$처럼 부호를 반대로 잡는다.
-- **검산**: $\tilde f(0)=\int f\,dx$이다. 실수이고 짝인 함수의 변환은 실수이고 짝이다.
+- **여러 차원, 시간**: $d$차원은 $e^{-ik\cdot x}$로 각 성분을 변환한다. 시간 함수는 물리 관례로
+  $$
+  \tilde f(\omega)=\int dt\,f(t)e^{i\omega t}
+  $$
+  처럼 부호를 반대로 잡는다.
+- **검산**:
+  $$
+  \tilde f(0)=\int f\,dx
+  $$
+  실수이고 짝인 함수의 변환은 실수이고 짝이다.
 - **다른 과목에서**: 단일 슬릿 회절의 원거리 장은 구멍 모양의 Fourier 변환이다($\int e^{-iky\sin\theta}dy$, [[단일 슬릿 회절]]). 통계의 특성함수 $\langle e^{i\theta m}\rangle$는 확률분포의 Fourier 변환이다([[특성함수]]).
 
 ## 생각 흐름
