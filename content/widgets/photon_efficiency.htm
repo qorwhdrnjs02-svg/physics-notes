@@ -20,6 +20,7 @@ canvas{display:block;width:100%}
 .row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 3.6em minmax(0,.9fr);gap:0 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .row b{display:block;line-height:1.4}
 .row small{display:block;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.calc{grid-column:1/-1;margin-top:3px}
 .row.x b{color:var(--a)}.row.c b{color:var(--b)}
 .pct{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .ctl{display:flex;flex-wrap:wrap;gap:4px}
@@ -41,7 +42,7 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
 <div class="gates">
   <div class="row head"><span>관문</span><span>바꿔 보기</span><span class="pct">통과율</span><span>1만 번 들뜨게 했을 때</span></div>
   <div class="row"><div><b>내부 양자 효율</b><small>열이 아니라 광자를 냈나</small></div><div class="ctl"><input id="q" type="range" min="0.1" max="1" step="0.01" value="0.9" aria-label="내부 양자 효율"></div><div class="pct" id="p0"></div><div class="left"><span id="n0"></span><div class="bar"><i id="b0"></i></div></div></div>
-  <div class="row x"><div><b>추출 효율</b><small>고체 밖으로 나왔나</small></div><div class="ctl"><button id="flat">평평한 표면</button><button id="dome">반구 표면</button></div><div class="pct" id="p1"></div><div class="left"><span id="n1"></span><div class="bar"><i id="b1"></i></div></div></div>
+  <div class="row x"><div><b>추출 효율</b><small>고체 밖으로 나왔나</small></div><div class="ctl"><button id="flat">평평한 표면</button><button id="dome">반구 표면</button></div><div class="pct" id="p1"></div><div class="left"><span id="n1"></span><div class="bar"><i id="b1"></i></div></div><small class="calc" id="calc"></small></div>
   <div class="row c"><div><b>포집 효율</b><small>나온 광자가 렌즈에 들어왔나</small></div><div class="ctl"><input id="na" type="range" min="0.1" max="0.95" step="0.01" value="0.65" aria-label="렌즈의 개구수 NA"><small id="nao"></small></div><div class="pct" id="p2"></div><div class="left"><span id="n2"></span><div class="bar"><i id="b2"></i></div></div></div>
   <div class="row"><div><b>광학계 투과율</b><small>거울, 필터에서 살아남았나</small></div><div class="ctl"><input id="o" type="range" min="0.1" max="1" step="0.01" value="0.7" aria-label="광학계 투과율"></div><div class="pct" id="p3"></div><div class="left"><span id="n3"></span><div class="bar"><i id="b3"></i></div></div></div>
   <div class="row"><div><b>검출 효율</b><small>검출기가 알아챘나</small></div><div class="ctl"><input id="d" type="range" min="0.1" max="1" step="0.01" value="0.9" aria-label="검출 효율"></div><div class="pct" id="p4"></div><div class="left"><span id="n4"></span><div class="bar"><i id="b4"></i></div></div></div>
@@ -56,9 +57,9 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
     root.classList.toggle('dark',d);var s=getComputedStyle(root);['ink','mute','line','a','b','fill','fillb','solid','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
   theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
 
-  var cv=$('cv'),g=cv.getContext('2d'),W=0,H=350,TAU=2*Math.PI,N=3.5,TC=Math.asin(1/N);
+  var cv=$('cv'),g=cv.getContext('2d'),W=0,H=375,TAU=2*Math.PI,N=3.5,TC=Math.asin(1/N);
   var dome=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
-  var YD=264,DEP=46,YL=YD-166,YO=YL-34,ph=[],due=0,flash=0,EE; // 양자점 높이, 표면까지 거리, 렌즈 꼭대기, 광학계
+  var YS=218,YD,DEP,YL=98,YO=64,ph=[],due=0,flash=0,EE; // 표면 높이, 양자점 높이, 표면까지 거리, 렌즈 꼭대기, 광학계
   function val(i){return +$(i).value}
 
   /* ---------- 계산 ---------- */
@@ -66,13 +67,15 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
   function T(t){if(t>=TC)return 0;var ci=Math.cos(t),ct=Math.cos(Math.asin(N*Math.sin(t))),rs=(N*ci-ct)/(N*ci+ct),rp=(ci-N*ct)/(ci+N*ct);return 1-(rs*rs+rp*rp)/2}
   // 모든 방향 가운데 위쪽 각 0~m으로 나가는 비율: ½∫ T sinθ dθ
   function out(m){var s=0,k=4000,i,t;for(i=0;i<k;i++){t=(i+.5)*m/k;s+=T(t)*Math.sin(t)}return s*m/k/2}
-  var EF=out(TC),T0=T(0);
+  var EF=out(TC),T0=T(0),FC=(1-Math.cos(TC))/2; // FC: 임계각 원뿔이 모든 방향에서 차지하는 몫
   function eff(){var na=val('na');return [val('q'),dome?T0/2:EF,dome?1-Math.sqrt(1-na*na):out(Math.asin(na/N))/EF,val('o'),val('d')]}
 
   /* ---------- 그림 ---------- */
   function txt(s,x,y,c,al,sz,bold){g.fillStyle=c||C.mute;g.textAlign=al||'left';g.font=(bold?'600 ':'')+(sz||12)+'px "Noto Sans KR",system-ui,sans-serif';g.fillText(s,x,y)}
+  function halo(s,x,y,c,al){g.font='600 12.5px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al;g.strokeStyle=C.bg;g.lineWidth=5;g.lineJoin='round';g.strokeText(s,x,y);txt(s,x,y,c,al,12.5,true)}
   function line(x1,y1,x2,y2,c,w,dash){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
-  function geo(){var cy=dome?YD:YD-DEP;return {cx:W/2,cy:cy,R:cy-YL}} // 렌즈 면의 중심과 반지름
+  function geo(){return {cx:W/2,cy:YS,R:YS-YL}} // 렌즈 면의 중심과 반지름
+  function place(){DEP=dome?50:92;YD=dome?YS:YS+DEP}
   // 고체 밖으로 나가는 자리 (안쪽 각 t, 바깥 각 u). 중심에서 본 좌표
   function exit(t){return dome?[DEP*Math.sin(t),-DEP*Math.cos(t),t]:[DEP*Math.tan(t),0,Math.asin(Math.min(1,N*Math.sin(t)))]}
   // 그 자리에서 렌즈 면까지 간 점
@@ -99,7 +102,7 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
     ph=ph.filter(function(p){p.t+=dt;if(p.t<p.life)return true;if(p.end==='hit')flash=.18;return false})}
 
   function draw(){
-    if(!W)return;g.clearRect(0,0,W,H);var G=geo(),cx=G.cx,i,ed=edge(),nar=W<520,R=G.R;
+    if(!W)return;g.clearRect(0,0,W,H);var G=geo(),cx=G.cx,i,ed=edge(),R=G.R;
     // 고체
     g.fillStyle=C.solid;g.strokeStyle=C.mute;g.lineWidth=1.5;g.beginPath();g.moveTo(0,G.cy);
     if(dome){g.lineTo(cx-DEP,YD);g.arc(cx,YD,DEP,Math.PI,TAU)}g.lineTo(W,G.cy);g.stroke();g.lineTo(W,H);g.lineTo(0,H);g.fill();
@@ -117,18 +120,26 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
       var q=at(p,p.t),r=at(p,p.t-.06);g.globalAlpha=p.end==='lost'?Math.min(1,(p.life-p.t)*1.6)*.8:1;line(r[0],r[1],q[0],q[1],q[2],2);g.fillStyle=q[2];g.beginPath();g.arc(q[0],q[1],2.6,0,TAU);g.fill();g.globalAlpha=1});
     g.fillStyle=flash>0?C.b:C.bg;g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.arc(cx,20,15,Math.PI,TAU);g.closePath();g.fill();g.stroke();
     g.fillStyle=C.ink;g.beginPath();g.arc(cx,YD,5,0,TAU);g.fill();
+    // 표면의 수직선과 임계각
+    if(!dome){var ex=DEP*Math.tan(TC),my=YS+DEP*.45;
+      line(cx-ex,YS,cx,YD,C.a,1.5);line(cx+ex,YS,cx,YD,C.a,1.5);line(cx,YS-16,cx,YD,C.ink,1.2,[4,3]);
+      g.strokeStyle=C.a;g.lineWidth=1.5;g.beginPath();g.arc(cx,YD,60,-Math.PI/2,-Math.PI/2+TC);g.stroke();
+      line(cx+12,YD-57,cx+38,my+4,C.a,1);halo('임계각 '+(TC*180/Math.PI).toFixed(1)+'°',cx+42,my+8,C.a,'left');
+      line(cx-1,my,cx-38,my+4,C.ink,1);halo('수직선',cx-42,my+8,C.ink,'right')}
     // 이름표
     txt('검출기',cx+22,17,C.ink,'left',12.5,true);
     if(cx-ow>50)txt('광학계',cx-ow-6,YO+4,C.ink,'right',12.5,true);else txt('광학계',cx+ow,YO-11,C.ink,'right',12.5,true);
     var ly=cx-h[0]<100?17:YL+16;txt('렌즈',4,ly,C.b,'left',12.5,true);txt('받는 각 ±'+(Math.asin(val('na'))*180/Math.PI).toFixed(0)+'°',4,ly+16,C.b); // 렌즈가 넓으면 이름표를 위로 비킨다
     txt('공기',4,G.cy-8);txt('GaAs, 굴절률 3.5',4,G.cy+17);
     txt('양자점',cx,YD+22,C.ink,'center',12.5,true);
-    txt(dome?'위로 간 빛은 표면에 수직으로 닿는다':nar?'±'+(TC*180/Math.PI).toFixed(1)+'° 밖은 전반사':'±'+(TC*180/Math.PI).toFixed(1)+'° 밖은 전반사되어 못 나간다',W-4,H-10,C.a,'right',12.5,true);
+    txt(dome?'위로 간 빛은 표면에 수직으로 닿는다':'이 원뿔 밖의 빛은 전반사되어 갇힌다',W-4,H-10,C.a,'right',12.5,true);
   }
 
   function pc(v){v*=100;return v>=99.95?'100%':v<10?v.toFixed(1)+'%':v.toFixed(0)+'%'}
   function ui(){
     var e=EE=eff(),n=1e4,i;for(i=0;i<5;i++){n*=e[i];$('p'+i).textContent=pc(e[i]);$('n'+i).textContent=Math.round(n).toLocaleString('en-US')+'개 남음';$('b'+i).style.width=n/100+'%'}
+    $('calc').textContent=dome?'위로 가는 절반 50% × 표면을 통과하는 몫 '+pc(T0)+' = '+pc(e[1])
+      :'임계각 원뿔에 드는 몫 '+pc(FC)+' × 표면을 통과하는 몫 '+pc(EF/FC)+' = '+pc(e[1])+'. 앞의 '+pc(FC)+'는 (1 − cos 16.6°)/2이고, 2로 나누는 것은 아래로 가는 절반도 세기 때문이다.';
     $('nao').textContent='개구수 NA = '+val('na').toFixed(2);
     $('flat').setAttribute('aria-pressed',!dome);$('dome').setAttribute('aria-pressed',dome);
     $('pause').textContent=paused?'▶ 움직이기':'❚❚ 화면 정지';
@@ -138,7 +149,7 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
       :'렌즈를 아무리 키워도 <b>포집</b>만 오른다. 전반사로 고체 안에 갇힌 광자는 렌즈까지 오지 못한다.')}
   function size(){var r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return;W=w;cv.style.height=H+'px';cv.width=Math.round(W*r);cv.height=Math.round(H*r);g.setTransform(r,0,0,r,0,0);reset()}
   // 모양이 바뀌면 길이 달라지므로 광자를 새로 뿌린다
-  function reset(){ph=[];EE=eff();for(var i=0;i<120;i++)step(1/60);flash=0;ui();draw();fit()}
+  function reset(){place();ph=[];EE=eff();for(var i=0;i<120;i++)step(1/60);flash=0;ui();draw();fit()}
   $('flat').onclick=function(){dome=false;reset()};$('dome').onclick=function(){dome=true;reset()};
   $('pause').onclick=function(){paused=!paused;ui()};
   document.querySelectorAll('input').forEach(function(i){i.addEventListener('input',function(){if(i.id==='na')reset();else{ui();fit()}})});
