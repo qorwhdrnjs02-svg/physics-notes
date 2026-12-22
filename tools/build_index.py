@@ -25,7 +25,10 @@ def lead(text):
     m = re.search(r"> \[!abstract\][^\n]*\n((?:> [^\n]*\n?)+)", text)
     if not m:
         return ""
-    return " ".join(line[2:].strip() for line in m.group(1).splitlines())
+    # 따로 한 줄을 차지한 식($$ … $$)은 목록에서 문장 안의 식으로 되돌린다.
+    flat = " ".join(line[2:].strip() for line in m.group(1).splitlines())
+    flat = re.sub(r"\$\$\s*(.*?)\s*\$\$", r"$\1$", flat)
+    return re.sub(r"\$ (?=(?:이|을|를|은|는|가|의|에|에서|에서는|로|으로|와|과|도)[ ,.]|이다|이고|이며)", "$", flat)
 
 
 def position(text):

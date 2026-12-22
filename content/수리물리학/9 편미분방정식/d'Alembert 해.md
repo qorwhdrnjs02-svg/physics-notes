@@ -5,7 +5,11 @@ tags:
 ---
 
 > [!abstract] 요지
-> 1차원 파동 방정식은 $(\partial_x-\frac1c\partial_t)(\partial_x+\frac1c\partial_t)\Phi=0$으로 인수분해되어, 해가 왼쪽으로 가는 모양 $\Phi_L(x+ct)$와 오른쪽으로 가는 모양 $\Phi_R(x-ct)$의 합이다. 처음 모양 $\alpha$와 처음 속도 $\beta$를 넣으면 d'Alembert 해가 나온다(d'Alembert's solution).
+> 1차원 파동 방정식은
+> $$
+> (\partial_x-\frac1c\partial_t)(\partial_x+\frac1c\partial_t)\Phi=0
+> $$
+> 으로 인수분해되어, 해가 왼쪽으로 가는 모양 $\Phi_L(x+ct)$와 오른쪽으로 가는 모양 $\Phi_R(x-ct)$의 합이다. 처음 모양 $\alpha$와 처음 속도 $\beta$를 넣으면 d'Alembert 해가 나온다(d'Alembert's solution).
 
 $$
 \Phi(x,t)=\frac{\alpha(x+ct)+\alpha(x-ct)}{2}+\frac{1}{2c}\int_{x-ct}^{x+ct}\beta(s)\,ds,\qquad \alpha(x)=\Phi(x,0),\ \beta(x)=\partial_t\Phi(x,0)
@@ -13,14 +17,29 @@ $$
 
 - **언제 꺼내나**: 무한히 긴 줄(경계가 없는 1차원)에서 처음 모양과 처음 속도가 주어진 파동을 풀 때이다. 경계가 있으면 [[경계 조건과 고유함수 전개]]로 간다.
 - **쓰는 순서**:
-  1. 일반해 $\Phi=\Phi_L(x+ct)+\Phi_R(x-ct)$를 쓴다.
+  1. 일반해
+     $$
+     \Phi=\Phi_L(x+ct)+\Phi_R(x-ct)
+     $$
+     를 쓴다.
   2. $t=0$을 넣으면 $\alpha=\Phi_L+\Phi_R$이다.
-  3. 시간 미분에 연쇄 법칙을 쓰면 $\beta=c(\Phi_L'-\Phi_R')$이고, 적분하면 $\Phi_L-\Phi_R=\frac1c\int_0^x\beta\,ds+$상수이다.
+  3. 시간 미분에 연쇄 법칙을 쓰면
+     $$
+     \beta=c(\Phi_L'-\Phi_R'),
+     $$
+     적분하면
+     $$
+     \Phi_L-\Phi_R=\frac1c\int_0^x\beta\,ds+\text{상수}
+     $$
   4. 두 식을 더하고 빼서 $\Phi_L$, $\Phi_R$를 구해 다시 넣는다. 상수는 서로 지워진다.
 - **방향 읽기**: $x+ct$가 일정한 점을 따라가면 $t$가 늘 때 $x$가 줄어든다. 그래서 $x+ct$는 왼쪽으로 가는 파동이다.
 - **두 항의 뜻**: 첫 항은 처음 모양이 반씩 나뉘어 양쪽으로 가는 것이고, 둘째 항은 처음 속도를 $(x-ct,x+ct)$ 구간에서 모은 것이다.
 - **인과율**: $\Phi(x,t)$는 $t=0$의 구간 $(x-ct,x+ct)$에 있던 값만으로 정해진다. $x$–$t$ 그림에서 이 구간을 밑변으로 하는 삼각형이 과거 광원뿔(의존 영역)이다.
-- **검산**: $\beta=0$이면 $t=0$에서 $\Phi=\alpha$로 돌아오는지, $\alpha=0$이면 $\partial_t\Phi|_{t=0}=\frac{1}{2c}(c\beta+c\beta)=\beta$인지 본다.
+- **검산**: $\beta=0$이면 $t=0$에서 $\Phi=\alpha$로 돌아오는지, $\alpha=0$이면
+  $$
+  \partial_t\Phi|_{t=0}=\frac{1}{2c}(c\beta+c\beta)=\beta
+  $$
+  인지 본다.
 - **다른 과목에서**: [[1차원 파동과 파동방정식]]의 "$f(x\mp vt)$는 모양을 평행 이동한 것"과 같다. 거기서는 해가 그런 꼴인지 확인했고, 여기서는 모든 해가 그런 꼴임을 보인다.
 
 ## 생각 흐름
@@ -34,7 +53,10 @@ $$
 >
 > ![[mp2_f5p26_left_moving.jpg]]
 
-**지금 정리**: (왼쪽으로 가는 해이므로 이름은 $\Phi_L(x+ct)$이다. 필기에서 $R$로 적었다.) 방향은 "모양의 한 점을 따라간다"로 정한다. 그 점에서 $x+ct$가 일정하므로 $dx/dt=-c$이다.
+**지금 정리**: (왼쪽으로 가는 해이므로 이름은 $\Phi_L(x+ct)$이다. 필기에서 $R$로 적었다.) 방향은 "모양의 한 점을 따라간다"로 정한다. 그 점에서 $x+ct$가 일정하므로
+$$
+dx/dt=-c
+$$
 
 > [!quote] 내 필기에서 (특수함수 자료 27쪽)
 > ① 초기 모양 ($\alpha$)의 기여 → 초기 모양이 양방향으로 좌우로 갈라짐

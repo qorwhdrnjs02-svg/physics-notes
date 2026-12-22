@@ -5,7 +5,11 @@ tags:
 ---
 
 > [!abstract] 요지
-> 물체는 작용 $S=\int(T-V)\,dt$를 극값으로 만드는 경로로 움직인다(최소 작용 원리). Euler–Lagrange 방정식이 곧 운동방정식이라서, 힘을 성분으로 나누지 않고 아무 좌표에서나 운동방정식을 얻는다.
+> 물체는 작용
+> $$
+> S=\int(T-V)\,dt
+> $$
+> 를 극값으로 만드는 경로로 움직인다(최소 작용 원리). Euler–Lagrange 방정식이 곧 운동방정식이라서, 힘을 성분으로 나누지 않고 아무 좌표에서나 운동방정식을 얻는다.
 
 $$
 L=T-V,\qquad\frac{d}{dt}\frac{\partial L}{\partial\dot q^i}=\frac{\partial L}{\partial q^i},\qquad H=\dot q^i\frac{\partial L}{\partial\dot q^i}-L=T+V
@@ -17,8 +21,18 @@ $$
   2. 속도를 $q$, $\dot q$로 적어 $T$를 구한다([[좌표 기저와 국소 기저]]).
   3. $V$를 $q$로 적는다.
   4. 좌표마다 Euler–Lagrange 방정식을 쓴다.
-- **Newton 방정식과 같다**: Cartesian 좌표에서 $L=\frac m2\dot{\mathbf r}^2-V$이면 $m\ddot x^a=-\partial_aV$이다.
-- **중심력**: 극좌표에서 $L=\frac m2(\dot\rho^2+\rho^2\dot\phi^2)-V(\rho)$이다. $\rho$ 방정식은 $m\ddot\rho-m\rho\dot\phi^2+V'=0$(원심력 항이 저절로 나온다), $\phi$ 방정식은 $\frac{d}{dt}(m\rho^2\dot\phi)=0$(각운동량 보존)이다.
+- **Newton 방정식과 같다**: Cartesian 좌표에서 $L=\frac m2\dot{\mathbf r}^2-V$이면
+  $$
+  m\ddot x^a=-\partial_aV
+  $$
+- **중심력**: 극좌표에서
+  $$
+  L=\frac m2(\dot\rho^2+\rho^2\dot\phi^2)-V(\rho)
+  $$
+  $\rho$ 방정식은 $m\ddot\rho-m\rho\dot\phi^2+V'=0$(원심력 항이 저절로 나온다), $\phi$ 방정식은
+  $$
+  \frac{d}{dt}(m\rho^2\dot\phi)=0\quad(\text{각운동량 보존})
+  $$
 - **에너지**: $L$에 $t$가 없으면 [[첫 적분]] $H$가 보존되고, $L=T-V$에서 $H=T+V$이다.
 - **정역학**: 움직이지 않는 물체는 퍼텐셜 에너지(탄성 에너지 빼기 하중이 한 일)를 가장 작게 만드는 모양을 고른다. 같은 범함수 미분으로 푼다.
 - **검산**: 극좌표 결과를 국소 기저로 쓴 가속도 $(\ddot\rho-\rho\dot\phi^2)\mathbf e_\rho+(\rho\ddot\phi+2\dot\rho\dot\phi)\mathbf e_\phi$와 비교한다.

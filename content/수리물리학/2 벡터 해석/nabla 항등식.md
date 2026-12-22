@@ -18,7 +18,15 @@ $$
   3. $\epsilon\epsilon$ 축약으로 $\delta$를 만든다([[벡터곱과 Levi-Civita 기호]]).
   4. 다시 벡터 기호로 묶는다.
 - **0이 되는 둘**: $\partial_i\partial_j$는 $i,j$에 대칭이고 $\epsilon_{ijk}$는 반대칭이라 곱해 더하면 0이다. 그래서 기울기는 회전이 없고 회전은 발산이 없다.
-- **곱에 작용할 때**: $\nabla(fg)=f\nabla g+g\nabla f$, $\nabla\cdot(fu)=f\nabla\cdot u+u\cdot\nabla f$, $\nabla\times(fu)=f\nabla\times u-u\times\nabla f$, $\nabla\cdot(u\times w)=w\cdot(\nabla\times u)-u\cdot(\nabla\times w)$이다.
+- **곱에 작용할 때**:
+  $$
+  \begin{gathered}
+  \nabla(fg)=f\nabla g+g\nabla f\\[4pt]
+  \nabla\cdot(fu)=f\nabla\cdot u+u\cdot\nabla f\\[4pt]
+  \nabla\times(fu)=f\nabla\times u-u\times\nabla f\\[4pt]
+  \nabla\cdot(u\times w)=w\cdot(\nabla\times u)-u\cdot(\nabla\times w)
+  \end{gathered}
+  $$
 - **검산**: 결과의 각 항이 원래 식과 같은 종류(스칼라인지 벡터인지)이고, 각 장이 미분을 받는 횟수가 같은지 본다.
 - **현대광학에서**: 진공의 Maxwell 방정식에 회전을 한 번 더 걸고 $\nabla\times(\nabla\times E)=\nabla(\nabla\cdot E)-\Delta E$와 $\nabla\cdot E=0$을 쓰면 파동방정식이 나온다([[전자기 평면파]]).
 

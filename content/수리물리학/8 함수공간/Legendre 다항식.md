@@ -5,19 +5,54 @@ tags:
 ---
 
 > [!abstract] 요지
-> Legendre 방정식 $-\big((1-x^2)P'\big)'=\lambda P$를 $[-1,1]$에서 급수로 풀면, 급수가 끊겨야 $x=\pm1$에서 유한하다. 그 조건이 $\lambda=\ell(\ell+1)$이고, 그때의 다항식 해가 Legendre 다항식 $P_\ell$이다(Legendre polynomials). Rodrigues 공식과 생성함수로도 얻는다.
+> Legendre 방정식
+> $$
+> -\big((1-x^2)P'\big)'=\lambda P
+> $$
+> 를 $[-1,1]$에서 급수로 풀면, 급수가 끊겨야 $x=\pm1$에서 유한하다. 그 조건이
+> $$
+> \lambda=\ell(\ell+1)
+> $$
+> 이고, 그때의 다항식 해가 Legendre 다항식 $P_\ell$이다(Legendre polynomials). Rodrigues 공식과 생성함수로도 얻는다.
 
 $$
 P_\ell(x)=\frac{1}{2^\ell\,\ell!}\frac{d^\ell}{dx^\ell}(x^2-1)^\ell,\qquad \int_{-1}^{1}P_\ell P_{\ell'}\,dx=\frac{2}{2\ell+1}\,\delta_{\ell\ell'},\qquad \frac{1}{\sqrt{1-2xt+t^2}}=\sum_{\ell}P_\ell(x)\,t^\ell
 $$
 
 - **언제 꺼내나**: 축대칭 문제($\phi$와 무관한 문제)의 $\theta$ 방향 해가 필요할 때, $1/|\vec r-\vec r'|$을 거듭제곱으로 전개할 때이다. $x=\cos\theta$로 쓴다.
-- **급수가 끊기는 조건**: $P=\sum a_jx^j$를 넣으면 $a_{j+2}=\frac{j(j+1)-\lambda}{(j+1)(j+2)}a_j$이다. 끝없이 이어지면 $x=\pm1$에서 발산하므로 어떤 $j=\ell$에서 끊겨야 하고, 그래서 $\lambda=\ell(\ell+1)$이다.
-- **처음 몇 개**: $P_0=1$, $P_1=x$, $P_2=\frac12(3x^2-1)$, $P_3=\frac12(5x^3-3x)$이다. $P_\ell(1)=1$이 되도록 크기를 맞춘다.
+- **급수가 끊기는 조건**:
+  $$
+  P=\sum a_jx^j
+  $$
+  를 넣으면
+  $$
+  a_{j+2}=\frac{j(j+1)-\lambda}{(j+1)(j+2)}a_j
+  $$
+  끝없이 이어지면 $x=\pm1$에서 발산하므로 어떤 $j=\ell$에서 끊겨야 하고, 그래서
+  $$
+  \lambda=\ell(\ell+1)
+  $$
+- **처음 몇 개**:
+  $$
+  \begin{gathered}
+  P_0=1\\[4pt]
+  P_1=x\\[4pt]
+  P_2=\frac12(3x^2-1)\\[4pt]
+  P_3=\frac12(5x^3-3x)
+  \end{gathered}
+  $$
+  $P_\ell(1)=1$이 되도록 크기를 맞춘다.
 - **직교는 따로 증명하지 않아도 된다**: Sturm–Liouville 꼴이고 $p_0=1-x^2$가 양 끝에서 0이라 경계항이 사라진다. 그래서 $\ell\ne\ell'$이면 직교한다([[Sturm–Liouville 문제]]). 크기가 $\frac2{2\ell+1}$로 1이 아닌 것은 $P_\ell(1)=1$로 맞추었기 때문이다.
 - **쓰는 순서 (규격화)**: Rodrigues 공식을 넣고 부분적분을 $\ell$번 한다. 경계항은 $(x^2-1)^\ell$의 미분이 $\pm1$에서 0이라 모두 사라진다.
-- **생성함수**: $|\vec r-\vec r'|^{-1}=\sum_\ell\frac{r_<^\ell}{r_>^{\ell+1}}P_\ell(\cos\gamma)$로 점전하의 퍼텐셜을 전개한다.
-- **검산**: $P_\ell(1)=1$, $P_\ell(-x)=(-1)^\ell P_\ell(x)$이다.
+- **생성함수**:
+  $$
+  |\vec r-\vec r'|^{-1}=\sum_\ell\frac{r_<^\ell}{r_>^{\ell+1}}P_\ell(\cos\gamma)
+  $$
+  로 점전하의 퍼텐셜을 전개한다.
+- **검산**:
+  $$
+  P_\ell(1)=1,\qquad P_\ell(-x)=(-1)^\ell P_\ell(x)
+  $$
 - **다른 과목에서**: "급수가 끊겨야 해가 유한하다 → 고유값이 띄엄띄엄해진다"는 수소의 에너지 양자화와 같은 논리이다([[수소 원자의 에너지 준위]]). $m=0$인 구면조화함수는 $P_\ell(\cos\theta)$에 비례한다([[구면조화함수와 연관 Legendre 함수]]).
 
 ## 생각 흐름
@@ -44,7 +79,11 @@ $$
 >
 > operator $\hat A$의 형태가 Hermitian operator의 기준격인 Sturm-Liouville equation의 형태이고
 >
-> 경계항에 대한 조건을 확인하기 위해 $\big[p_0(x)\big(\bar f'(x)g(x)-\bar f(x)g'(x)\big)\big]_a^b=0$ 이어야 하고.
+> 경계항에 대한 조건을 확인하기 위해
+> $$
+> \big[p_0(x)\big(\bar f'(x)g(x)-\bar f(x)g'(x)\big)\big]_a^b=0
+> $$
+> 이어야 하고.
 >
 > → $\big[(1-x^2)[\sim]\big]_{-1}^{1}=0$
 >

@@ -11,7 +11,11 @@ $$
 \oint\vec B\cdot d\vec l=\mu_0I_{\text{enc}},\qquad\nabla\times\vec B=\mu_0\vec J
 $$
 
-- **유도**: 직선 전류 둘레에서 $\oint\vec B\cdot d\vec l=\frac{\mu_0I}{2\pi s}\cdot2\pi s=\mu_0I$로, 고리의 반지름과 무관하다. 중첩 원리로 여러 전류에 넓히고, Stokes 정리로 미분 꼴을 얻는다.
+- **유도**: 직선 전류 둘레에서
+  $$
+  \oint\vec B\cdot d\vec l=\frac{\mu_0I}{2\pi s}\cdot2\pi s=\mu_0I
+  $$
+  로, 고리의 반지름과 무관하다. 중첩 원리로 여러 전류에 넓히고, Stokes 정리로 미분 꼴을 얻는다.
 - **$I_{\text{enc}}$**: 고리에 걸친 면을 꿰뚫는 전류의 합 $\int\vec J\cdot d\vec a$이다. 부호는 오른손 규칙으로 정한다.
 - **쓸 수 있는 대칭 넷**: 대칭마다 고리(Ampère 고리)를 다르게 잡는다.
   - 무한 직선 전류: 도선을 감싸는 원.

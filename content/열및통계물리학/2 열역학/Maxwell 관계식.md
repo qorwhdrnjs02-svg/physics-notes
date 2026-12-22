@@ -11,9 +11,16 @@ $$
 \left(\frac{\partial S}{\partial V}\right)_T=\left(\frac{\partial p}{\partial T}\right)_V\ (dF),\qquad-\left(\frac{\partial S}{\partial p}\right)_T=\left(\frac{\partial V}{\partial T}\right)_p\ (dG)
 $$
 
-- **만드는 법**: $df=A\,dx+B\,dy$이면 $(\partial A/\partial y)_x=(\partial B/\partial x)_y$이다.
+- **만드는 법**: $df=A\,dx+B\,dy$이면
+  $$
+  (\partial A/\partial y)_x=(\partial B/\partial x)_y
+  $$
 - **고르는 법**: 고정된 변수가 자연변수인 [[열역학 퍼텐셜]]을 쓴다. $(T,V)$이면 $dF$, $(T,p)$이면 $dG$이다.
-- **함께 쓰는 항등식**: $\left(\frac{\partial y}{\partial x}\right)_f=-\frac{(\partial f/\partial x)_y}{(\partial f/\partial y)_x}$. "$f$가 고정"이라는 조건을 두 편미분의 비로 바꾼다.
+- **함께 쓰는 항등식**:
+  $$
+  \left(\frac{\partial y}{\partial x}\right)_f=-\frac{(\partial f/\partial x)_y}{(\partial f/\partial y)_x}
+  $$
+  "$f$가 고정"이라는 조건을 두 편미분의 비로 바꾼다.
 - **쓰이는 곳**: [[네 가지 과정을 한 틀로|네 가지 과정]]과 [[응답계수]]에 쓴다. $V$와 $N$의 쌍으로는 [[입자 수 요동과 압축률|입자 수 요동]]에 쓴다.
 - **수학으로는**: 상태함수의 전미분 $df=\partial_if\,dx^i$에서 두 번 미분한 값이 순서와 무관하다는 것이다. 전미분은 [[기울기와 퍼텐셜]]에 있다.
 

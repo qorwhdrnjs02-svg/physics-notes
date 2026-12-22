@@ -13,21 +13,50 @@ $$
 
 - **언제 꺼내나**: 무한히 긴 공간에서 시간에 따라 퍼지는 것(밀도, 온도)을 다룰 때이다. 미분이 곱하기가 되는 기저로 옮기는 것이 핵심이다.
 - **쓰는 순서**:
-  1. $u(x,t)=\int\frac{dk}{2\pi}\tilde u(k,t)e^{ikx}$를 넣는다.
-  2. $\partial_x^2\to-k^2$이므로 $\tilde u(k,t)=\tilde u(k,0)e^{-\alpha k^2t}$이다.
-  3. 처음 조건을 변환해 $\tilde u(k,0)$을 구한다. 처음 모양이 δ이면 $\tilde u(k,0)=1$이다.
+  1. $$
+     u(x,t)=\int\frac{dk}{2\pi}\tilde u(k,t)e^{ikx}
+     $$
+     를 넣는다.
+  2. $\partial_x^2\to-k^2$이므로
+     $$
+     \tilde u(k,t)=\tilde u(k,0)e^{-\alpha k^2t}
+     $$
+  3. 처음 조건을 변환해 $\tilde u(k,0)$을 구한다. 처음 모양이 δ이면
+     $$
+     \tilde u(k,0)=1
+     $$
   4. 되돌리는 적분은 지수를 완전제곱으로 바꾼 [[Gauss 적분]]이다.
 - **파수마다 따로**: 파수 $k$인 성분은 $e^{-\alpha k^2t}$로 줄어든다. 짧은 파장(큰 $k$)일수록 빨리 사라지므로 날카로운 모양이 먼저 뭉개진다.
-- **넓이 보존**: $\int u\,dx=\tilde u(0,t)=\tilde u(0,0)$이므로 시간이 지나도 전체 양은 그대로이다.
+- **넓이 보존**:
+  $$
+  \int u\,dx=\tilde u(0,t)=\tilde u(0,0)
+  $$
+  이므로 시간이 지나도 전체 양은 그대로이다.
 - **폭**: 표준편차가 $\sqrt{2\alpha t}$이다. 무작위 걷기처럼 거리가 시간의 제곱근으로 늘어난다.
-- **기호 주의**: 강의자료 식 (4.6)은 $\nabla^2u=\frac1\alpha\partial_tu$로 정의했고(이 노트의 꼴), 식 (4.19)와 필기는 $\partial_tu=\frac1\alpha\partial_x^2u$로 적었다. 뒤의 꼴이면 높이가 $\sqrt{\alpha/4\pi t}$, 지수가 $-\alpha x^2/4t$이다. 어느 쪽이든 높이 $\propto1/\sqrt t$, 폭 $\propto\sqrt t$는 같다.
+- **기호 주의**: 강의자료 식 (4.6)은
+  $$
+  \nabla^2u=\frac1\alpha\partial_tu
+  $$
+  로 정의했고(이 노트의 꼴), 식 (4.19)와 필기는
+  $$
+  \partial_tu=\frac1\alpha\partial_x^2u
+  $$
+  로 적었다. 뒤의 꼴이면 높이가 $\sqrt{\alpha/4\pi t}$, 지수가 $-\alpha x^2/4t$이다. 어느 쪽이든 높이 $\propto1/\sqrt t$, 폭 $\propto\sqrt t$는 같다.
 - **검산**: $t\to0$에서 폭이 0, 높이가 무한대로 가서 δ 함수로 돌아온다([[δ 함수]]의 Gauss 함수열).
 - **다른 과목에서**: [[무작위 걷기와 이항분포]]가 큰 $N$에서 Gauss 분포가 되는 것([[Stirling 근사와 가우스 분포]])이 같은 현상을 입자 하나의 걸음으로 본 것이다. 확률분포의 Fourier 변환은 [[특성함수]]이다.
 
 ## 생각 흐름
 
 > [!quote] 내 필기에서 (특수함수 자료 29쪽)
-> \*Fourier transform $\tilde u(k)=\int u(x)e^{-ikx}dx$ (기존함수, 기저) → $\tilde u(k)=\langle e^{ikx},u(x)\rangle=\int dx\,e^{-ikx}\cdot u(x)$의 결과
+> \*Fourier transform
+> $$
+> \tilde u(k)=\int u(x)e^{-ikx}dx
+> $$
+> (기존함수, 기저) →
+> $$
+> \tilde u(k)=\langle e^{ikx},u(x)\rangle=\int dx\,e^{-ikx}\cdot u(x)
+> $$
+> 의 결과
 >
 > 즉, 푸리에 변환은 $u(x)$라는 함수를 $e^{ikx}$라는 '주기 함수 기저'들에 투영시켜서. 각 기저가 얼만큼 섞여있는지 그 Component를 모아 $k$ index에 해당하는 (\*$k$는 얼마나 주기가 빠르게 반복되는지 나타내는 인자라고 했다) 주기함수가 얼만큼 섞여 있는지 확인하는 도구인 것이다.
 >

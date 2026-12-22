@@ -23,11 +23,27 @@ $$
 | $\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}$ | Faraday 법칙 | [[Faraday 법칙]] | 오른쪽이 0이 아니다 |
 | $\nabla\times\vec B=\mu_0\vec J+\mu_0\epsilon_0\frac{\partial\vec E}{\partial t}$ | Ampère 법칙과 Maxwell의 보정 | [[변위 전류]] | 둘째 항이 더해졌다 |
 
-- **힘**: 장이 전하에 주는 힘은 $\vec F=q(\vec E+\vec v\times\vec B)$이다([[Lorentz 힘과 전하의 운동]]).
-- **연속 방정식은 따로 넣지 않는다**: 넷째 식에 발산을 취하고 첫째 식을 넣으면 $\nabla\cdot\vec J=-\frac{\partial\rho}{\partial t}$가 나온다. 전하 보존은 Maxwell 방정식 안에 들어 있다.
+- **힘**: 장이 전하에 주는 힘은
+  $$
+  \vec F=q(\vec E+\vec v\times\vec B)
+  $$
+  ([[Lorentz 힘과 전하의 운동]]).
+- **연속 방정식은 따로 넣지 않는다**: 넷째 식에 발산을 취하고 첫째 식을 넣으면
+  $$
+  \nabla\cdot\vec J=-\frac{\partial\rho}{\partial t}
+  $$
+  가 나온다. 전하 보존은 Maxwell 방정식 안에 들어 있다.
 - **장이 정해지는 까닭**: 발산과 회전을 모두 알고 먼 곳에서 0으로 가면 벡터장은 하나로 정해진다([[Helmholtz 정리]]). 네 식이 $\vec E$와 $\vec B$ 각각의 발산과 회전이다.
-- **대칭**: 전하와 전류가 없는 곳에서는 $\vec E\to\vec B$, $\vec B\to-\mu_0\epsilon_0\vec E$로 바꾸어도 식이 그대로이다. 원천이 있으면 대칭이 깨진다. 자기 전하가 없기 때문이다. 자기 홀극은 아직 찾지 못했다.
-- **바뀌는 장은 서로를 만든다**: 바뀌는 자기장이 전기장을 만들고, 바뀌는 전기장이 자기장을 만든다. 전하가 없는 빈 공간에서도 장이 스스로 퍼져 나간다. 그 속력이 $\frac{1}{\sqrt{\mu_0\epsilon_0}}=c$이다. 파동 방정식을 얻는 과정은 현대광학의 [[전자기 평면파]]에 있다.
+- **대칭**: 전하와 전류가 없는 곳에서는
+  $$
+  \vec E\to\vec B,\qquad \vec B\to-\mu_0\epsilon_0\vec E
+  $$
+  로 바꾸어도 식이 그대로이다. 원천이 있으면 대칭이 깨진다. 자기 전하가 없기 때문이다. 자기 홀극은 아직 찾지 못했다.
+- **바뀌는 장은 서로를 만든다**: 바뀌는 자기장이 전기장을 만들고, 바뀌는 전기장이 자기장을 만든다. 전하가 없는 빈 공간에서도 장이 스스로 퍼져 나간다. 그 속력이
+  $$
+  \frac{1}{\sqrt{\mu_0\epsilon_0}}=c
+  $$
+  파동 방정식을 얻는 과정은 현대광학의 [[전자기 평면파]]에 있다.
 
 ## 물질 속에서
 
@@ -35,7 +51,11 @@ $$
 - **전하와 전류를 나누면**:
   - $\rho=\rho_f+\rho_b=\rho_f-\nabla\cdot\vec P$
   - $\vec J=\vec J_f+\vec J_b+\vec J_p=\vec J_f+\nabla\times\vec M+\frac{\partial\vec P}{\partial t}$
-- **자유 전하와 자유 전류로 적은 꼴**: $\vec D=\epsilon_0\vec E+\vec P$([[전기 변위 D]]), $\vec H=\frac{1}{\mu_0}\vec B-\vec M$([[보조장 H]])으로
+- **자유 전하와 자유 전류로 적은 꼴**: $\vec D=\epsilon_0\vec E+\vec P$([[전기 변위 D]]),
+  $$
+  \vec H=\frac{1}{\mu_0}\vec B-\vec M
+  $$
+  ([[보조장 H]])으로
 
 $$
 \begin{aligned}

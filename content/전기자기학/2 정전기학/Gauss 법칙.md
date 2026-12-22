@@ -11,14 +11,22 @@ $$
 \oint_S\vec E\cdot d\vec a=\frac{Q_{\text{enc}}}{\epsilon_0},\qquad\nabla\cdot\vec E=\frac{\rho}{\epsilon_0}
 $$
 
-- **유도**: Coulomb 법칙의 발산을 구하면 $\nabla\cdot(\hat\eta/\eta^2)=4\pi\delta^3(\boldsymbol\eta)$ 덕분에 $\rho/\epsilon_0$만 남는다. [[Dirac 델타 함수]]에서 이어진다.
+- **유도**: Coulomb 법칙의 발산을 구하면
+  $$
+  \nabla\cdot(\hat\eta/\eta^2)=4\pi\delta^3(\boldsymbol\eta)
+  $$
+  덕분에 $\rho/\epsilon_0$만 남는다. [[Dirac 델타 함수]]에서 이어진다.
 - **쓸 수 있는 대칭 셋**: 대칭마다 가우스 면을 다르게 잡는다.
   - 구 대칭: 구면으로 잡는다.
   - 무한 원통 대칭: 원통으로 잡는다. 옆면만 남는다.
   - 무한 평면 대칭: 납작한 상자로 잡는다. 윗면과 아랫면만 남는다.
 - **안 세는 면**: $\vec E\cdot\hat n=0$인 면은 선속에 들어가지 않는다(Example 2.4의 원통 양 끝).
 - **$\rho$, $\sigma$, $\lambda$ 읽기**: 부피 전하인지, 껍질인지, 선인지에 따라 $Q_{\text{enc}}$를 구하는 적분이 달라진다.
-- **고르게 대전된 구**: 반지름 $R$, 전하 $q$인 속이 찬 구이다. 밖에서는 점전하와 같고, 안에서는 $\vec E=\frac{1}{4\pi\epsilon_0}\frac{q}{R^3}\vec r$로 중심에서 0이다.
+- **고르게 대전된 구**: 반지름 $R$, 전하 $q$인 속이 찬 구이다. 밖에서는 점전하와 같고, 안에서는
+  $$
+  \vec E=\frac{1}{4\pi\epsilon_0}\frac{q}{R^3}\vec r
+  $$
+  로 중심에서 0이다.
 - **두 평행판**: 바깥은 0, 사이는 $\sigma/\epsilon_0$이다(Example 2.6).
 
 <iframe src="../../widgets/em_gauss.htm" title="Gauss 면을 키우며 구의 전기장과 전위를 보는 그림" width="100%" height="470" style="border:0" loading="lazy"></iframe>

@@ -18,7 +18,11 @@ $$
 - **뜻**: 1번과 2번이 같은 값을 주는 것은 우연처럼 보인다. 이것이 우연이 아님을 설명하는 것이 특수 상대론이다. 강의 자료에는 없는 내용이다.
 - **Lenz 법칙**: 유도 전류는 선속의 변화를 방해하는 쪽으로 흐른다. 부호를 식으로 따지기보다 이것으로 방향을 정하는 편이 빠르다.
 - **정전기학이 바뀌는 곳**: $\nabla\times\vec E=0$이 더는 성립하지 않는다. 유도 전기장은 닫힌 고리를 그리고, [[전위]] $V$ 하나로 적을 수 없다.
-- **유도 전기장을 구하는 법**: 전하가 없는 곳에서 $\nabla\cdot\vec E=0$, $\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}$이다. 정자기학의 $\nabla\cdot\vec B=0$, $\nabla\times\vec B=\mu_0\vec J$와 같은 꼴이므로 [[Ampère 법칙]]의 방법을 그대로 쓴다.
+- **유도 전기장을 구하는 법**: 전하가 없는 곳에서
+  $$
+  \nabla\cdot\vec E=0,\qquad \nabla\times\vec E=-\frac{\partial\vec B}{\partial t}
+  $$
+  정자기학의 $\nabla\cdot\vec B=0$, $\nabla\times\vec B=\mu_0\vec J$와 같은 꼴이므로 [[Ampère 법칙]]의 방법을 그대로 쓴다.
 
 | 정자기학 | 유도 전기장 |
 | --- | --- |
@@ -30,7 +34,11 @@ $$
   - $s\lt R$: $\vec E=-\frac s2\frac{dB}{dt}\hat\phi$
   - $s\gt R$: $\vec E=-\frac{R^2}{2s}\frac{dB}{dt}\hat\phi$
 - **준정적 근사**: 자기장을 구할 때는 정자기학의 식을 그대로 쓴다. 전류가 너무 빨리 바뀌지 않으면 오차가 작다.
-- **흐른 전하량**: 저항 $R$인 고리에 흐른 전하는 $Q=\frac{\Phi_i-\Phi_f}{R}$이다. 선속의 처음과 끝만으로 정해지고 얼마나 빨리 바꾸었는지와는 무관하다.
+- **흐른 전하량**: 저항 $R$인 고리에 흐른 전하는
+  $$
+  Q=\frac{\Phi_i-\Phi_f}{R}
+  $$
+  선속의 처음과 끝만으로 정해지고 얼마나 빨리 바꾸었는지와는 무관하다.
 
 <iframe src="../../widgets/em_faraday.htm" title="막대자석이 고리를 지날 때의 선속과 기전력" width="100%" height="500" style="border:0" loading="lazy"></iframe>
 

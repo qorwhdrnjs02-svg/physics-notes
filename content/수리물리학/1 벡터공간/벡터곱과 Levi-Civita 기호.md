@@ -11,7 +11,10 @@ $$
 (u\times w)_k=\epsilon_{ijk}u^iw^j,\qquad\epsilon_{ijk}\epsilon_{mnk}=\delta_{im}\delta_{jn}-\delta_{in}\delta_{jm}
 $$
 
-- **$\epsilon_{ijk}$**: $(i,j,k)$가 $(1,2,3)$을 순환한 순서이면 $+1$, 거꾸로 순환하면 $-1$, 같은 첨자가 있으면 0이다. $e_i\times e_j=\epsilon_{ijk}e_k$이다.
+- **$\epsilon_{ijk}$**: $(i,j,k)$가 $(1,2,3)$을 순환한 순서이면 $+1$, 거꾸로 순환하면 $-1$, 같은 첨자가 있으면 0이다.
+  $$
+  e_i\times e_j=\epsilon_{ijk}e_k
+  $$
 - **기하로**: 방향은 오른손 규칙, 크기는 $\|v\|\|w\|\sin\theta$이다. 반대칭이고($v\times w=-w\times v$) 결합법칙이 성립하지 않는다.
 - **언제 꺼내나**: $\nabla\times$, 각운동량, 삼중곱처럼 벡터곱이 겹친 식을 풀거나 항등식을 증명할 때이다.
 - **쓰는 순서**:
@@ -19,15 +22,38 @@ $$
   2. 두 $\epsilon$이 공유하는 첨자를 같은 자리로 순환시킨다.
   3. 축약 공식으로 $\delta$로 바꾼다.
   4. $\delta$로 첨자를 지운다.
-- **Grassmann 항등식**: $u\times(v\times w)=v\langle u,w\rangle-w\langle u,v\rangle$이다("BAC−CAB"). 위 순서 그대로 나온다.
-- **Lagrange 항등식**: $(v\times w)\cdot(t\times u)=\langle v,t\rangle\langle w,u\rangle-\langle v,u\rangle\langle w,t\rangle$이고, 그 특수한 경우가 $\|v\times w\|^2=\|v\|^2\|w\|^2-\langle v,w\rangle^2$이다.
-- **삼중곱**: $\langle u\times v,w\rangle=\epsilon_{ijk}u^iv^jw^k$는 평행육면체의 부피(부호 포함)이고, 세 벡터를 행으로 놓은 행렬식과 같다. 0이면 세 벡터가 한 평면에 있다(선형 종속).
+- **Grassmann 항등식**:
+  $$
+  u\times(v\times w)=v\langle u,w\rangle-w\langle u,v\rangle
+  $$
+  ("BAC−CAB"). 위 순서 그대로 나온다.
+- **Lagrange 항등식**:
+  $$
+  (v\times w)\cdot(t\times u)=\langle v,t\rangle\langle w,u\rangle-\langle v,u\rangle\langle w,t\rangle,
+  $$
+  그 특수한 경우가
+  $$
+  \|v\times w\|^2=\|v\|^2\|w\|^2-\langle v,w\rangle^2
+  $$
+- **삼중곱**:
+  $$
+  \langle u\times v,w\rangle=\epsilon_{ijk}u^iv^jw^k
+  $$
+  는 평행육면체의 부피(부호 포함)이고, 세 벡터를 행으로 놓은 행렬식과 같다. 0이면 세 벡터가 한 평면에 있다(선형 종속).
 - **첨자 위치**: 이 절은 3차원 정규직교 기저에서만 쓰므로 위아래 첨자를 구분하지 않는다([[내적과 거리 텐서]]).
-- **양자역학에서**: 각운동량 교환관계 $[L_i,L_j]=i\hbar\epsilon_{ijk}L_k$가 같은 기호로 적힌다([[각운동량 교환관계]]).
+- **양자역학에서**: 각운동량 교환관계
+  $$
+  [L_i,L_j]=i\hbar\epsilon_{ijk}L_k
+  $$
+  가 같은 기호로 적힌다([[각운동량 교환관계]]).
 
 ## 생각 흐름
 
-문제집 1-10은 벡터곱의 크기가 무엇의 넓이인지, 1-11은 삼중곱 $S(v)=\vec v_1\cdot(\vec v_2\times\vec v_3)$가 무엇을 뜻하는지 묻는다.
+문제집 1-10은 벡터곱의 크기가 무엇의 넓이인지, 1-11은 삼중곱
+$$
+S(v)=\vec v_1\cdot(\vec v_2\times\vec v_3)
+$$
+가 무엇을 뜻하는지 묻는다.
 
 > [!quote] 내 풀이에서 (문제집 1-10, 아카이브 13쪽)
 > $\left(\frac12\,\overline{oa}\,\overline{ob}\cdot\sin\theta\right)\times2$ = 두벡터를 변으로 하는 삼각형의 넓이 ×2 $=\|\vec a\times\vec b\|$
@@ -37,7 +63,10 @@ $$
 > [!quote] 내 풀이에서 (문제집 1-11, 아카이브 13쪽)
 > $S(v)=0$ 이면, 세 벡터가 2차원 평면 위에 있다는 의미이고 세 벡터가 Linearly dependent 하다는 의미가 된다.
 >
-> $\|\vec v_2\times\vec v_3\|=|v_2||v_3|\cdot\sin\theta$ → $|v_2||v_3|$를 두 변으로 가지는 평행사변형의 넓이.
+> $$
+> \|\vec v_2\times\vec v_3\|=|v_2||v_3|\cdot\sin\theta
+> $$
+> → $|v_2||v_3|$를 두 변으로 가지는 평행사변형의 넓이.
 >
 > $\vec v_1\cdot(\vec v_2\times\vec v_3)$ → $\vec v_1$을 $\vec v_2$, $\vec v_3$와 동시에 수직한 벡터 $\vec v_4$에 projection 하므로 $\vec v_1$이 $\vec v_2$와 $\vec v_3$가 이루는 평면에서 얼마나 직선거리만큼 떨어져 있나, 즉 높이가 되고 triple product는 평행 육면체의 부피가 된다.
 >

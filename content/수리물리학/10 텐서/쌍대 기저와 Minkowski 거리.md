@@ -5,7 +5,11 @@ tags:
 ---
 
 > [!abstract] 요지
-> 기저 $\{e_i\}$마다 $\langle e^i,e_j\rangle=\delta^i{}_j$를 만족하는 쌍대 기저 $\{e^i\}$가 하나씩 있다(dual basis). 내적의 왼쪽 벡터를 쌍대 기저로 펼치면 성분이 $u_i$가 되어, 거리 텐서가 숨고 내적이 $u_iw^i$로 짧아진다. 시공간의 거리 텐서 $\eta=\mathrm{diag}(1,-1,-1,-1)$에서는 공간 성분의 부호만 바뀐다(Minkowski metric).
+> 기저 $\{e_i\}$마다 $\langle e^i,e_j\rangle=\delta^i{}_j$를 만족하는 쌍대 기저 $\{e^i\}$가 하나씩 있다(dual basis). 내적의 왼쪽 벡터를 쌍대 기저로 펼치면 성분이 $u_i$가 되어, 거리 텐서가 숨고 내적이 $u_iw^i$로 짧아진다. 시공간의 거리 텐서
+> $$
+> \eta=\mathrm{diag}(1,-1,-1,-1)
+> $$
+> 에서는 공간 성분의 부호만 바뀐다(Minkowski metric).
 
 $$
 \langle e^i,e_j\rangle=\delta^i{}_j,\qquad e^i=g^{ij}e_j,\qquad \langle u,w\rangle=u_iw^i=(u_1,\dots,u_n)\begin{pmatrix}w^1\\\vdots\\w^n\end{pmatrix},\qquad \eta_{\mu\nu}=\mathrm{diag}(1,-1,-1,-1)
@@ -15,14 +19,54 @@ $$
 - **쓰는 순서**:
   1. $g_{ij}=\langle e_i,e_j\rangle$을 만든다.
   2. 역행렬로 $g^{ij}$를 구한다.
-  3. $e^i=g^{ij}e_j$로 쌍대 기저를 만든다.
+  3. $$
+     e^i=g^{ij}e_j
+     $$
+     로 쌍대 기저를 만든다.
   4. $\langle e^i,e_j\rangle=\delta^i{}_j$인지 확인한다. 첨자 내리기, 올리기는 [[내적과 거리 텐서]]에 있다.
 - **행과 열**: 위 첨자 성분 $w^i$는 열벡터로, 아래 첨자 성분 $u_i$는 행벡터로 쓴다. 그러면 내적이 행 곱하기 열이다(전치 기호가 필요 없다).
-- **쌍대 공간의 거리**: $\langle e^i,e^j\rangle=g^{ij}$이다. 쌍대 공간의 거리 텐서가 원래 거리 텐서의 역행렬이다.
-- **예: 육각 격자**: $v_\pm=\frac12(1,\pm\sqrt3)^T$이면 $g=\begin{pmatrix}1&-\frac12\\-\frac12&1\end{pmatrix}$, $g^{-1}=\begin{pmatrix}\frac43&\frac23\\\frac23&\frac43\end{pmatrix}$이다. 쌍대 기저로 만든 격자가 역격자이고, X선 회절 무늬를 이해하는 데 쓴다(수업에서는 소개만 했다).
-- **Minkowski 공간**: $x=x^0e_0+x^ie_i$, $x^0=ct$이다. $e^0=e_0$, $e^i=-e_i$이고, 공변 성분은 $x_\mu=\eta_{\mu\nu}x^\nu=(ct,-\vec x)$이다. $x_\mu x^\mu=c^2t^2-|\vec x|^2$이다.
-- **곡선좌표에서**: 구면좌표의 $g_{ij}=\mathrm{diag}(1,r^2,r^2\sin^2\theta)$이면 $g^{ij}=\mathrm{diag}(1,1/r^2,1/(r^2\sin^2\theta))$이다([[곡선좌표의 거리 텐서]]).
-- **검산**: 육각 격자에서 $g_{+-}=\cos\angle(v_+,v_-)=-\frac12$이라 두 기저의 각이 $2\pi/3$이다. 쌍대 기저 사이의 각은 $\pi/3$이다.
+- **쌍대 공간의 거리**:
+  $$
+  \langle e^i,e^j\rangle=g^{ij}
+  $$
+  쌍대 공간의 거리 텐서가 원래 거리 텐서의 역행렬이다.
+- **예: 육각 격자**:
+  $$
+  v_\pm=\frac12(1,\pm\sqrt3)^T
+  $$
+  이면
+  $$
+  \begin{gathered}
+  g=\begin{pmatrix}1&-\frac12\\-\frac12&1\end{pmatrix}\\[4pt]
+  g^{-1}=\begin{pmatrix}\frac43&\frac23\\\frac23&\frac43\end{pmatrix}
+  \end{gathered}
+  $$
+  쌍대 기저로 만든 격자가 역격자이고, X선 회절 무늬를 이해하는 데 쓴다(수업에서는 소개만 했다).
+- **Minkowski 공간**:
+  $$
+  x=x^0e_0+x^ie_i,\qquad x^0=ct
+  $$
+  $e^0=e_0$, $e^i=-e_i$이고, 공변 성분은
+  $$
+  x_\mu=\eta_{\mu\nu}x^\nu=(ct,-\vec x)
+  $$
+  $$
+  x_\mu x^\mu=c^2t^2-|\vec x|^2
+  $$
+- **곡선좌표에서**: 구면좌표의
+  $$
+  g_{ij}=\mathrm{diag}(1,r^2,r^2\sin^2\theta)
+  $$
+  이면
+  $$
+  g^{ij}=\mathrm{diag}(1,1/r^2,1/(r^2\sin^2\theta))
+  $$
+  ([[곡선좌표의 거리 텐서]]).
+- **검산**: 육각 격자에서
+  $$
+  g_{+-}=\cos\angle(v_+,v_-)=-\frac12
+  $$
+  이라 두 기저의 각이 $2\pi/3$이다. 쌍대 기저 사이의 각은 $\pi/3$이다.
 - **다른 과목에서**: 곡선좌표에서 반변 성분과 공변 성분을 처음 나눈 것은 [[좌표 기저와 국소 기저]]이다. 그때의 $\partial_if$가 공변 성분이었던 이유가 여기서 쌍대 기저로 정리된다.
 
 ## 생각 흐름

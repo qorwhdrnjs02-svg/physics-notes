@@ -15,13 +15,27 @@ $$
 \vec F=\oint_{\mathcal S}\overleftrightarrow T\cdot d\vec a-\epsilon_0\mu_0\frac{d}{dt}\int_{\mathcal V}\vec S\,d\tau
 $$
 
-- **기호**: $\delta_{ij}$는 $i=j$이면 1, 아니면 0이다. 힘 식의 $\vec S=\frac{1}{\mu_0}\vec E\times\vec B$는 [[Poynting 정리]]의 Poynting 벡터이다.
-- **유도**: 단위 부피가 받는 힘 $\vec f=\rho\vec E+\vec J\times\vec B$에서 Maxwell 방정식으로 $\rho$와 $\vec J$를 지우고 장만 남긴다. 결과가 $\vec f=\nabla\cdot\overleftrightarrow T-\epsilon_0\mu_0\frac{\partial\vec S}{\partial t}$이다.
+- **기호**: $\delta_{ij}$는 $i=j$이면 1, 아니면 0이다. 힘 식의
+  $$
+  \vec S=\frac{1}{\mu_0}\vec E\times\vec B
+  $$
+  는 [[Poynting 정리]]의 Poynting 벡터이다.
+- **유도**: 단위 부피가 받는 힘 $\vec f=\rho\vec E+\vec J\times\vec B$에서 Maxwell 방정식으로 $\rho$와 $\vec J$를 지우고 장만 남긴다. 결과가
+  $$
+  \vec f=\nabla\cdot\overleftrightarrow T-\epsilon_0\mu_0\frac{\partial\vec S}{\partial t}
+  $$
 - **성분의 뜻**: $T_{ij}$는 $j$ 방향을 향한 면의 단위 넓이가 받는 $i$ 방향의 힘이다.
   - 대각 성분 $T_{xx}$, $T_{yy}$, $T_{zz}$: 면을 수직으로 누르거나 당기는 압력이다.
   - 나머지 성분: 면을 따라 미는 층밀리기이다.
-- **첨자가 둘인 까닭**: 면의 방향과 힘의 방향을 따로 말해야 하기 때문이다. $(\overleftrightarrow T\cdot d\vec a)_i=\sum_jT_{ij}\,da_j$로 벡터가 된다. 텐서 자체는 [[텐서의 일반형과 분류]]에 있다.
-- **정적인 경우**: 둘째 항이 사라져 $\vec F=\oint\overleftrightarrow T\cdot d\vec a$이다.
+- **첨자가 둘인 까닭**: 면의 방향과 힘의 방향을 따로 말해야 하기 때문이다.
+  $$
+  (\overleftrightarrow T\cdot d\vec a)_i=\sum_jT_{ij}\,da_j
+  $$
+  로 벡터가 된다. 텐서 자체는 [[텐서의 일반형과 분류]]에 있다.
+- **정적인 경우**: 둘째 항이 사라져
+  $$
+  \vec F=\oint\overleftrightarrow T\cdot d\vec a
+  $$
 - **쓰는 순서**:
   1. 힘을 구하려는 전하만 감싸는 닫힌 면을 잡는다.
   2. 힘의 방향을 대칭으로 먼저 정하고, 그 방향의 성분에 필요한 $T_{ij}$만 고른다.
@@ -48,7 +62,11 @@ $$
 >
 > ![[em_s8p04_hemisphere.jpg]]
 
-**지금 정리**: 북반구를 감싸는 닫힌 면은 둥근 지붕과 바닥의 원판 둘로 이루어진다. 지붕에서는 구 바깥의 장을, 바닥에서는 구 안쪽의 장을 쓴다. 힘이 $z$ 방향이라는 것을 먼저 알고 있으므로 $(\overleftrightarrow T\cdot d\vec a)_z=T_{zx}\,da_x+T_{zy}\,da_y+T_{zz}\,da_z$만 계산한다. 지붕에서 $\frac{Q^2}{32\pi\epsilon_0R^2}$, 원판에서 $\frac{Q^2}{64\pi\epsilon_0R^2}$이 나온다.
+**지금 정리**: 북반구를 감싸는 닫힌 면은 둥근 지붕과 바닥의 원판 둘로 이루어진다. 지붕에서는 구 바깥의 장을, 바닥에서는 구 안쪽의 장을 쓴다. 힘이 $z$ 방향이라는 것을 먼저 알고 있으므로
+$$
+(\overleftrightarrow T\cdot d\vec a)_z=T_{zx}\,da_x+T_{zy}\,da_y+T_{zz}\,da_z
+$$
+만 계산한다. 지붕에서 $\frac{Q^2}{32\pi\epsilon_0R^2}$, 원판에서 $\frac{Q^2}{64\pi\epsilon_0R^2}$이 나온다.
 
 > [!quote] 내 필기에서 (Sol8 6쪽)
 > ∴ $F=\frac{Q^2}{32\pi\epsilon_0R^2}+\frac{Q^2}{64\pi\epsilon_0R^2}$ → "전하밀도가 변하지 않기 때문에 구가 회전한다고 해도
@@ -83,7 +101,11 @@ $$
 >
 > ![[em_s8p08_tzzonly.jpg]]
 
-**지금 정리**: 구가 돌면 전기력은 그대로이고 자기력이 더해진다. $T_{ij}$가 전기 부분과 자기 부분의 합이어서 둘을 따로 계산해도 된다. 자기 부분도 적도 평면에서 $T_{zz}$ 하나만 쓴다. 적도 평면에서 자기장은 면에 수직이어서 $T_{zz}=+\frac{1}{2\mu_0}B^2$이고 부호가 전기 부분과 반대이다. 그래서 전기력은 두 반구를 밀어내고 자기력은 끌어당긴다. 안쪽의 장은 [[벡터 전위]]에서 구한 $\frac23\mu_0\sigma\omega R\,\hat z$이다.
+**지금 정리**: 구가 돌면 전기력은 그대로이고 자기력이 더해진다. $T_{ij}$가 전기 부분과 자기 부분의 합이어서 둘을 따로 계산해도 된다. 자기 부분도 적도 평면에서 $T_{zz}$ 하나만 쓴다. 적도 평면에서 자기장은 면에 수직이어서
+$$
+T_{zz}=+\frac{1}{2\mu_0}B^2,
+$$
+부호가 전기 부분과 반대이다. 그래서 전기력은 두 반구를 밀어내고 자기력은 끌어당긴다. 안쪽의 장은 [[벡터 전위]]에서 구한 $\frac23\mu_0\sigma\omega R\,\hat z$이다.
 
 **함께 볼 노트**: [[텐서의 일반형과 분류]] · [[대칭으로 성분을 지운다]] · [[Poynting 정리]] · [[전자기장의 운동량]]
 

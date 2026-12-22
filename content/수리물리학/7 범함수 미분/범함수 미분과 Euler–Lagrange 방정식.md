@@ -18,12 +18,27 @@ $$
   3. Euler–Lagrange 방정식에 넣는다.
   4. 양 끝 조건으로 상수를 정한다.
 - **유도**: $q\to q+\delta\,u$로 흔들어 $\delta$의 1차 항을 본다. $\dot u$ 항을 부분적분하면 경계 항은 양 끝에서 $u=0$이라 사라지고, 모든 $u$에 대해 0이려면 괄호가 0이어야 한다.
-- **변분 계산**: $\delta F=\frac{d}{d\epsilon}F[y+\epsilon\eta]\big|_{\epsilon=0}$이다. 보통 함수의 방향 미분과 같은 계산이다.
+- **변분 계산**:
+  $$
+  \delta F=\frac{d}{d\epsilon}F[y+\epsilon\eta]\big|_{\epsilon=0}
+  $$
+  보통 함수의 방향 미분과 같은 계산이다.
 - **극값의 뜻**: 최대나 최소가 아니라 안장점일 수도 있다. 흔드는 방향이 무한히 많기 때문이다.
-- **2계 도함수가 들어가면**: $L(y,y',y'')$이면 $\frac{d^2}{dx^2}\frac{\partial L}{\partial y''}-\frac{d}{dx}\frac{\partial L}{\partial y'}+\frac{\partial L}{\partial y}=0$이다. 휘는 막대의 모양이 이렇게 나온다.
-- **예**: 평면의 측지선은 $L=\sqrt{\dot x^2+\dot y^2}$에서 직선이 나온다. 두 고리 사이 비눗막은 $L=\rho\sqrt{1+\dot\rho^2}$에서 $\rho=c_1\cosh\frac{z-c_2}{c_1}$이다.
+- **2계 도함수가 들어가면**: $L(y,y',y'')$이면
+  $$
+  \frac{d^2}{dx^2}\frac{\partial L}{\partial y''}-\frac{d}{dx}\frac{\partial L}{\partial y'}+\frac{\partial L}{\partial y}=0
+  $$
+  휘는 막대의 모양이 이렇게 나온다.
+- **예**: 평면의 측지선은 $L=\sqrt{\dot x^2+\dot y^2}$에서 직선이 나온다. 두 고리 사이 비눗막은 $L=\rho\sqrt{1+\dot\rho^2}$에서
+  $$
+  \rho=c_1\cosh\frac{z-c_2}{c_1}
+  $$
 - **검산**: 결과를 Euler–Lagrange 방정식에 다시 넣는다. 양 끝 조건을 맞추는지 본다.
-- **다른 과목에서**: 굴절률이 $n(y)$인 매질의 빛은 $\int n\sqrt{1+y'^2}\,dx$를 극값으로 만들고([[Fermat 원리와 광학 경로 길이]]), 경계면이 하나면 [[반사 법칙과 Snell 법칙]]의 $n_1\sin\theta_1=n_2\sin\theta_2$가 나온다. 양자역학의 [[변분 원리]]도 함수(파동함수)를 바꿔 가며 기대값을 가장 작게 만드는 같은 생각이다. 다만 그쪽은 매개변수 몇 개만 바꾸는 근사이다.
+- **다른 과목에서**: 굴절률이 $n(y)$인 매질의 빛은 $\int n\sqrt{1+y'^2}\,dx$를 극값으로 만들고([[Fermat 원리와 광학 경로 길이]]), 경계면이 하나면 [[반사 법칙과 Snell 법칙]]의
+  $$
+  n_1\sin\theta_1=n_2\sin\theta_2
+  $$
+  가 나온다. 양자역학의 [[변분 원리]]도 함수(파동함수)를 바꿔 가며 기대값을 가장 작게 만드는 같은 생각이다. 다만 그쪽은 매개변수 몇 개만 바꾸는 근사이다.
 
 ## 생각 흐름
 
@@ -39,8 +54,14 @@ $$
 > [!quote] 내 풀이에서 (2학기 문제집 3-1, 수리물리2 83쪽)
 > \* 계속 몇문제동안 E-L 방정식을 풀건데
 > E-L 방정식은 다음과 같이 정리할 수 있다
-> 1) 빛의 경로에 대한 최소시간의 원리 \* 거리/속력 → $\int\frac{1}{v(y)}\sqrt{1+(y')^2}dx\to\int L(y,y',t)dx$
-> 2) 비눗방울 모양 (경로) \* 최소 모양 → $\int\sqrt{1+(y')^2}dx\to\int L(y,y',t)dx$
+> 1) 빛의 경로에 대한 최소시간의 원리 \* 거리/속력 →
+> $$
+> \int\frac{1}{v(y)}\sqrt{1+(y')^2}dx\to\int L(y,y',t)dx
+> $$
+> 2) 비눗방울 모양 (경로) \* 최소 모양 →
+> $$
+> \int\sqrt{1+(y')^2}dx\to\int L(y,y',t)dx
+> $$
 > 3) 운동의 최소작용 \* $\int T-V\,dt\to\int L(r,\dot r,t)dt$
 > 4) 빛의 경로 (페르마 원리) \* $\int n(y)\sqrt{1+(y')^2}dx\to\int L(y,y',t)dx$
 >
@@ -53,7 +74,10 @@ $$
 > [!quote] 내 풀이에서 (2학기 문제집 3-4, 수리물리2 90쪽)
 > \* 변분법이란 매우작은 변수의 변화에 따른 퍼텐셜의 변화를 확인하는 것이다.
 >
-> \* 왜 이렇게 계산되냐면 기본적으로 변분법은 다음과 같이 계산한다 $\delta F=\frac{d}{d\epsilon}F[y+\epsilon\eta]\big|_{\epsilon=0}$
+> \* 왜 이렇게 계산되냐면 기본적으로 변분법은 다음과 같이 계산한다
+> $$
+> \delta F=\frac{d}{d\epsilon}F[y+\epsilon\eta]\big|_{\epsilon=0}
+> $$
 >
 > ![[mp2_p90_variation.jpg]]
 

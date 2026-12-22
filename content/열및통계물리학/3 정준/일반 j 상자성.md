@@ -12,8 +12,16 @@ Z_1=\sum_{m=-j}^{j}e^{mx}=\frac{\sinh[(j+\frac12)x]}{\sinh(x/2)},\qquad x=\beta 
 $$
 
 - **등비급수**: 첫째항 $e^{-jx}$, 공비 $e^x$, 항의 수 $2j+1$이다. 합의 공식에 넣은 뒤 **분자와 분모에 $e^{-x/2}$를 곱하면** $\sinh$의 비가 된다.
-- **평균 자기모멘트**: $\langle\mu_z\rangle=\partial\ln Z_1/\partial(\beta B)=g\mu_Bj\,B_j(x)$. 미분하는 까닭은 [[로그를 미분하면 평균]] 노트에 있다.
-- **Brillouin 함수**: $B_j(x)=\frac1j\left[(j+\frac12)\coth\left((j+\frac12)x\right)-\frac12\coth\frac x2\right]$. $x$가 작으면 $\frac{j+1}{3}x$이고, 크면 1이다.
+- **평균 자기모멘트**:
+  $$
+  \langle\mu_z\rangle=\partial\ln Z_1/\partial(\beta B)=g\mu_Bj\,B_j(x)
+  $$
+  미분하는 까닭은 [[로그를 미분하면 평균]] 노트에 있다.
+- **Brillouin 함수**:
+  $$
+  B_j(x)=\frac1j\left[(j+\frac12)\coth\left((j+\frac12)x\right)-\frac12\coth\frac x2\right]
+  $$
+  $x$가 작으면 $\frac{j+1}{3}x$이고, 크면 1이다.
 - **검산**: $j=\frac12$이면 $2\cosh\frac x2$로 [[스핀 ½ 상자성]]과 같다. $j=1$이면 $1+2\cosh x$이다.
 - **극한과 자화율**: $j\to\infty$이면 [[고전 자기모멘트]]가 되고, 자화율은 [[Curie 법칙]]을 따른다.
 - **양자수의 출처**: $j$, $m_j$, Landé $g$ 인자는 [[각운동량의 양자화]]에서 나온다.
