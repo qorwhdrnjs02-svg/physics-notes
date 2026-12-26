@@ -18,56 +18,71 @@ button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weig
 .goal{margin:2px 0 10px;padding:7px 11px;background:var(--fill);border-radius:6px;font-size:14px}
 .goal b{font-size:15px}
 h2{font-size:15px;line-height:1.45;margin:14px 0 6px}
-.sub{margin:6px 0 0;font-size:13px;color:var(--mute)}
-.cnt{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:6px;text-align:center;font-size:14px}
-.cnt>div{border:1px solid var(--line);border-radius:6px;padding:6px 3px}
-.cnt>.q{border:2px solid var(--e)}
-.cnt b,.cnt .sp{display:block}.cnt .sp{font-size:15px;font-weight:600}.cnt i{font-style:normal;white-space:nowrap}
-.cnt small{font-size:12.5px;font-weight:400;color:var(--mute)}
-.ca{color:var(--a)}.cb{color:var(--b)}
 canvas{display:block;width:100%}
-.end{margin:8px 0;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;min-height:7.6em}
-.end b{font-size:16px}
-.end.on{border-color:var(--e)}.end.on b{color:var(--e)}
-.now{margin:4px 0 8px;font-size:14px;min-height:3.2em}
+.now{margin:4px 0 8px;font-size:14px;min-height:4.8em}
 .role{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
 .role>div{border:1px solid var(--line);border-top:4px solid var(--a);border-radius:6px;padding:7px 10px}
 .role>.f{border-top-color:var(--p)}
 .role b{display:block;font-size:15px}
 .role small{display:block;font-size:13px;color:var(--mute)}
-[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th{font-weight:400;font-size:13px;color:var(--mute);padding:3px 4px}
+td{border-top:1px solid var(--line);padding:5px 4px;text-align:center}
+.case{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.case>div{border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+.case b{display:block;font-size:15px}
+.case .s{display:block;font-size:17px;font-weight:600}
+.case .v{display:block;margin-top:4px;font-weight:600}
+.case .no{opacity:.55}.case .no .s{text-decoration:line-through}
+.ca{color:var(--a)}.cb{color:var(--b)}
+.end{margin:8px 0;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;font-size:14px}
+.end b{font-size:16px}
+.end.on{border-color:var(--e)}.end.on b{color:var(--e)}
+#bsnow{min-height:3.2em}
+.wait{visibility:hidden}
 .note{margin:10px 0 0;color:var(--mute);font-size:13px}
-@media(max-width:480px){.now{min-height:6.4em}.end{min-height:12.8em}}
+[hidden]{display:none!important}
+@media(max-width:480px){.now{min-height:8em}#bsnow{min-height:6.4em}}
 </style>
 </head>
 <body>
 <div class="btns" id="view"></div>
+
 <div id="dev">
 <p class="goal"><b>스핀은 제자리에 머물며 저장하고, 광자는 날아가서 잇는다</b><br>멀리 떨어진 두 전자 스핀을, 스핀은 옮기지 않고 광자만 보내서 얽는 장치이다.</p>
-<canvas id="scene" role="img" aria-label="두 다이아몬드의 전자 스핀은 제자리에 있고, 광자가 광섬유를 날아 가운데에서 만난 뒤 사라지면 두 스핀이 얽히는 그림"></canvas>
+<canvas id="scene" role="img" aria-label="연구자가 두 다이아몬드의 전자 스핀에 레이저를 쏘면 광자가 나와 가운데로 날아가고, 광자가 검출된 뒤 두 스핀이 얽히는 그림"></canvas>
 <p class="now" id="now" aria-live="polite"></p>
 <div class="btns"><button id="play"></button><button id="replay">처음부터 보기</button></div>
 <div class="role">
 <div><b>머무는 큐비트</b><small>stationary qubit = 전자 스핀</small>전자 스핀은 다이아몬드 안에 머물며 양자 정보를 오래 저장한다. 전자 스핀은 먼 곳으로 갈 수 없다.</div>
 <div class="f"><b>나는 큐비트</b><small>flying qubit = 광자</small>광자는 광섬유를 따라 먼 곳까지 양자 정보를 나른다. 광자는 한곳에 오래 머물 수 없다.</div>
 </div>
-<p class="note">다이아몬드 하나에 넣을 수 있는 스핀의 수에는 한계가 있다. 광자로 다이아몬드를 여럿 이으면 함께 쓰는 스핀의 수를 늘릴 수 있다. 기사는 이것을 "확장성"이라고 부른다. 그림은 검출기가 광자를 1개 잡아 성공한 때를 보여 주며, 광자의 이동은 아주 느리게 그렸다.</p>
+<h2>왜 ↑일 때 광자가 나오는가</h2>
+<p class="note" style="margin-top:0">스핀이 원래 ↑일 때만 빛을 내는 것은 아니다. ↑인 전자와 ↓인 전자는 흡수하는 빛의 색이 조금 다르고, 연구자가 레이저의 색을 ↑ 쪽에 맞추어 두었다. 그래서 ↑이면 <b>대체로</b> 광자가 나오고, ↓이면 <b>거의</b> 나오지 않는다. 실제로는 어긋나는 일이 조금 있어서 얽힘이 완벽하지는 않다. 이 그림은 어긋남이 없다고 보았다.</p>
+<p class="note">다이아몬드 하나에 넣을 수 있는 스핀의 수에는 한계가 있다. 광자로 다이아몬드를 여럿 이으면 함께 쓰는 스핀의 수를 늘릴 수 있다. 기사는 이것을 "확장성"이라고 부른다.</p>
 </div>
+
+<div id="bs" hidden>
+<p class="goal"><b>빔 가르개는 빛의 반은 반사하고 반은 통과시키는 거울이다</b><br>광자 1개를 보내면, 광자는 쪼개지지 않고 두 길에 반씩 걸친다. 어느 쪽에서 잡힐지는 잡히는 순간에 정해진다.</p>
+<div class="btns" id="send"></div>
+<canvas id="split" role="img" aria-label="광자 하나가 빔 가르개에서 두 길에 걸쳤다가 한쪽 검출기에서만 잡히는 그림"></canvas>
+<p class="now" id="bsnow" aria-live="polite"></p>
+<table><thead><tr><th>광자를 보낸 곳</th><th>왼쪽에서 잡힘</th><th>오른쪽에서 잡힘</th></tr></thead><tbody id="tally"></tbody></table>
+<p class="end"><b>A에서 보내든 B에서 보내든 반반이다</b><br>B에서 온 광자가 이번에 왼쪽으로 갈지 오른쪽으로 갈지 정해 주는 원인은 따로 없다. 확률만 반반으로 정해져 있다. 그래서 왼쪽 검출기가 울린 것만 보아서는, 그 광자가 A에서 왔는지 B에서 왔는지 알 수 없다.</p>
+</div>
+
 <div id="why" hidden>
-<p class="goal"><b>누가 보낸 광자인지 알 수 없으면, 두 전자 스핀이 얽힌다</b><br>전자 스핀은 ↑이면 광자를 1개 보내고, ↓이면 보내지 않는다.</p>
-<h2>잡힌 광자의 개수는 ↑인 스핀의 개수와 같다</h2>
-<div class="cnt">
-<div><b>광자 2개</b><span class="sp">A↑ B↑</span><small>둘 다 보냈다</small></div>
-<div class="q"><b>광자 1개</b><span class="sp"><i class="ca">A↑ B↓</i> <small>또는</small> <i class="cb">A↓ B↑</i></span><small>누가 보냈을까?</small></div>
-<div><b>광자 0개</b><span class="sp">A↓ B↓</span><small>아무도 안 보냈다</small></div>
-</div>
-<p class="sub">광자가 2개이거나 0개이면 두 스핀을 바로 알 수 있으므로 얽힘이 없다. 연구자는 이 결과를 버리고 다시 한다.</p>
-<h2>광자가 1개 잡혔을 때: 누가 보냈을까?</h2>
+<p class="goal"><b>누가 보낸 광자인지 알 수 없으면, 두 전자 스핀이 얽힌다</b><br>레이저를 쏜 뒤 광자가 1개만 잡혔다. 그러면 A와 B 가운데 한쪽만 ↑이다. 어느 쪽일까?</p>
 <div class="btns" id="mode"></div>
-<canvas id="pic" role="img" aria-label="A가 광자를 보낸 경우와 B가 광자를 보낸 경우를 나란히 놓고 검출기의 모습을 견주는 그림"></canvas>
+<h2 id="fact"></h2>
+<canvas id="pic" role="img" aria-label="두 전자 스핀은 물음표로 있고 검출기 하나만 울린 장치 그림"></canvas>
+<div class="btns"><button id="again">한 번 더 해 보기</button></div>
+<div id="think">
+<h2 id="ask"></h2>
+<div class="case" id="case"></div>
 <p class="end" id="end" aria-live="polite"></p>
-<div class="btns"><button id="again">광자 다시 보내기</button></div>
-<p class="note">"A가 보냄"과 "B가 보냄"이 겹칠 수 있는 까닭은, 연구자가 처음에 A와 B를 모두 ↑와 ↓의 중첩으로 만들어 두었기 때문이다. 이 그림은 광자가 도중에 사라지지 않는다고 보았다.</p>
+</div>
+<p class="note">광자가 2개 잡히면 둘 다 ↑이고, 0개이면 둘 다 ↓이다. 이때는 두 스핀을 바로 알 수 있으므로 얽힘이 없고, 연구자는 처음부터 다시 한다. 이 그림은 광자가 도중에 사라지지 않는다고 보았다.</p>
 </div>
 
 <script>
@@ -78,90 +93,107 @@ canvas{display:block;width:100%}
   if(parent===window){document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px'}
   theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
 
-  var MODES=[['mix','길을 섞으면 (빔 가르개 있음)'],['sep','길을 섞지 않으면 (빔 가르개 없음)']];
-  var view='dev',tt=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,cap='';
-  if(!playing)tt=1;
-  var mode='mix',p=0,side=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches; // side: 울린 검출기 (0 왼쪽, 1 오른쪽). 길을 섞으면 오른쪽이 울릴 때 두 경우 사이의 부호가 −가 되므로 왼쪽만 보인다
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var view='dev',tt=still?1:0,playing=!still,cap='';            // 장치 전체
+  var src=0,side2=0,b=1,shot=false,N=[[0,0],[0,0]];             // 빔 가르개: 보낸 곳, 잡힌 쪽, 진행, 센 수
+  var mode='mix',side=0,p=0;                                    // 왜 얽히는가: 장치, 울린 검출기, 진행
   function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
   function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
   function line(g,x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-  function sm(a,b){var u=Math.max(0,Math.min(1,(p-a)/(b-a)));return u*u*(3-2*u)}
+  function sm(a,z){var u=Math.max(0,Math.min(1,(p-a)/(z-a)));return u*u*(3-2*u)}
   function arrow(g,x,y,dx,dy,c,al){if(al<=0)return;g.globalAlpha=al;line(g,x,y,x+dx*.75,y+dy*.75,c,3.4);var n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n;g.fillStyle=c;g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx-ux*8-uy*5.5,y+dy-uy*8+ux*5.5);g.lineTo(x+dx-ux*8+uy*5.5,y+dy-uy*8-ux*5.5);g.closePath();g.fill();g.globalAlpha=1}
   function photon(g,x,y,c,al){if(al<=0)return;g.globalAlpha=al*.3;g.fillStyle=c;g.beginPath();g.arc(x,y,13,0,2*PI);g.fill();g.globalAlpha=al;g.beginPath();g.arc(x,y,7.5,0,2*PI);g.fill();g.globalAlpha=1}
+  function detector(g,x,y,on){g.fillStyle=on?C.p:C.fill;g.beginPath();g.arc(x,y,16,0,PI);g.closePath();g.fill();g.strokeStyle=on?C.p:C.mute;g.lineWidth=on?2.4:1.3;g.stroke()}
 
-  // 한 경우를 그린다. who: 광자를 보낸 쪽 (0 = A, 1 = B)
-  function panel(g,x0,w,who){
-    var mix=mode==='mix',done=sm(.72,.9),dead=!mix&&who!==side,col=who?C.b:C.a,xs=[x0+w*.2,x0+w*.8],xc=x0+w/2,yS=72,yB=150,yD=214,xD=mix?[xc-w*.2,xc+w*.2]:xs,i;
-    var hit=mix?side:who,on=p>.55;
-    g.save();g.globalAlpha=1;
-    g.fillStyle=C.bg;g.fillRect(x0,1,w,262);g.strokeStyle=done>0&&!dead?(mix?C.e:col):C.line;g.lineWidth=done>0&&!dead?2.5:1.2;g.strokeRect(x0+1.5,1.5,w-3,262);
-    txt(g,(who?'B':'A')+'가 보냈다면',xc,25,col,'center',15,true);
-    // 길
-    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=4;g.beginPath();g.moveTo(xs[i],yS+20);if(mix){g.lineTo(xc,yB);g.lineTo(xD[1-i],yD)}else g.lineTo(xs[i],yD);g.stroke()}
-    if(mix)line(g,xc,yB-17,xc,yB+17,C.ink,3.5);
-    // 스핀
-    for(i=0;i<2;i++){g.fillStyle=C.fill;g.beginPath();g.arc(xs[i],yS,21,0,2*PI);g.fill();g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
-      var up=i===who?-1:1;arrow(g,xs[i],yS-up*15,0,up*30,col,1);txt(g,'AB'[i],xs[i]+(i?-1:1)*30,yS+5,C.ink,'center',14,true)}
-    // 검출기
-    for(i=0;i<2;i++){var h=on&&i===hit;g.fillStyle=h?C.p:C.fill;g.beginPath();g.arc(xD[i],yD+3,16,0,PI);g.closePath();g.fill();g.strokeStyle=h?C.p:C.mute;g.lineWidth=h?2.4:1.3;g.stroke();if(h)txt(g,'딸깍!',xD[i],yD+38,C.ink,'center',13,true)}
-    // 광자
-    if(!on){var u=sm(.08,.55),X=xs[who],Y;if(!mix){Y=yS+24+(yD-yS-24)*u;photon(g,X,Y,C.p,1)}
-      else if(u<.6){var v=u/.6;photon(g,X+(xc-X)*v,yS+24+(yB-yS-24)*v,C.p,1)}
-      else{var z=(u-.6)/.4;for(i=0;i<2;i++)photon(g,xc+(xD[i]-xc)*z,yB+(yD-yB)*z,C.p,.5)}}
-    if(dead&&done>0){g.globalAlpha=.72*done;g.fillStyle=C.bg;g.fillRect(x0+3,30,w-6,230);g.globalAlpha=done;line(g,x0+w*.2,60,x0+w*.8,236,C.mute,3);line(g,x0+w*.8,60,x0+w*.2,236,C.mute,3)}
-    g.restore()}
   // 장치 전체: 스핀은 제자리에 있고 광자만 움직인다
   function scene(){
-    var g=open('scene',268),W=g.W;if(!W)return;var small=W<480,bw=small?88:130,xs=[bw/2+2,W-bw/2-2],xc=W/2,yS=92,yB=160,k=small?34:62,xD=[xc-k,xc+k],yD=212,i,q=tt;
-    function e(a,b){var u=Math.max(0,Math.min(1,(q-a)/(b-a)));return u*u*(3-2*u)}
-    var fly=Math.max(0,Math.min(1,(q-.16)/.4)),split=e(.56,.63),hit=q>.63,lk=e(.68,.78);
-    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(xs[i]+(i?-1:1)*bw/2,yS+30);g.lineTo(xc,yB);g.lineTo(xD[1-i],yD);g.stroke()}
-    for(i=0;i<2;i++){g.fillStyle=C.bg;g.fillRect(xs[i]-bw/2,26,bw,128);g.fillStyle=C.fill;g.fillRect(xs[i]-bw/2,26,bw,128);g.strokeStyle=C.a;g.lineWidth=1.6;g.strokeRect(xs[i]-bw/2,26,bw,128);txt(g,'다이아몬드 '+'AB'[i],xs[i],17,C.ink,'center',13,true);
-      txt(g,'전자 스핀',xs[i],46,C.a,'center',13,true);txt(g,q>.68?'그대로 있다':'머문다',xs[i],143,C.a,'center',13)}
+    var g=open('scene',276),W=g.W;if(!W)return;var small=W<480,bw=small?88:130,xs=[bw/2+2,W-bw/2-2],xc=W/2,yS=104,yB=170,k=small?34:62,xD=[xc-k,xc+k],yD=222,i,q=tt;
+    function e(a,z){var u=Math.max(0,Math.min(1,(q-a)/(z-a)));return u*u*(3-2*u)}
+    var las=q>.13&&q<.33?Math.min(1,(q-.13)/.03,(.33-q)/.03):0,glow=q>.2&&q<.4?Math.min(1,(q-.2)/.05,(.4-q)/.05):0;
+    var fly=Math.max(0,Math.min(1,(q-.36)/.3)),split=e(.66,.72),hit=q>.72,lk=e(.76,.83);
+    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(xs[i]+(i?-1:1)*bw/2,yS+22);g.lineTo(xc,yB);g.lineTo(xD[1-i],yD);g.stroke()}
+    for(i=0;i<2;i++){g.fillStyle=C.bg;g.fillRect(xs[i]-bw/2,26,bw,116);g.fillStyle=C.fill;g.fillRect(xs[i]-bw/2,26,bw,116);g.strokeStyle=C.a;g.lineWidth=1.6;g.strokeRect(xs[i]-bw/2,26,bw,116);txt(g,'다이아몬드 '+'AB'[i],xs[i],17,C.ink,'center',13,true);
+      txt(g,'전자 스핀',xs[i],44,C.a,'center',13,true);txt(g,q>.76?'그대로 있다':'머문다',xs[i],62,C.a,'center',13);
+      if(las>0){g.globalAlpha=las;line(g,xs[i],212,xs[i],yS+20,C.q,6);g.globalAlpha=1}
+      g.fillStyle=C.bg;g.fillRect(xs[i]-13,206,26,34);g.fillStyle=las?C.q:C.fill;g.fillRect(xs[i]-13,206,26,34);g.strokeStyle=las?C.q:C.mute;g.lineWidth=1.4;g.strokeRect(xs[i]-13,206,26,34);txt(g,'레이저',xs[i],257,las?C.ink:C.mute,'center',13,las>0)}
     if(lk>0){var x1=xs[0]+26,x2=xs[1]-26,L=x2-x1,n=Math.round(L/24),x;g.globalAlpha=lk;g.strokeStyle=C.e;g.lineWidth=3;g.beginPath();for(x=0;x<=L;x+=2){var y=yS-5*Math.sin(2*PI*n*x/L);g[x?'lineTo':'moveTo'](x1+x,y)}g.stroke();txt(g,'얽힘',xc,yS-14,C.e,'center',15,true);g.globalAlpha=1}
     else txt(g,small?'멀리':'멀리 떨어져 있다',xc,yS-14,C.mute,'center',13);
-    for(i=0;i<2;i++){g.fillStyle=C.bg;g.beginPath();g.arc(xs[i],yS,26,0,2*PI);g.fill();g.strokeStyle=C.a;g.lineWidth=2;g.stroke();
+    for(i=0;i<2;i++){if(glow){g.globalAlpha=glow*.45;g.fillStyle=C.p;g.beginPath();g.arc(xs[i],yS,33,0,2*PI);g.fill();g.globalAlpha=1}
+      g.fillStyle=C.bg;g.beginPath();g.arc(xs[i],yS,26,0,2*PI);g.fill();g.strokeStyle=C.a;g.lineWidth=2;g.stroke();
       arrow(g,xs[i],yS,0,-20,lk>.5?(i?C.b:C.a):C.ink,1);arrow(g,xs[i],yS,0,20,lk>.5?(i?C.a:C.b):C.ink,1)}
-    line(g,xc,yB-16,xc,yB+16,C.ink,3.5);
-    txt(g,'빔 가르개',xc,yB-23,C.mute,'center',12.5);
-    for(i=0;i<2;i++){var h=hit&&!i;g.fillStyle=h?C.p:C.fill;g.beginPath();g.arc(xD[i],yD+3,16,0,PI);g.closePath();g.fill();g.strokeStyle=h?C.p:C.mute;g.lineWidth=h?2.4:1.3;g.stroke()}
-    txt(g,hit?'딸깍! 광자는 검출되어 사라졌다':'검출기',xc,yD+42,hit?C.ink:C.mute,'center',13,hit);
-    if(q>.16&&!hit)for(i=0;i<2;i++){var px,py;if(split>0){px=xc+(xD[i]-xc)*split;py=yB+(yD-yB)*split}else{var x0=xs[i],y0=yS+30-(yB-yS-30)*(bw/2)/(xc-xs[0]-bw/2);px=x0+(xc-x0)*fly;py=y0+(yB-y0)*fly;if(Math.abs(px-xs[i])<bw/2+6)continue}
+    line(g,xc,yB-16,xc,yB+16,C.ink,3.5);txt(g,'빔 가르개',xc,yB-23,C.mute,'center',12.5);
+    for(i=0;i<2;i++)detector(g,xD[i],yD+3,hit&&!i);
+    txt(g,hit?(small?'광자는 사라졌다':'딸깍! 광자는 검출되어 사라졌다'):'검출기',xc,yD+42,hit?C.ink:C.mute,'center',13,hit);
+    if(q>.36&&!hit)for(i=0;i<2;i++){var px,py;if(split>0){px=xc+(xD[i]-xc)*split;py=yB+(yD-yB)*split}else{var x0=xs[i],y0=yS+22-(yB-yS-22)*(bw/2)/(xc-xs[0]-bw/2);px=x0+(xc-x0)*fly;py=y0+(yB-y0)*fly;if(Math.abs(px-xs[i])<bw/2+6)continue}
       photon(g,px,py,C.p,.55);if(!split&&fly<.8&&Math.abs(px-xs[i])>bw/2+20){txt(g,'광자',px,py+27,C.ink,'center',13,true);txt(g,'난다',px,py+43,C.ink,'center',13)}}
-    var t=q<.16?'<b>준비.</b> 연구자가 두 전자 스핀을 ↑와 ↓의 중첩으로 만든다. 두 스핀은 아직 서로 아무 상관이 없다.':
-      q<.63?'<b>광자가 난다.</b> 각 스핀이 자기와 얽힌 광자를 가운데로 보낸다. 스핀은 제자리에 머문다. 광자는 "있음"과 "없음"이 겹쳐 있어서 흐리게 그렸다.':
-      '<b>스핀이 얽힌 채로 남는다.</b> 광자는 할 일을 마치고 사라졌다. 누가 보낸 광자인지 알 수 없어서, 만난 적 없는 두 스핀이 얽혔다.';
+    var t=q<.13?'<b>준비.</b> 연구자가 두 전자 스핀을 ↑와 ↓의 중첩으로 만든다. 두 스핀은 아직 서로 아무 상관이 없다.':
+      q<.36?'<b>연구자가 레이저를 쏜다.</b> 전자가 레이저 빛을 받아 높은 준위로 올라갔다가 내려오면서 광자 1개를 낸다. 레이저의 색을 ↑에 맞추어 두었으므로, ↑이면 대체로 광자가 나오고 ↓이면 거의 나오지 않는다.':
+      q<.72?'<b>광자가 난다.</b> 광자는 가운데로 날아가고, 스핀은 제자리에 머문다. 스핀이 ↑와 ↓의 중첩이므로 광자도 "있음"과 "없음"이 겹쳐 있다. 그래서 광자를 흐리게 그렸다.':
+      '<b>스핀이 얽힌 채로 남는다.</b> 검출기가 광자 1개를 잡았고, 광자는 사라졌다. 누가 보낸 광자인지 알 수 없어서, 만난 적 없는 두 스핀이 얽혔다.';
     if(t!==cap){cap=t;$('now').innerHTML=t;fit()}}
-  function draw(){
-    if(view==='dev')return scene();
-    var g=open('pic',318),W=g.W;if(!W)return;var gap=W<480?22:44,w=(W-gap)/2,mix=mode==='mix',d=sm(.72,.9);
-    panel(g,0,w,0);panel(g,w+gap,w,1);
-    if(p>.55){var same=mix?'두 그림의 검출기 모습이 똑같다. 누가 보냈는지 알 수 없다.':'두 그림의 검출기 모습이 다르다. '+(side?'오른쪽':'왼쪽')+'이 울렸으니 '+'AB'[side]+'가 보냈다.',a=W<480?same.split('. '):[same];
-      if(a.length>1)a[0]+='.';a.forEach(function(t,i){txt(g,t,W/2,(a.length>1?284:294)+i*20,C.ink,'center',14,true)})}
-    if(mix&&d>0){g.globalAlpha=d;txt(g,'+',W/2,140,C.e,'center',W<480?24:34,true);g.globalAlpha=1}
-    text()}
-  var shown='';
-  function text(){var s=p<.72?'':mode==='mix'?
-      '<b>"A가 보냄"과 "B가 보냄"이 겹친 채로 남는다: 얽힘</b><br>누가 보냈는지는 정해져 있지 않고, 그 답은 세상 어디에도 남아 있지 않다. 그래서 "A↑ B↓"와 "A↓ B↑"가 하나의 상태 안에 겹쳐 있다. 이제 A를 재서 ↑가 나오면 B는 반드시 ↓이고, A가 ↓로 나오면 B는 반드시 ↑이다.':
-      '<b>"'+'AB'[side]+'가 보냄"으로 정해진다: 얽힘 없음</b><br>울린 검출기가 광자의 출발지를 알려 준다. '+(side?'B가 보냈으므로 A는 ↓, B는 ↑로':'A가 보냈으므로 A는 ↑, B는 ↓로')+' 정해진다. "'+'BA'[side]+'가 보냄"은 지워졌으므로, 겹쳐 있는 것이 없다.',k=mode+side+s;
-    if(k===shown)return;shown=k;$('end').innerHTML=s||'광자가 검출기로 가는 중이다.';$('end').className='end'+(s&&mode==='mix'?' on':'');fit()}
-  function go(){p=still?1:0;draw()}
-  function set(m){mode=m;side=0;document.querySelectorAll('#mode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===m)});go()}
-  MODES.forEach(function(o){var b=document.createElement('button');b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){set(o[0])};$('mode').appendChild(b)});
-  $('again').onclick=function(){side=mode==='sep'&&Math.random()<.5?1:0;go()};
+
+  // 빔 가르개: 광자 1개를 보내 본다
+  function splitter(){
+    var g=open('split',236),W=g.W;if(!W)return;var dx=Math.min(200,W*.34),xc=W/2,yB=112,xs=[xc-dx,xc+dx],k=dx*.62,xD=[xc-k,xc+k],yT=32,yD=186,i,done=shot&&b>=.72;
+    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=5;g.beginPath();g.moveTo(xs[i],yT);g.lineTo(xc,yB);g.lineTo(xD[1-i],yD);g.stroke();txt(g,'AB'[i]+'에서 오는 길',xs[i],18,shot&&i===src?C.ink:C.mute,'center',13,shot&&i===src)}
+    line(g,xc,yB-24,xc,yB+24,C.ink,4);txt(g,'빔 가르개',xc,yB-32,C.ink,'center',13,true);
+    for(i=0;i<2;i++){var h=done&&i===side2;detector(g,xD[i],yD+3,h);txt(g,h?'딸깍!':(i?'오른쪽':'왼쪽'),xD[i],yD+40,h?C.ink:C.mute,'center',13,h)}
+    if(shot&&!done){if(b<.36){var u=b/.36;photon(g,xs[src]+(xc-xs[src])*u,yT+(yB-yT)*u,C.p,1)}
+      else{var z=(b-.36)/.36;for(i=0;i<2;i++){photon(g,xc+(xD[i]-xc)*z,yB+(yD-yB)*z,C.p,.5);if(z>.25)txt(g,'½',xc+(xD[i]-xc)*z+(i?20:-20),yB+(yD-yB)*z+2,C.ink,'center',14,true)}}}
+    var t=!shot?'단추를 눌러 광자 1개를 보내 본다.':b<.36?'광자 1개가 '+'AB'[src]+'에서 빔 가르개로 간다.':!done?'광자 1개가 두 길에 반씩 걸쳐 있다. 아직 어느 쪽인지 정해지지 않았다.':'<b>'+(side2?'오른쪽':'왼쪽')+' 검출기에서만 잡혔다.</b> 두 검출기가 함께 울리는 일은 없다. 다시 보내면 어느 쪽에서 잡힐지 미리 알 수 없다.';
+    if(t!==cap){cap=t;$('bsnow').innerHTML=t}}
+  function tally(){$('tally').innerHTML=[0,1].map(function(i){return '<tr><td><b>'+'AB'[i]+'</b></td><td>'+N[i][0]+'번</td><td>'+N[i][1]+'번</td></tr>'}).join('')}
+  function count(){N[src][side2]++;tally()}
+  function send(i){if(shot&&b<.72)count();src=i;side2=Math.random()<.5?0:1;shot=true;b=still?1:0;if(still)count();splitter()}
+  function many(){for(var i=0;i<2;i++)for(var j=0;j<100;j++)N[i][Math.random()<.5?0:1]++;tally()}
+
+  // 왜 얽히는가: 실제로 보이는 것은 울린 검출기뿐이다
+  function device(){
+    var g=open('pic',228),W=g.W;if(!W)return;var mix=mode==='mix',xc=W/2,dx=Math.min(210,W*.34),xs=[xc-dx,xc+dx],yS=40,yB=112,yD=178,xD=mix?[xc-dx*.62,xc+dx*.62]:xs,i,on=p>.5;
+    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=5;g.beginPath();g.moveTo(xs[i],yS+20);if(mix){g.lineTo(xc,yB);g.lineTo(xD[1-i],yD)}else g.lineTo(xs[i],yD);g.stroke()}
+    if(mix){line(g,xc,yB-22,xc,yB+22,C.ink,4);txt(g,'빔 가르개',xc,yB-30,C.ink,'center',13,true)}
+    else for(i=0;i<2;i++){txt(g,'AB'[i]+'의 광섬유는',xs[i]+(i?-10:10),yB,C.mute,i?'right':'left',12.5);txt(g,(i?'오른쪽':'왼쪽')+'으로만 간다',xs[i]+(i?-10:10),yB+17,C.mute,i?'right':'left',12.5)}
+    for(i=0;i<2;i++){g.fillStyle=C.fill;g.beginPath();g.arc(xs[i],yS,22,0,2*PI);g.fill();g.strokeStyle=C.mute;g.lineWidth=1.5;g.stroke();txt(g,'?',xs[i],yS+8,C.ink,'center',22,true);txt(g,'스핀 '+'AB'[i],xs[i]+(i?-30:30),yS+5,C.ink,i?'right':'left',13,true);
+      var h=on&&i===side;if(h&&p<1){g.globalAlpha=1-p;g.strokeStyle=C.p;g.lineWidth=3;g.beginPath();g.arc(xD[i],yD+8,20+30*(p-.5)*2,0,2*PI);g.stroke();g.globalAlpha=1}
+      detector(g,xD[i],yD+3,h);txt(g,h?'딸깍!':(i?'오른쪽':'왼쪽'),xD[i],yD+42,h?C.ink:C.mute,'center',13,h)}
+    $('think').className=$('fact').className=on?'':'wait'}
+  function reason(){
+    var mix=mode==='mix',S=side?'오른쪽':'왼쪽';
+    $('fact').textContent='실제로 일어난 일: '+S+' 검출기가 한 번 울렸다';
+    $('ask').textContent='따져 보기: 누가 보냈다면 '+S+'이 울릴 수 있을까?';
+    $('case').innerHTML=[0,1].map(function(i){var ok=mix||i===side,me='AB'[i];
+      return '<div class="'+(ok?'':'no')+'"><b class="c'+'ab'[i]+'">'+me+'가 보냈다면</b><span class="s">'+(i?'A↓ B↑':'A↑ B↓')+'</span>'+
+        (mix?'빔 가르개가 '+me+'의 광자를 반반의 확률로 '+S+'에 보낸다.':me+'의 광섬유는 '+(i?'오른쪽':'왼쪽')+' 검출기에만 이어져 있다.')+
+        '<span class="v">'+S+'이 울릴 수 '+(ok?'있다':'없다')+'</span></div>'}).join('');
+    $('end').className='end'+(mix?' on':'');
+    $('end').innerHTML=mix?'<b>누가 보냈는지 알 수 없다: 얽힘</b><br>'+S+'이 울린 것은 어느 쪽과도 맞는다. 그 답은 세상 어디에도 남아 있지 않다. 두 스핀은 처음에 중첩이었으므로, "A↑ B↓"와 "A↓ B↑"가 겹친 채로 남는다. 이제 A를 재서 ↑가 나오면 B는 ↓이고, A가 ↓이면 B는 ↑이다.'
+      :'<b>'+'AB'[side]+'가 보냈다는 것을 안다: 얽힘 없음</b><br>'+S+'이 울린 것만으로 답이 나온다. 두 스핀은 "'+(side?'A↓ B↑':'A↑ B↓')+'"로 정해지고, 겹쳐 있는 것이 없다.'}
+  function set(m,sd){mode=m;side=sd;p=still?1:0;press('mode',m);reason();device();fit()}
+
+  function draw(){view==='dev'?scene():view==='bs'?splitter():device()}
+  function press(id,v){document.querySelectorAll('#'+id+' button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===v)})}
+  function add(id,L,f){L.forEach(function(o){var x=document.createElement('button');x.textContent=o[1];x.dataset.v=o[0];x.onclick=function(){f(o[0])};$(id).appendChild(x)})}
+  function show(v){view=v;cap='';['dev','bs','why'].forEach(function(k){$(k).hidden=k!==v});press('view',v);if(v==='why')set(mode,side);draw();fit()}
+  function label(){$('play').textContent=playing?'멈추기':'움직이기'}
+  add('view',[['dev','장치 전체'],['bs','빔 가르개가 하는 일'],['why','왜 얽히는가']],show);
+  add('mode',[['mix','빔 가르개로 길을 섞은 장치'],['sep','길을 섞지 않은 장치']],function(m){set(m,0)});
+  add('send',[[0,'A에서 광자 1개 보내기'],[1,'B에서 광자 1개 보내기']],send);
+  add('send',[['n','양쪽에서 100개씩 보내기']],many);
+  $('again').onclick=function(){set(mode,Math.random()<.5?0:1)};
+  $('play').onclick=function(){playing=!playing;if(playing&&tt>=1)tt=0;label();draw()};
+  $('replay').onclick=function(){tt=0;playing=true;label();draw()};
 
   // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
   function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
-  function show(v){view=v;$('dev').hidden=v!=='dev';$('why').hidden=v==='dev';document.querySelectorAll('#view button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});if(v==='why')go();else draw();fit()}
-  [['dev','스핀과 광자의 역할'],['why','왜 얽히는가: 누가 보낸 광자인가']].forEach(function(o){var b=document.createElement('button');b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){show(o[0])};$('view').appendChild(b)});
-  function label(){$('play').textContent=playing?'멈추기':'움직이기'}
-  $('play').onclick=function(){playing=!playing;if(playing&&tt>=1)tt=0;label();draw()};
-  $('replay').onclick=function(){tt=0;playing=true;label();draw()};
-  label();set(location.hash==='#sep'?'sep':'mix');show(location.hash==='#sep'||location.hash==='#why'?'why':'dev');
-  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;if(view==='dev'){if(playing){tt=(tt+dt/13)%1;draw()}}else if(p<1){p=Math.min(1,p+dt/4.5);draw()}requestAnimationFrame(tick)}
+  label();tally();var h=location.hash.slice(1);if(h==='sep')mode='sep';show(h==='bs'?'bs':h==='why'||h==='sep'?'why':'dev');
+  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+    if(view==='dev'){if(playing){tt=(tt+dt/20)%1;draw()}}
+    else if(view==='bs'){if(shot&&b<1){var was=b;b=Math.min(1,b+dt/3);if(was<.72&&b>=.72)count();draw()}}
+    else if(p<1){p=Math.min(1,p+dt/1.8);draw()}
+    requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
-  window.SP={dev:function(x){show('dev');playing=false;label();tt=x;draw()},at:function(m,sd,x){show('why');set(m);side=sd;p=x;draw()}};
+  window.SP={dev:function(x){show('dev');playing=false;label();tt=x;draw()},why:function(m,sd){show('why');set(m,sd);p=1;draw()}};
 })();
 </script>
 </body>
