@@ -5,18 +5,18 @@ tags:
 ---
 
 > [!abstract] 요지
-> 3차원에서 두 벡터에 수직이고 크기가 평행사변형 넓이인 벡터를 만드는 곱이다(cross product). 성분으로는 Levi-Civita 기호 $\epsilon_{ijk}$ 하나로 쓰고, 벡터 항등식은 $\epsilon\epsilon$ 축약 공식 하나로 증명한다.
+> 벡터곱(cross product)은 3차원에서 두 벡터에 수직이고 크기가 두 벡터로 만든 평행사변형의 넓이인 벡터를 만드는 곱이다. 벡터곱의 성분은 Levi-Civita 기호 $\epsilon_{ijk}$ 하나로 쓸 수 있고, 벡터 항등식은 $\epsilon\epsilon$ 축약 공식 하나로 증명한다.
 
 $$
 (u\times w)_k=\epsilon_{ijk}u^iw^j,\qquad\epsilon_{ijk}\epsilon_{mnk}=\delta_{im}\delta_{jn}-\delta_{in}\delta_{jm}
 $$
 
-- **$\epsilon_{ijk}$**: $(i,j,k)$가 $(1,2,3)$을 순환한 순서이면 $+1$, 거꾸로 순환하면 $-1$, 같은 첨자가 있으면 0이다.
+- **$\epsilon_{ijk}$**: $\epsilon_{ijk}$의 값은 $(i,j,k)$가 $(1,2,3)$을 순환한 순서이면 $+1$이고, 거꾸로 순환한 순서이면 $-1$이고, 같은 첨자가 있으면 0이다.
   $$
   e_i\times e_j=\epsilon_{ijk}e_k
   $$
-- **기하로**: 방향은 오른손 규칙, 크기는 $\|v\|\|w\|\sin\theta$이다. 반대칭이고($v\times w=-w\times v$) 결합법칙이 성립하지 않는다.
-- **언제 꺼내나**: $\nabla\times$, 각운동량, 삼중곱처럼 벡터곱이 겹친 식을 풀거나 항등식을 증명할 때이다.
+- **기하로**: 벡터곱의 방향은 오른손 규칙으로 정하고, 크기는 $\|v\|\|w\|\sin\theta$이다. 벡터곱은 반대칭이고($v\times w=-w\times v$), 벡터곱에서는 결합법칙이 성립하지 않는다.
+- **언제 꺼내나**: $\nabla\times$, 각운동량, 삼중곱처럼 벡터곱이 겹친 식을 풀거나 항등식을 증명할 때 Levi-Civita 기호를 쓴다.
 - **쓰는 순서**:
   1. 모든 벡터곱을 $\epsilon$으로 바꾼다.
   2. 두 $\epsilon$이 공유하는 첨자를 같은 자리로 순환시킨다.
@@ -26,12 +26,12 @@ $$
   $$
   u\times(v\times w)=v\langle u,w\rangle-w\langle u,v\rangle
   $$
-  ("BAC−CAB"). 위 순서 그대로 나온다.
+  ("BAC−CAB"). 위 순서를 그대로 따르면 이 항등식이 나온다.
 - **Lagrange 항등식**:
   $$
-  (v\times w)\cdot(t\times u)=\langle v,t\rangle\langle w,u\rangle-\langle v,u\rangle\langle w,t\rangle,
+  (v\times w)\cdot(t\times u)=\langle v,t\rangle\langle w,u\rangle-\langle v,u\rangle\langle w,t\rangle
   $$
-  그 특수한 경우가
+  이고, $t=v$, $u=w$로 두면 다음 식이 된다.
   $$
   \|v\times w\|^2=\|v\|^2\|w\|^2-\langle v,w\rangle^2
   $$
@@ -39,13 +39,13 @@ $$
   $$
   \langle u\times v,w\rangle=\epsilon_{ijk}u^iv^jw^k
   $$
-  는 평행육면체의 부피(부호 포함)이고, 세 벡터를 행으로 놓은 행렬식과 같다. 0이면 세 벡터가 한 평면에 있다(선형 종속).
-- **첨자 위치**: 이 절은 3차원 정규직교 기저에서만 쓰므로 위아래 첨자를 구분하지 않는다([[내적과 거리 텐서]]).
+  는 평행육면체의 부피(부호 포함)이고, 세 벡터를 행으로 놓은 행렬식과 같다. 삼중곱이 0이면 세 벡터가 한 평면에 있다(선형 종속).
+- **첨자 위치**: 이 노트의 식은 3차원 정규직교 기저에서만 쓰므로 위아래 첨자를 구분하지 않는다([[내적과 거리 텐서]]).
 - **양자역학에서**: 각운동량 교환관계
   $$
   [L_i,L_j]=i\hbar\epsilon_{ijk}L_k
   $$
-  가 같은 기호로 적힌다([[각운동량 교환관계]]).
+  를 Levi-Civita 기호로 적는다([[각운동량 교환관계]]).
 
 ## 생각 흐름
 
@@ -72,7 +72,7 @@ $$
 >
 > ![[mp1_a13_triple.jpg]]
 
-**지금 정리**: 삼중곱은 "밑넓이 × 높이"이다. 밑넓이는 $\|\vec v_2\times\vec v_3\|$이고, 높이는 [[정사영과 정규직교 기저]]의 정사영 그 자체이다. 부피가 0이면 높이가 없다는 뜻이고, 그것이 [[벡터공간과 기저]]의 선형 종속이다.
+**지금 정리**: 삼중곱은 "밑넓이 × 높이"이다. 밑넓이는 $\|\vec v_2\times\vec v_3\|$이고, 높이는 [[정사영과 정규직교 기저]]의 정사영 그 자체이다. 밑넓이가 0이 아닌데 부피가 0이면 높이가 0이라는 뜻이고, 이때 세 벡터는 [[벡터공간과 기저]]에서 말한 선형 종속이다.
 
 **문제에서 쓰인 모양**: 행렬식으로 벡터곱 계산하기, $\epsilon\epsilon$ 축약으로 Lagrange 항등식 증명하기 (문제집 1-12).
 
