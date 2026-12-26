@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보존 샘플링 장치</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#dcdcdc;--a:#284b63;--b:#b3541e;--c:#3f7a4d;--fill:rgba(40,75,99,.14)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#454147;--a:#7fb0d0;--b:#e0a070;--c:#8cc79a;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;font-size:13px}
+.btns>span{color:var(--mute);min-width:3.6em}
+.btns .main{background:var(--a);border-color:var(--a);color:var(--bg);font-weight:600}
+.goal{margin:2px 0 8px;padding:7px 11px;background:var(--fill);border-radius:6px;font-size:14px}
+.goal b{font-size:15px}
+h2{font-size:15px;line-height:1.45;margin:20px 0 2px}
+h2 small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+canvas{display:block;width:100%}
+#hist{cursor:pointer}
+.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.sum p{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.n{display:flex;gap:12px;align-items:center;font-size:13.5px;margin:6px 0}
+.n input{flex:1;min-width:0;accent-color:var(--a)}
+.n output{font-weight:600;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.read{margin:6px 0 0;border:solid var(--line);border-width:1px 0;padding:8px 0;font-size:14px}
+.note{margin:10px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:480px){.sum{grid-template-columns:110px minmax(0,1fr);gap:0 10px}}
+</style>
+</head>
+<body>
+<div class="btns" id="dev"><span>장치</span></div>
+<p class="goal" id="goal"></p>
+<div class="btns" id="num"><span>광자 수</span></div>
+<div class="btns" id="same"><span>광자끼리</span></div>
+<canvas id="pic" role="img" aria-label="왼쪽 입구로 들어간 광자가 빔 가르개를 지나 오른쪽 출구로 나오는 장치"></canvas>
+<div class="btns" style="margin-top:6px"><button class="main" id="one">한 번 쏘기</button><button id="many">100번 쏘기</button><button id="clear">기록 지우기</button><button id="phase">위상을 바꿔 다른 장치로</button></div>
+
+<h2>지금까지 나온 결과 <small id="hs"></small></h2>
+<canvas id="hist" role="img" aria-label="결과마다 나온 비율과 계산한 확률"></canvas>
+<p class="read" id="read" aria-live="polite"></p>
+
+<h2>컴퓨터로 이 확률을 알려면 <small id="cs"></small></h2>
+<canvas id="cards" role="img" aria-label="입구의 광자와 출구를 짝짓는 모든 경우"></canvas>
+<div class="sum"><canvas id="tot" role="img" aria-label="모든 경우를 더한 값"></canvas><p id="tt"></p></div>
+
+<h2>광자를 늘리면 <small>계산도 어려워지고, 광자를 한꺼번에 준비하기도 어려워진다.</small></h2>
+<label class="n"><span>광자 수</span><input id="big" type="range" min="2" max="60" value="20"><output id="obig"></output></label>
+<table><tbody id="tb"></tbody></table>
+<p class="note">빛이 새지 않고, 광자가 모두 동시에 들어간다고 보았다. 장치 안의 흐린 점은 광자가 그 길에 있을 확률만큼 진하게 그린 것이고, 어느 길로 갔는지는 출구에서 세기 전에는 정해지지 않는다. 빔 가르개는 모두 반반으로 나눈다. 이 그림은 광자가 몇 개뿐이라 확률을 먼저 계산하고 그 확률대로 결과를 뽑는다. 진짜 장치는 계산하지 않는다. 광자가 지나가기만 하면 그 확률대로 나온다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI,R=Math.SQRT1_2;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['ink','mute','line','a','b','c','fill','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window){document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px'}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  /* ---------- 계산: 복소수는 [실수, 허수] ---------- */
+  function mul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]]}
+  function add(a,b){return [a[0]+b[0],a[1]+b[1]]}
+  function abs2(a){return a[0]*a[0]+a[1]*a[1]}
+  // 층마다 bs는 빔 가르개의 위쪽 길, ps는 그 앞에서 위상을 늦추는 길. ph는 위상(도)
+  var FIRST=[0,45,225,135];
+  var DEV={one:{m:2,layers:[{bs:[0],ps:[]}]},mesh:{m:4,layers:[{bs:[0,2],ps:[]},{bs:[1],ps:[1]},{bs:[0,2],ps:[0,2]},{bs:[1],ps:[1]}]}};
+  // 입구 k에 광자 하나를 넣었을 때 층마다 각 길의 진폭
+  function run(dev,ph,k){var D=DEV[dev],v=[],i,out=[],q=0;for(i=0;i<D.m;i++)v.push([i===k?1:0,0]);out.push(v);
+    D.layers.forEach(function(L){v=v.slice();L.ps.forEach(function(p){var f=ph[q++]*PI/180;v[p]=mul(v[p],[Math.cos(f),Math.sin(f)])});
+      L.bs.forEach(function(p){var a=v[p],b=v[p+1];v[p]=[R*(a[0]+b[0]),R*(a[1]+b[1])];v[p+1]=[R*(a[0]-b[0]),R*(a[1]-b[1])]});out.push(v)});return out}
+  function perms(n){if(!n)return [[]];var o=[];perms(n-1).forEach(function(p){for(var i=n-1;i>=0;i--)o.push(p.slice(0,i).concat([n-1],p.slice(i)))});return o}
+  function results(m,n){if(m===1)return [[n]];var o=[];for(var i=n;i>=0;i--)results(m-1,n-i).forEach(function(r){o.push([i].concat(r))});return o}
+  function slots(s){var o=[];s.forEach(function(c,j){while(c--)o.push(j)});return o}
+  // 짝짓는 경우마다의 진폭. 다 더한 것이 퍼머넌트이다
+  function ways(T,s){var e=slots(s),n=T.length;return perms(n).map(function(p){var a=[1,0];for(var k=0;k<n;k++)a=mul(a,T[k][T[k].length-1][e[p[k]]]);return {p:p,a:a}})}
+  function fact(n){return n<2?1:n*fact(n-1)}
+  function same(s){return s.reduce(function(a,c){return a*fact(c)},1)}
+  function prob(T,s,id){var w=ways(T,s);return (id?abs2(w.reduce(function(a,q){return add(a,q.a)},[0,0])):w.reduce(function(a,q){return a+abs2(q.a)},0))/same(s)}
+
+  var S={dev:'mesh',n:3,id:1},ph=FIRST.slice(),T,OUT,P,Q,cnt,N,sel,anim=null,rush=0,last=null;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pct(p){var v=p*100;return (v<.05?'0':v<9.95?v.toFixed(1):Math.round(v))+'%'}
+  function setup(){var D=DEV[S.dev];if(S.n>D.m-1&&S.dev==='one')S.n=2;T=[];for(var k=0;k<S.n;k++)T.push(run(S.dev,ph,k));OUT=results(D.m,S.n);
+    P=OUT.map(function(s){return prob(T,s,1)});Q=OUT.map(function(s){return prob(T,s,0)});reset()}
+  function reset(){cnt=OUT.map(function(){return 0});N=0;anim=null;rush=0;last=null;
+    if(S.dev==='one'&&S.n===2)sel=1;else{sel=0;var p=cur();p.forEach(function(v,i){if(v>p[sel]+1e-9)sel=i})}}
+  function cur(){return S.id?P:Q}
+  function pick(){var r=Math.random(),p=cur(),i;for(i=0;i<p.length;i++){r-=p[i];if(r<0)return i}for(i=p.length-1;p[i]<1e-9;i--);return i}
+  function record(i){cnt[i]++;N++;sel=last=i}
+
+  /* ---------- 그리기 도구 ---------- */
+  function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
+  function txt(g,t,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(t,x,y)}
+  function line(g,x1,y1,x2,y2,c,w,dash){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function dot(g,x,y,r,c,al){g.globalAlpha=al==null?1:al;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill();g.globalAlpha=1}
+  function arrow(g,x1,y1,x2,y2,c,w){var L=Math.hypot(x2-x1,y2-y1);if(L<1)return;var u=(x2-x1)/L,v=(y2-y1)/L,h=Math.min(8,L*.6);line(g,x1,y1,x2-u*h*.7,y2-v*h*.7,c,w);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-u*h-v*h*.5,y2-v*h+u*h*.5);g.lineTo(x2-u*h+v*h*.5,y2-v*h-u*h*.5);g.fill()}
+  function pcol(k){return S.id?C.b:[C.b,C.a,C.c][k]}
+
+  /* ---------- 장치 ---------- */
+  function drawPic(){
+    var D=DEV[S.dev],one=S.dev==='one',gap=one?84:54,top=one?62:48,h=top+gap*(D.m-1)+(one?48:36),g=open('pic',h),W=g.W;if(!W)return;
+    var small=W<480,xi=small?44:64,xo=W-(small?66:96),nl=D.layers.length,lw=(xo-xi)/nl,q=0;
+    function Y(i){return top+gap*i}
+    // 층 l에서 빔 가르개가 놓이는 자리. 앞쪽은 위상 조절기 자리로 비워 둔다
+    function zone(l){var c=xi+lw*(l+(one?.5:.62)),hw=Math.min(one?80:46,lw*(one?.3:.3));return [c-hw,c,c+hw]}
+    txt(g,'입구',4,16,C.mute,'left',12.5);txt(g,'출구',xo+4,16,C.mute,'left',12.5);
+    // 길
+    D.layers.forEach(function(L,l){var z=zone(l),x0=xi+lw*l,x1=x0+lw,i,b;
+      for(i=0;i<D.m;i++){b=L.bs.indexOf(i)>=0?1:L.bs.indexOf(i-1)>=0?-1:0;
+        if(!b)line(g,x0,Y(i),x1,Y(i),C.line,3);else{line(g,x0,Y(i),z[0],Y(i),C.line,3);line(g,z[0],Y(i),z[2],Y(i+b),C.line,3);line(g,z[2],Y(i),x1,Y(i),C.line,3)}}});
+    for(var i=0;i<D.m;i++){line(g,small?24:30,Y(i),xi,Y(i),C.line,3);txt(g,String(i+1),4,Y(i)+5,C.ink,'left',14,true)}
+    // 빛: 광자가 그 길에 있을 확률만큼 진하게
+    var t=anim?anim.t:0,fx=xi+(xo-xi)*Math.min(1,t);
+    if(anim&&t<1){var l=Math.min(nl-1,Math.floor(t*nl)),z=zone(l),L=D.layers[l],after=fx>=z[1];
+      for(i=0;i<D.m;i++){var b=L.bs.indexOf(i)>=0?1:L.bs.indexOf(i-1)>=0?-1:0,y=Y(i);
+        if(b){var m=Y(i)+b*gap/2,f=after?(z[2]-fx)/(z[2]-z[1]):(fx-z[0])/(z[1]-z[0]);y+=(m-y)*Math.max(0,Math.min(1,f));if(y===m)y-=b*3}
+        if(S.id){var u=T.reduce(function(a,v){return a+abs2(v[after?l+1:l][i])},0);if(u>.004)dot(g,fx,y,(one?8:6)+3*Math.min(2,u),pcol(0),Math.min(.95,u*.6+.08))}
+        else T.forEach(function(v,k){var p=abs2(v[after?l+1:l][i]);if(p>.004)dot(g,fx+(k-(S.n-1)/2)*6,y,one?10:8,pcol(k),Math.min(.95,p*.85+.08))})}}
+    // 부품
+    D.layers.forEach(function(L,l){var z=zone(l);L.bs.forEach(function(p){var y=Y(p)+gap/2,w=one?34:Math.min(20,lw*.24);g.fillStyle=C.bg;g.fillRect(z[1]-w,y-3.5,2*w,7);g.fillStyle=C.fill;g.fillRect(z[1]-w,y-3.5,2*w,7);g.strokeStyle=C.ink;g.lineWidth=1.3;g.strokeRect(z[1]-w,y-3.5,2*w,7)});
+      L.ps.forEach(function(p){var x=xi+lw*(l+.1),y=Y(p),f=ph[q++]*PI/180,r=small?8:10;g.fillStyle=C.bg;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill();g.strokeStyle=C.b;g.lineWidth=1.5;g.stroke();line(g,x,y,x+(r-2)*Math.cos(f),y-(r-2)*Math.sin(f),C.b,2)})});
+    if(one){var z1=zone(0);txt(g,'빔 가르개',z1[1],Y(0)-26,C.ink,'center',13,true);txt(g,'반사하면 그대로, 투과하면 옆 길로',z1[1],Y(1)+36,C.mute,'center',12.5)}
+    else{var kx=small?4:xi;g.fillStyle=C.fill;g.fillRect(kx,h-13,24,6);g.strokeStyle=C.ink;g.lineWidth=1.2;g.strokeRect(kx,h-13,24,6);txt(g,'빔 가르개',kx+30,h-5,C.mute,'left',12.5);g.strokeStyle=C.b;g.beginPath();g.arc(kx+112,h-10,6,0,2*PI);g.stroke();line(g,kx+112,h-10,kx+116,h-10,C.b,2);txt(g,'위상 조절기',kx+124,h-5,C.mute,'left',12.5)}
+    // 기다리는 광자와 나온 광자
+    for(i=0;i<S.n;i++)dot(g,small?26:34,Y(i),one?9:8,pcol(i),anim?.25:1);
+    var res=anim?(t>=1?anim.r:null):last,who=anim?anim.who:lastWho;
+    for(i=0;i<D.m;i++){var c=res==null?0:OUT[res][i];g.strokeStyle=c?C.ink:C.line;g.lineWidth=1.3;g.strokeRect(xo,Y(i)-15,W-xo-22,30);txt(g,String(i+1),W-4,Y(i)+5,C.ink,'right',14,true);
+      var w=W-xo-22,st=Math.min(18,(w-4)/3),j=0,ids=[];if(c)slots(OUT[res]).forEach(function(e,k){if(e===i)ids.push(who[k])});
+      for(;j<c;j++)dot(g,xo+w/2+(j-(c-1)/2)*st,Y(i),Math.min(8,st/2-.5),pcol(ids[j]))}}
+  // 구별되는 광자는 어느 광자가 어디로 갔는지도 뽑는다
+  var lastWho=[0,1,2];
+  function whoFor(r){var w=ways(T,OUT[r]),s=w.reduce(function(a,q){return a+abs2(q.a)},0),x=Math.random()*s,i=0;for(;i<w.length-1;i++){x-=abs2(w[i].a);if(x<0)break}var o=[];w[i].p.forEach(function(e,k){o[e]=k});return o}
+
+  /* ---------- 쌓인 결과 ---------- */
+  var HX=0,HS=1;
+  function drawHist(){
+    var m=DEV[S.dev].m,H=140,g=open('hist',H+20+m*17+6),W=g.W;if(!W)return;var p=cur(),mx=Math.max.apply(0,p)*1.3,i,j;if(N)mx=Math.max(mx,Math.max.apply(0,cnt)/N);mx=Math.min(1,mx);
+    HX=W<480?34:46;HS=Math.min(90,(W-HX-2)/OUT.length);var bw=HS*.66,y0=H+12;
+    function y(v){return y0-H*v/mx}
+    line(g,HX,y0,HX+HS*OUT.length,y0,C.mute,1);txt(g,pct(mx),HX-4,16,C.mute,'right',11);txt(g,'0',HX-4,y0+2,C.mute,'right',11);
+    g.fillStyle=C.fill;g.fillRect(HX+HS*sel,6,HS,y0+m*17+4);
+    for(j=0;j<m;j++)txt(g,(W<480?'':'출구 ')+(j+1),HX-5,y0+18+j*17,C.mute,'right',11.5);
+    OUT.forEach(function(s,i){var x=HX+HS*(i+.5);
+      if(N){g.fillStyle=C.a;g.globalAlpha=i===last?1:.6;g.fillRect(x-bw/2,y(cnt[i]/N),bw,y0-y(cnt[i]/N));g.globalAlpha=1}
+      line(g,x-HS*.44,y(p[i]),x+HS*.44,y(p[i]),C.b,2.5);
+      s.forEach(function(c,j){txt(g,c?String(c):'·',x,y0+18+j*17,c?C.ink:C.mute,'center',12.5,!!c)})});
+    $('hs').innerHTML='막대 하나가 결과 하나이고, 그 아래 세로로 적은 숫자가 출구마다 나온 광자 수이다. 푸른 막대는 <b>'+N+'번</b> 쏘아 나온 비율, 주황 선은 계산한 확률이다. 막대를 누르면 그 결과의 계산이 아래에 나온다.'}
+
+  /* ---------- 짝짓는 경우 ---------- */
+  function drawCards(){
+    var s=OUT[sel],w=ways(T,s),e=slots(s),k=w.length,W=$('cards').clientWidth;if(!W)return;
+    var cols=k<6?k:W<560?3:6,cw=Math.min(130,W/cols),ch=132,g=open('cards',ch*Math.ceil(k/cols)+4),big=Math.max.apply(0,w.map(function(q){return Math.sqrt(abs2(q.a))}))||1,m=DEV[S.dev].m;
+    var row=m>2?17:26;
+    w.forEach(function(q,i){var x=(i%cols)*cw,y=Math.floor(i/cols)*ch,xl=x+16,xr=x+cw-26,n=S.n;
+      function yo(t){var j=e[t],c=s[j],r=0;for(var u=0;u<t;u++)if(e[u]===j)r++;return y+14+j*row+(r-(c-1)/2)*7}
+      for(var j=0;j<m;j++){dot(g,xl,y+14+j*row,2,C.line);dot(g,xr,y+14+j*row,2,C.line)}
+      for(j=0;j<n;j++)line(g,xl,y+14+j*row,xr,yo(q.p[j]),pcol(j),1.8);
+      for(j=0;j<n;j++){dot(g,xl,y+14+j*row,4,pcol(j));dot(g,xr,yo(q.p[j]),3.4,pcol(j))}
+      var cx=x+cw/2-5,cy=y+103,a=q.a;
+      if(S.id){g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.arc(cx,cy,23,0,2*PI);g.stroke();if(abs2(a)>1e-8)arrow(g,cx,cy,cx+a[0]/big*22,cy-a[1]/big*22,C.a,2.5);else dot(g,cx,cy,3,C.a)}
+      else txt(g,pct(abs2(a)),cx,cy+2,C.a,'center',14,true);
+      if(i%cols<cols-1&&i<k-1)txt(g,'+',x+cw-5,cy+5,C.mute,'center',15)});
+    // 합
+    var g2=open('tot',130),cx=g2.W/2,cy=65,tot=[0,0],pts=[[0,0]];w.forEach(function(q){tot=add(tot,q.a);pts.push(tot)});
+    var f=same(s),pp=cur()[sel],k0=k===1?'한 가지':k+'가지';
+    if(S.id){var lim=Math.max.apply(0,pts.map(function(q){return Math.sqrt(abs2(q))}))||1,sc=Math.min(50,cx-6)/lim;g2.globalAlpha=.3;arrow(g2,cx,cy,cx+tot[0]*sc,cy-tot[1]*sc,C.ink,8);g2.globalAlpha=1;
+      for(var i=0;i<k;i++)arrow(g2,cx+pts[i][0]*sc,cy-pts[i][1]*sc,cx+pts[i+1][0]*sc,cy-pts[i+1][1]*sc,C.a,2);
+      dot(g2,cx,cy,3,C.ink);var L=Math.sqrt(abs2(tot));if(L<.0005)L=0;
+      $('tt').innerHTML=(k===1?'경우가 하나뿐이라 화살표도 하나이다.':'화살표 '+k+'개를 이어 붙인다.'+(L===0?' <b>처음 자리로 돌아와 모두 지워졌다.</b>':''))+'<br>남은 길이 '+(L?L.toFixed(3):'0')+' → 제곱'+(f>1?' ÷ '+f:'')+' = <b>확률 '+pct(pp)+'</b>'+(f>1?'<br><span style="color:var(--mute);font-size:13px">한 출구에 모인 광자끼리 자리만 바꾼 경우를 '+f+'번씩 세었으므로 '+f+'로 나눈다.</span>':'')}
+    else{var x=cx-22,yy=118,H=104,sum=w.reduce(function(a,q){return a+abs2(q.a)},0)||1;w.forEach(function(q,i){var h=H*abs2(q.a)/sum;g2.fillStyle=C.a;g2.globalAlpha=i%2?.45:.75;g2.fillRect(x,yy-h,44,h);yy-=h});g2.globalAlpha=1;
+      $('tt').innerHTML='확률 '+k0+'를 그냥 쌓는다. 지워지는 일이 없다.<br>합 '+pct(sum)+(f>1?' ÷ '+f:'')+' = <b>확률 '+pct(pp)+'</b>'+(f>1?'<br><span style="color:var(--mute);font-size:13px">한 출구에 모인 광자끼리 자리만 바꾼 경우를 '+f+'번씩 세었으므로 '+f+'로 나눈다.</span>':'')}
+    var where=s.map(function(c,j){return c?'출구 '+(j+1)+'에 '+c+'개':''}).filter(Boolean).join(', ');
+    $('cs').innerHTML='고른 결과: <b>'+where+'</b>. 어느 입구의 광자가 어느 출구로 갔는지 짝짓는 경우는 '+k0+'이다. '+(S.id?'똑같은 광자라 어느 경우였는지 알 수 없으므로 진폭(화살표)을 모두 더한다. 이 합이 <b>퍼머넌트</b>이다.':'다른 광자라 어느 경우였는지 알 수 있으므로 확률끼리 더한다.')}
+
+  /* ---------- 글 ---------- */
+  function read(){
+    var sp=0,sq=0,gone=0,t;OUT.forEach(function(s,i){if(Math.max.apply(0,s)<2){sp+=P[i];sq+=Q[i]}if(P[i]<1e-9&&Q[i]>.001)gone++});
+    if(S.n===1)t='광자가 하나면 겹칠 상대가 없어서, 똑같은 광자인지 아닌지가 상관없다. 짝짓는 경우도 하나뿐이라 계산이 쉽다.';
+    else if(S.dev==='one')t=S.id?'두 광자가 <b>늘 같은 출구로 함께 나온다.</b> 하나씩 갈라져 나오는 경우는 둘 다 반사와 둘 다 투과인데, 두 화살표가 반대 방향이라 지워진다. Hong–Ou–Mandel 효과이다.':'광자마다 따로 반반으로 갈라진다. 하나씩 갈라져 나오는 결과가 <b>50%</b>이다. 똑같은 광자로 바꾸면 이 결과가 사라진다.';
+    else t='광자가 모두 다른 출구로 흩어질 확률은 '+(S.id?'<b>'+pct(sp)+'</b>이다. 다른 광자였다면 '+pct(sq)+'이다.':'<b>'+pct(sq)+'</b>이다. 똑같은 광자로 바꾸면 '+pct(sp)+'가 된다.')+(gone?' 다른 광자라면 나올 수 있는 결과 가운데 '+gone+'가지는 똑같은 광자일 때 <b>아예 나오지 않는다.</b>':'')+' 장치는 같은데 결과의 분포가 다르다.';
+    $('read').innerHTML=t}
+  function korean(x){if(x<1e4)return Math.round(x).toLocaleString('en');var u=['','만','억','조','경','해'],i=Math.floor(Math.log10(x)/4);if(i<6){var v=x/Math.pow(10,4*i);return '약 '+(v<10?v.toFixed(1):Math.round(v).toLocaleString('en'))+u[i]}var e=Math.floor(Math.log10(x));return '약 10<sup>'+e+'</sup>'}
+  function dur(s){if(s<.001)return '1000분의 1초도 안 걸림';if(s<1)return '1초도 안 걸림';if(s<60)return '약 '+Math.round(s)+'초';if(s<3600)return '약 '+Math.round(s/60)+'분';if(s<86400)return '약 '+Math.round(s/3600)+'시간';if(s<3.156e7)return '약 '+Math.round(s/86400)+'일';var y=s/3.156e7;return y<1e4?(y<10?'약 '+y.toFixed(1):'약 '+Math.round(y).toLocaleString('en'))+'년':korean(y)+' 년'}
+  function grow(){var n=+$('big').value,f=fact(n),r=n*Math.pow(2,n),p=Math.pow(.5,n);$('obig').textContent=n+'개';
+    $('tb').innerHTML='<tr><td><b>계산</b>: 결과 하나에서 짝짓는 경우의 수</td><td>'+korean(f)+' 가지</td></tr>'+
+      '<tr><td>하나씩 모두 더하는 시간 (1초에 1조 번)</td><td>'+dur(f/1e12)+'</td></tr>'+
+      '<tr><td>알려진 요령을 쓰는 시간. 그래도 광자 하나마다 2배쯤 늘어난다</td><td>'+dur(r/1e12)+'</td></tr>'+
+      '<tr><td><b>실험</b>: 광자 하나를 준비할 확률이 50%일 때 (설명하려고 정한 숫자) 모두 한꺼번에 준비될 확률</td><td>'+(p>=.001?pct(p):korean(1/p)+' 번에 1번')+'</td></tr>'}
+
+  function draw(){if(!T)return;drawPic();drawHist();drawCards()}
+  function update(){
+    $('goal').innerHTML=S.dev==='one'?'<b>가장 작은 장치: 빔 가르개 하나에 광자를 넣고, 어느 출구로 나오는지 세기</b><br>반은 반사하고 반은 투과하는 거울 하나뿐인데도, 똑같은 광자 둘을 넣으면 뜻밖의 결과가 나온다.':
+      '<b>똑같은 광자 여러 개를 넣고, 어느 출구로 몇 개씩 나오는지 세는 장치</b><br>한 번 쏘면 결과도 하나만 나온다. 여러 번 쏘아 결과를 모으는 것이 샘플링이다.';
+    document.querySelectorAll('#dev button,#num button,#same button').forEach(function(b){b.setAttribute('aria-pressed',String(S[b.dataset.k])===b.dataset.v);if(b.dataset.k==='n')b.hidden=S.dev==='one'&&b.dataset.v==='3'});
+    $('phase').hidden=S.dev==='one';read();draw();fit()}
+  function btn(box,k,v,t){var b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.dataset.v=v;b.onclick=function(){S[k]=v;setup();update()};$(box).appendChild(b)}
+  btn('dev','dev','one','빔 가르개 하나');btn('dev','dev','mesh','빔 가르개를 엮은 장치');
+  btn('num','n',1,'1개');btn('num','n',2,'2개');btn('num','n',3,'3개');
+  btn('same','id',1,'똑같은 광자 (구별 불가능)');btn('same','id',0,'다른 광자 (구별됨)');
+  function settle(){if(anim){if(anim.t<1){lastWho=anim.who;record(anim.r)}anim=null}while(rush>0){rush--;record(pick())}}
+  $('one').onclick=function(){settle();var r=pick();anim={t:0,r:r,who:whoFor(r)};if(still)settle();draw();fit()};
+  $('many').onclick=function(){settle();rush=100;if(still)settle();if(last!=null)lastWho=whoFor(last);draw();fit()};
+  $('clear').onclick=function(){reset();draw();fit()};
+  $('phase').onclick=function(){ph=FIRST.map(function(){return 15*Math.floor(Math.random()*24)});setup();update()};
+  $('hist').onclick=function(e){var i=Math.floor((e.clientX-this.getBoundingClientRect().left-HX)/HS);if(i>=0&&i<OUT.length){settle();sel=i;draw();fit()}};
+  $('big').addEventListener('input',function(){grow();fit()});
+  // 처음 모습: 엮은 장치에 광자 3개. #one은 빔 가르개 하나에 광자 2개
+  if(location.hash==='#one'){S.dev='one';S.n=2}
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  setup();grow();update();
+  var prev=0;function tick(t){var dt=Math.min(.05,(t-prev)/1000);prev=t;
+    if(anim){anim.t+=dt/(S.dev==='one'?1.3:2.4);if(anim.t>=1){lastWho=anim.who;record(anim.r);anim=null;draw();fit()}else drawPic()}
+    else if(rush>0){for(var i=0;i<2&&rush>0;i++){rush--;record(pick())}lastWho=whoFor(last);draw();fit()}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.BS={run:run,prob:prob,results:results,state:function(){return {P:P,Q:Q,OUT:OUT,N:N,cnt:cnt,sel:sel,ph:ph}}};
+})();
+</script>
+</body>
+</html>
