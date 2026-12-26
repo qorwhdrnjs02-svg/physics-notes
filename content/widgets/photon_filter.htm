@@ -23,8 +23,8 @@ canvas{display:block;width:100%}
 <body>
 <p class="now" id="now" aria-live="polite"></p>
 <div class="btns"><button id="next"></button></div>
-<canvas id="c" role="img" aria-label="뚫린 길 가운데에 양자점이 있어서, 광자가 하나 오면 되돌아가고 둘이 함께 오면 하나가 지나가는 그림"></canvas>
-<p class="note">전자가 앞쪽으로 낸 빛은 원래 앞으로 가던 빛과 간섭해 서로 지워진다. 그래서 뒤쪽으로 낸 빛만 남는다. 이 그림은 일어나는 차례를 쉽게 그린 것이고, 실제로는 두 광자가 함께 지나가기도 한다.</p>
+<canvas id="c" role="img" aria-label="뚫린 길 가운데에 양자점이 있어서, 광자가 하나 오면 되돌아가고 여럿이 함께 와도 하나씩만 되돌아가고 나머지는 지나가는 그림"></canvas>
+<p class="note">전자가 앞쪽으로 낸 빛은 원래 앞으로 가던 빛과 간섭해 서로 지워진다. 그래서 뒤쪽으로 낸 빛만 남는다. 이 그림은 일어나는 차례를 쉽게 그린 것이고, 실제로는 되돌아오는 광자 없이 모두 지나가기도 한다. 들어가는 빛과 되돌아오는 빛을 갈라 주는 입구의 부품은 그리지 않았다.</p>
 
 <script>
 (function(){
@@ -37,36 +37,37 @@ canvas{display:block;width:100%}
 
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var step=0,p=1;                               // 지금까지 보낸 줄의 수, 이번 줄의 진행(0–1)
-  var HIT=.35,OUT=.62,END=.82,H=296;            // 첫째 광자가 양자점에 닿는 때, 전자가 광자를 내는 때, 결과가 다 나온 때
+  var HIT=.3,OUT=.55,END=.85,H=296;            // 첫째 광자가 양자점에 닿는 때, 전자가 광자를 내는 때, 결과가 다 나온 때
   function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
   function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
   function line(g,x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
   function photon(g,x,y,al){if(al<=0)return;g.fillStyle=C.p;g.globalAlpha=al*.3;g.beginPath();g.arc(x,y,12,0,2*PI);g.fill();g.globalAlpha=al;g.beginPath();g.arc(x,y,7,0,2*PI);g.fill();g.globalAlpha=1}
   // 한 줄: 광자 n개가 왼쪽에서 온다. t<0이면 아직 보내지 않았다
   function row(g,y0,n,t){
-    var W=g.W,w=Math.min(W,760),x0=(W-w)/2,x1=x0+w,xc=W/2,yc=y0+58,gap=42,xs=x0+54,v=(xc-xs)/HIT,up=t>=HIT&&t<OUT,pass=HIT+(gap+16)/v,s='';
-    txt(g,n===1?'광자가 1개 올 때':'광자 2개가 함께 올 때',x0+2,y0+14,C.ink,'left',15,true);
+    var W=g.W,w=Math.min(W,760),x0=(W-w)/2,x1=x0+w,xc=W/2,yc=y0+58,gap=Math.min(42,w*.09),v=(xc-x0)/HIT,up=t>=HIT&&t<OUT,pass=HIT+((n-1)*gap+16)/v,s='',i;
+    txt(g,n===1?'광자가 1개 올 때':'광자 3개가 함께 올 때',x0+2,y0+14,C.ink,'left',15,true);
     g.fillStyle=C.fill;g.fillRect(x0,yc-30,w,60);line(g,x0,yc-30,x1,yc-30,C.a,2);line(g,x0,yc+30,x1,yc+30,C.a,2);
+    if(t>=END){g.strokeStyle=C.p;g.lineWidth=3;g.strokeRect(x0+2,yc-26,38,52)}
     line(g,xc-17,yc-13,xc+17,yc-13,C.b,2);line(g,xc-17,yc+21,xc+17,yc+21,C.b,2);
     g.fillStyle=C.b;g.beginPath();g.arc(xc,(up?yc-13:yc+21)-6,5.5,0,2*PI);g.fill();
     txt(g,'양자점의 전자',xc-13,y0+21,C.b,'left',12.5);
     if(t<0){txt(g,'뚫린 길',x1-8,yc+5,C.mute,'right',13);return}
-    var a=t<HIT?xs+v*t:Math.max(x0+20,xc-22-v*(t-OUT)),b=Math.min(x1-20,xs-gap+v*t);
-    if(!up)photon(g,a,yc,1);
-    if(n>1)photon(g,b,yc,1);
-    if(t>=END){txt(g,'◀ 되돌아간다',x0+4,yc+50,C.ink,'left',13.5,true);if(n>1)txt(g,'지나간다 ▶',x1-4,yc+50,C.ink,'right',13.5,true);return}
+    var a=t<HIT?x0+v*t:Math.max(x0+21,xc-22-v*(t-OUT));
+    if(!up&&a>x0+10)photon(g,a,yc,1);
+    for(i=1;i<n;i++){var b=Math.min(x1-20-(i-1)*gap,x0-i*gap+v*t);if(b>x0+10)photon(g,b,yc,1)}
+    if(t>=END){txt(g,'◀ 받아 쓰는 쪽: 1개',x0+2,yc+50,C.ink,'left',13.5,true);if(n>1)txt(g,'지나간 쪽: 여러 개 ▶',x1-2,yc+50,C.mute,'right',13.5);return}
     if(t>=OUT)s=n>1?'전자가 첫째 광자를 뒤쪽으로 냈다':'전자가 광자를 뒤쪽으로 냈다';
-    else if(n>1&&t>=pass)s='둘째 광자는 그대로 지나간다';
+    else if(n>1&&t>=pass)s='나머지 광자는 그대로 지나갔다';
     else if(t>=HIT)s=n>1?'전자가 첫째 광자를 받았다':'전자가 광자를 받았다';
     txt(g,s,xc,yc+50,C.ink,'center',13.5);
   }
-  function draw(){var g=open('c',H);if(!g.W)return;row(g,0,1,step?step>1?1:p:-1);row(g,150,2,step>1?p:-1)}
+  function draw(){var g=open('c',H);if(!g.W)return;row(g,0,1,step?step>1?1:p:-1);row(g,150,3,step>1?p:-1)}
   var T=['<b>광자 수 필터는 빛이 지나는 길 가운데에 양자점을 하나 둔 장치이다.</b> 이 길에는 앞을 막는 거울이 없다. 양자점의 전자는 광자를 한 번에 하나만 받는다.',
-    '<b>광자가 1개 오면, 그 광자는 대체로 되돌아간다.</b> 양자점의 전자가 광자를 받은 다음 뒤쪽으로 다시 내기 때문이다.',
-    '<b>광자 2개가 함께 오면, 하나는 대체로 지나간다.</b> 전자가 첫째 광자를 받은 동안에는 둘째 광자를 받을 수 없다. 길이 뚫려 있으므로 둘째 광자는 그대로 지나간다. 그래서 되돌아온 빛에는 광자가 하나씩만 있다.'];
-  var WAIT=['','<b>광자 1개를 보낸다.</b> 양자점의 전자가 그 광자를 어떻게 하는지 본다.','<b>광자 2개를 함께 보낸다.</b> 전자가 첫째 광자를 받은 동안 둘째 광자가 어떻게 되는지 본다.'],cap='';
+    '<b>광자가 1개 오면, 그 광자는 대체로 되돌아간다.</b> 양자점의 전자가 광자를 받은 다음 뒤쪽으로 다시 내기 때문이다. 연구자는 되돌아온 이 광자를 받아 쓴다.',
+    '<b>광자가 여러 개 함께 와도, 되돌아오는 광자는 하나씩이다.</b> 전자가 첫째 광자를 받은 동안에는 나머지 광자를 받을 수 없어서, 나머지 광자는 대체로 그대로 지나간다. 연구자는 되돌아온 쪽만 받아 쓴다.'];
+  var WAIT=['','<b>광자 1개를 보낸다.</b> 양자점의 전자가 그 광자를 어떻게 하는지 본다.','<b>광자 3개를 함께 보낸다.</b> 전자가 첫째 광자를 받은 동안 나머지 광자가 어떻게 되는지 본다.'],cap='';
   function say(){var t=p<END?WAIT[step]:T[step];if(t!==cap){cap=t;$('now').innerHTML=t;fit()}
-    $('next').textContent=['광자 1개 보내기','광자 2개 함께 보내기','처음부터 다시 보기'][step]}
+    $('next').textContent=['광자 1개 보내기','광자 3개 함께 보내기','처음부터 다시 보기'][step]}
   function go(s,q){step=s;p=q;say();draw()}
   $('next').onclick=function(){step===2?go(0,1):go(step+1,still?1:0)};
 
