@@ -5,13 +5,13 @@ tags:
 ---
 
 > [!abstract] 요지
-> 잴 수 있는 물리량은 Hermite 연산자로 나타낸다(Hermitian operator). Hermite 연산자의 고유값은 실수이고, 고유값이 다른 고유벡터는 서로 직교한다.
+> 관측량은 잴 수 있는 물리량이고, 양자역학에서는 관측량을 Hermite 연산자(Hermitian operator)로 나타낸다. Hermite 연산자의 고유값은 실수이고, 고유값이 다른 고유벡터는 서로 직교한다.
 
 $$
 \langle v|\hat\Omega|w\rangle^*=\langle w|\hat\Omega^\dagger|v\rangle,\qquad\text{Hermite:}\ \ \hat\Omega^\dagger=\hat\Omega
 $$
 
-- **수반**: 위 식으로 $\hat\Omega^\dagger$를 정한다.
+- **수반**: 위의 첫째 식이 수반 연산자 $\hat\Omega^\dagger$를 정의한다. 수반은 다음 규칙을 따른다.
   $$
   \begin{gathered}
   (a\hat\Omega)^\dagger=a^*\hat\Omega^\dagger\\[4pt]
@@ -19,13 +19,13 @@ $$
   (\hat\Omega_1\hat\Omega_2)^\dagger=\hat\Omega_2^\dagger\hat\Omega_1^\dagger
   \end{gathered}
   $$
-  곱은 순서가 뒤집힌다.
-- **$\hat x$**: 실수 $x$를 곱하는 것이라
+  곱의 수반에서는 두 연산자의 순서가 뒤집힌다.
+- **$\hat x$**: $\hat x$는 실수 $x$를 곱하는 연산자라서
   $$
   \langle f|\hat x|g\rangle^*=\langle g|\hat x|f\rangle
   $$
-  가 바로 나온다.
-- **$\hat p$**: 부분적분을 한 번 한다. 경계항은 먼 곳에서 0이고, 부분적분에서 바뀐 부호를 $i$의 켤레가 되돌린다([[선형 연산자와 자기수반 연산자]]).
+  가 바로 나온다. 그래서 $\hat x$는 Hermite이다.
+- **$\hat p$**: $\hat p$가 Hermite임을 보이려면 부분적분을 한 번 한다. 파동함수가 먼 곳에서 0이라 경계항이 0이고, 부분적분에서 바뀐 부호를 $i$의 켤레가 되돌린다([[선형 연산자와 자기수반 연산자]]).
 - **$\hat H$**: $\hat x^2$과 $\hat p^2$도 Hermite이므로
   $$
   \hat H=\frac{\hat p^2}{2m}+V(\hat x)
@@ -35,12 +35,12 @@ $$
   $$
   (a_+)^\dagger=a_-
   $$
-  Hermite가 아니므로 관측량이 아니다. [[조화진동자의 에너지 준위]]에서 쓴
+  이다. $a_+$는 자기 수반과 달라서 Hermite가 아니고, 그래서 관측량이 아니다. [[조화진동자의 에너지 준위]]에서 쓴
   $$
   \int f^*(a_+g)\,dx=\int(a_-f)^*g\,dx
   $$
-  가 이 말이다.
-- **행렬로 보면**:
+  가 바로 이 수반 관계이다.
+- **행렬로 보면**: 수반 연산자의 행렬은 원래 행렬을 전치하고 켤레를 취한 것이다.
   $$
   (\Omega^\dagger)_{ij}=\Omega_{ji}^*
   $$
@@ -49,11 +49,13 @@ $$
   $$
   (\omega-\omega^*)\langle\omega|\omega\rangle=0
   $$
+  이 나온다. $\langle\omega|\omega\rangle\ne0$이므로 $\omega$는 실수이다.
 - **고유벡터는 직교**: 고유값이 $\omega\ne\omega'$인 두 고유벡터에 대해
   $$
   (\omega-\omega')\langle\omega'|\omega\rangle=0
   $$
-- **뜻**: 잰 값은 고유값 가운데 하나이므로 실수여야 하고, 고유벡터들이 직교하는 기저가 되어 주어야 확률 $|c_n|^2$을 말할 수 있다([[전개 계수와 에너지 측정]]).
+  이 성립한다. $\omega\ne\omega'$이므로 두 벡터의 내적이 0이다.
+- **뜻**: 물리량을 잰 값은 고유값 가운데 하나이므로 고유값은 실수여야 한다. 또 고유벡터들이 직교하는 기저가 되어 주어야 확률 $|c_n|^2$을 말할 수 있다([[전개 계수와 에너지 측정]]).
 - **쓰이는 곳**: 두 Hermite 연산자가 교환하면 고유벡터를 함께 고를 수 있다([[교환하면 고유벡터를 공유한다]]).
 - **양자정보에서**: 모든 상태에서 기댓값이 실수이면 Hermite라는 사실로 측정 연산자 $\Pi_m$이 Hermite임을 보인다([[POVM]]).
 
