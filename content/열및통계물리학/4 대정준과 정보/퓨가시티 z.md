@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 퓨가시티(fugacity)는 $z=e^{\beta\mu}$로 정의한다. 계의 입자가 하나 늘 때마다 그 상태의 가중치에 $z$가 한 번 더 곱해진다.
+> 퓨가시티(fugacity)는 $z=e^{\beta\mu}$로 정의하는 양이다. 계의 입자가 하나 늘 때마다 그 상태의 가중치에 $z$가 한 번 더 곱해진다.
 
 $$
 Q=\sum_{N=0}^\infty z^NZ_N,\qquad\bar N=z\frac{\partial\ln Q}{\partial z}
