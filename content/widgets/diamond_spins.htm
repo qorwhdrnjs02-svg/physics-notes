@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다이아몬드 속 전자 스핀과 탄소-13 핵스핀</title>
+<style>
+:root{color-scheme:light;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--acc:#b3541e;--fill:rgba(40,75,99,.12);--e:#8a5cc2;--n:#d99a2b;--c12:#b9b9b9;--c13:#3f9c94}
+:root.dark{color-scheme:dark;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--acc:#e0a070;--fill:rgba(123,151,170,.2);--e:#b391e6;--n:#ecc452;--c12:#6b6b6b;--c13:#6cc7be}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+h2{font-size:15px;margin:14px 0 6px}
+.goal{margin:2px 0 10px;padding:7px 11px;background:var(--fill);border-radius:6px;font-size:14px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-size:14px}
+svg .s{fill:var(--mute);font-size:12px}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+button[aria-pressed=true]{background:var(--fill);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+input[type=range]{width:100%}
+.msg{margin:6px 0 0;padding:8px 11px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<p class="goal"><b>다이아몬드 속 점결함의 전자 스핀과 가까운 탄소-13 핵스핀</b><br>탄소-12는 조용한 배경이 되고, 가까운 탄소-13은 전자 스핀과 얽혀 추가 큐비트가 된다.</p>
+<h2>점결함 둘레</h2>
+<svg id="lat" viewBox="0 0 680 370" role="img" aria-label="다이아몬드 격자 속 전자 스핀 하나와 가까운 탄소-13 핵스핀 셋이 점선으로 이어져 있고, 멀리 있는 탄소-13은 이어져 있지 않은 그림"></svg>
+<h2>전자 스핀 A와 핵스핀 B가 얽히는 과정</h2>
+<div class="btns" id="bt"><button data-a="0">처음</button><button data-a="45">도는 중</button><button data-a="90">알맞은 시간</button></div>
+<label>상호작용한 시간 <input id="t" type="range" min="0" max="90" value="0" aria-label="상호작용한 시간"></label>
+<svg id="g" viewBox="0 0 640 270" role="img" aria-label="A가 위인 경우와 아래인 경우에 핵스핀 B의 화살표가 서로 반대로 도는 그림"></svg>
+<p class="msg" id="m" aria-live="polite"></p>
+<p class="note">평면에 단순하게 그린 그림이다. 실제 다이아몬드 격자는 입체이고, 탄소-13의 실제 비율은 그림보다 훨씬 낮다. 아래 그림은 A의 상태에 따라 달라지는 회전만 남기고, 바깥 자기장이 B를 돌리는 공통 회전은 뺐다.</p>
+<script>
+(function(){
+function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+  document.documentElement.classList.toggle('dark',d)}
+theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+function arrow(x1,y1,x2,y2,w,h){var r=Math.atan2(y2-y1,x2-x1);function k(o){return 'M'+(x2-Math.cos(r+o)*h)+' '+(y2-Math.sin(r+o)*h)+'L'+x2+' '+y2;}
+  return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+k(.5)+k(-.5)+'" fill="none" stroke="var(--ink)" stroke-width="'+w+'" stroke-linecap="round"/>';}
+function dir(x,y,a,l,w,h){var r=a*Math.PI/180;return arrow(x-Math.cos(r)*l,y+Math.sin(r)*l,x+Math.cos(r)*l,y-Math.sin(r)*l,w,h);}
+var s='',ex=240,ey=185,near={'190,85':60,'340,135':60,'190,285':120},far={'440,335':30};
+Object.keys(near).forEach(function(k){var p=k.split(',');s+='<line x1="'+ex+'" y1="'+ey+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4"/>';});
+for(var x=40;x<=440;x+=50)for(var y=35;y<=335;y+=50){var k=x+','+y;
+  if(x==ex&&y==ey)s+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="var(--e)"/>'+dir(x,y,90,13,2,7);
+  else if(near[k]||far[k])s+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="var(--c13)"/>'+dir(x,y,near[k]||far[k],9,2,6);
+  else if(x==ex-50&&y==ey)s+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="var(--n)"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">N</text>';
+  else s+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="var(--c12)"/>';}
+function L(y,c,r,t,u){s+='<circle cx="500" cy="'+y+'" r="'+r+'" fill="var('+c+')"/><text x="524" y="'+(y-2)+'">'+t+'</text><text class="s" x="524" y="'+(y+16)+'">'+u+'</text>';}
+L(50,'--e',14,'전자 스핀','빈자리에 붙잡힌 전자');L(115,'--n',12,'질소 원자','탄소 대신 들어간 원자');
+L(180,'--c12',7,'탄소-12 (약 99%)','핵스핀이 없어 조용함');L(245,'--c13',12,'탄소-13 (약 1%)','핵스핀이 있음');
+s+='<line x1="486" y1="310" x2="514" y2="310" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4"/><text x="524" y="308">얽힘에 쓰는 연결</text><text class="s" x="524" y="326">가까운 탄소-13만</text>';
+document.getElementById('lat').innerHTML=s;
+var t=document.getElementById('t'),g=document.getElementById('g'),m=document.getElementById('m');
+function arc(x,y,d){if(!d)return '';var r=d*Math.PI/180;return '<path d="M'+(x+45)+' '+y+'A45 45 0 0 '+(d>0?0:1)+' '+(x+45*Math.cos(r))+' '+(y-45*Math.sin(r))+'" fill="none" stroke="var(--acc)" stroke-width="3"/>';}
+function panel(x,up,d){var r=d*Math.PI/180,o='<text x="'+(x+150)+'" y="24" text-anchor="middle">A가 '+(up?'↑':'↓')+'인 경우</text>';
+  o+='<circle cx="'+(x+40)+'" cy="140" r="26" fill="var(--e)"/>'+arrow(x+40,up?158:122,x+40,up?122:158,3,10);
+  o+='<text class="s" x="'+(x+40)+'" y="190" text-anchor="middle">전자 A</text>';
+  o+='<circle cx="'+(x+190)+'" cy="140" r="78" fill="var(--c13)" fill-opacity=".45"/>'+arc(x+190,140,d)+arrow(x+190,140,x+190+66*Math.cos(r),140-66*Math.sin(r),4,12);
+  o+='<text class="s" x="'+(x+190)+'" y="242" text-anchor="middle">탄소-13 핵스핀 B (위에서 본 방향)</text>';return o;}
+function draw(){var a=+t.value;g.innerHTML=panel(10,true,a)+panel(330,false,-a)+'<line x1="320" y1="20" x2="320" y2="250" stroke="var(--line)"/>';
+  var q;if(a<3)q='<b>얽히지 않았다.</b> 두 경우에 B가 같은 방향을 가리킨다. B를 보아도 A가 어느 쪽인지 알 수 없다.';
+  else if(a<87)q='<b>조금 얽혔다.</b> 두 경우에 B의 방향이 달라졌다. B를 보면 A가 어느 쪽인지 어느 정도 짐작할 수 있다.';
+  else q='<b>완전히 얽혔다.</b> 두 경우에 B가 정반대 방향을 가리킨다. B의 방향을 재면 A가 어느 쪽인지 확실히 알 수 있다.';
+  m.innerHTML=q;document.querySelectorAll('#bt button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-a')==t.value)});fit();}
+t.addEventListener('input',draw);document.querySelectorAll('#bt button').forEach(function(b){b.addEventListener('click',function(){t.value=b.getAttribute('data-a');draw();});});
+function fit(){try{if(frameElement)frameElement.style.height=document.documentElement.scrollHeight+'px'}catch(e){}}
+draw();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
