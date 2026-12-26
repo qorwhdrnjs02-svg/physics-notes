@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 전하를 우리가 넣은 자유 전하와 물질이 만든 속박 전하로 나누고, 속박 전하 몫을 $\vec P$로 장 쪽에 옮겨 묶은 것이 전기 변위 $\vec D$이다. $\vec D$의 Gauss 법칙에는 자유 전하만 남는다.
+> 전기 변위 $\vec D$는 $\epsilon_0\vec E$에 편극 $\vec P$를 더한 장이다. 전하를 우리가 넣은 자유 전하와 물질이 만든 속박 전하로 나누고, 속박 전하의 몫을 $\vec P$로 바꾸어 장 쪽으로 옮기면 이 장이 나온다. $\vec D$의 Gauss 법칙에는 자유 전하만 남는다.
 
 $$
 \vec D\equiv\epsilon_0\vec E+\vec P,\qquad\nabla\cdot\vec D=\rho_f,\qquad\oint\vec D\cdot d\vec a=Q_{f,\text{enc}}
@@ -15,9 +15,9 @@ $$
   $$
   \epsilon_0\nabla\cdot\vec E=\rho_b+\rho_f=-\nabla\cdot\vec P+\rho_f
   $$
-  $\nabla\cdot\vec P$를 왼쪽으로 옮기면 된다.
-- **$\vec D$에는 Coulomb 법칙이 없다**(강의 자료의 경고): $\nabla\times\vec D=\nabla\times\vec P$이고, 이것이 늘 0은 아니다. 그래서 $\vec D$를 자유 전하만으로 $\frac{1}{4\pi}\int\frac{\rho_f\hat\eta}{\eta^2}d\tau'$처럼 구할 수 없다. 발산과 회전이 둘 다 있어야 장이 정해진다([[Helmholtz 정리]]).
-- **언제 쓰나**(강의 자료의 조언): 구, 원통, 평면처럼 대칭이 있을 때만 $\oint\vec D\cdot d\vec a$로 바로 구한다. 대칭이 없으면 다른 방법을 쓴다.
+  이 식에서 $\nabla\cdot\vec P$를 왼쪽으로 옮기면 $\vec D$의 Gauss 법칙이 된다.
+- **$\vec D$에는 Coulomb 법칙이 없다**(강의 자료의 경고): $\nabla\times\vec D=\nabla\times\vec P$이고, $\nabla\times\vec P$가 늘 0은 아니다. 그래서 $\vec D$를 자유 전하만으로 $\frac{1}{4\pi}\int\frac{\rho_f\hat\eta}{\eta^2}d\tau'$처럼 구할 수 없다. 발산과 회전이 둘 다 있어야 장이 정해진다([[Helmholtz 정리]]).
+- **언제 쓰나**(강의 자료의 조언): 구, 원통, 평면처럼 대칭이 있을 때만 $\oint\vec D\cdot d\vec a$로 $\vec D$를 바로 구한다. 대칭이 없으면 다른 방법을 쓴다.
 - **경계 조건**:
   $$
   \begin{gathered}
@@ -25,7 +25,7 @@ $$
   \vec D^\parallel_{\text{위}}-\vec D^\parallel_{\text{아래}}=\vec P^\parallel_{\text{위}}-\vec P^\parallel_{\text{아래}}
   \end{gathered}
   $$
-  [[유전체의 경계 조건]]에서 이어진다.
+  이 조건은 [[유전체의 경계 조건]]에서 쓴다.
 
 <iframe src="../../widgets/em_polarized.htm#dfield" title="고르게 편극된 구의 전기 변위를 보는 그림" width="100%" height="480" style="border:0" loading="lazy"></iframe>
 
@@ -52,11 +52,11 @@ $$
 >
 > ![[em_s3p82_D.jpg]]
 
-**지금 정리**: 마지막 줄은
+**지금 정리**: 필기의 마지막 줄은
 $$
 \nabla\cdot(\epsilon_0\vec E+\vec P)=\rho_f
 $$
-$\epsilon_0$가 $\vec P$에는 붙지 않는다. "대체 전기장"이라는 이름처럼 $\vec D$는 전기장 자리에 대신 쓰는 보조 장이다. 속박 전하의 Coulomb 법칙까지 대신해 주지는 않는다.
+이고, $\epsilon_0$는 $\vec P$에 붙지 않는다. "대체 전기장"이라는 이름처럼 $\vec D$는 전기장 자리에 대신 쓰는 보조 장이다. 속박 전하의 Coulomb 법칙까지 대신해 주지는 않는다.
 
 **함께 볼 노트**: [[Gauss 법칙]] · [[속박 전하]] · [[보조장 H]]
 
