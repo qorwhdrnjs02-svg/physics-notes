@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 입자의 상태는 복소수 함수인 파동함수 $\Psi(x,t)$로 적고, 그 시간 변화는 Schrödinger 방정식이 정한다. 고전역학에서 Newton 방정식이 하던 일을 양자역학에서는 Schrödinger 방정식이 한다.
+> Schrödinger 방정식은 입자의 상태를 적은 복소수 함수인 파동함수 $\Psi(x,t)$가 시간에 따라 어떻게 변하는지를 정한다. 고전역학에서 Newton 방정식이 하던 일을 양자역학에서는 Schrödinger 방정식이 한다.
 
 $$
 i\hbar\frac{\partial\Psi}{\partial t}=-\frac{\hbar^2}{2m}\frac{\partial^2\Psi}{\partial x^2}+V\Psi

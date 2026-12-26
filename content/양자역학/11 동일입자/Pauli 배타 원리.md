@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> fermion 둘은 같은 상태에 들어갈 수 없다. 반대칭 조합에 같은 상태를 넣으면 0이 되기 때문이다.
+> Pauli 배타 원리는 fermion 둘이 같은 상태에 들어갈 수 없다는 원리이다. 반대칭 조합에 같은 상태를 넣으면 0이 되기 때문이다.
 
 $$
 \frac{1}{\sqrt2}\left[\psi_a(\vec r_1)\psi_a(\vec r_2)-\psi_a(\vec r_1)\psi_a(\vec r_2)\right]=0

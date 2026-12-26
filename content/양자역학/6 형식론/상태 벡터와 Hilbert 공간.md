@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 양자 상태는 Hilbert 공간의 벡터이다(Hilbert space). 지금까지 쓴 파동함수는 그런 벡터의 한 가지 모습이고, 제곱적분할 수 있는 함수들이 내적을 갖춘 벡터공간을 이룬다는 것이 바탕이다.
+> 상태 벡터는 양자 상태를 나타내는 Hilbert 공간(Hilbert space)의 벡터이다. 지금까지 쓴 파동함수는 그런 벡터의 한 가지 모습이고, 제곱적분할 수 있는 함수들이 내적을 갖춘 벡터공간을 이룬다는 것이 바탕이다.
 
 $$
 \langle f|g\rangle=\int_{-\infty}^{\infty}f^*(x)\,g(x)\,dx,\qquad\int|f|^2dx<\infty

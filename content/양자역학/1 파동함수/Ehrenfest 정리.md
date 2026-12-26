@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 위치와 운동량의 기댓값은 고전역학의 운동 방정식을 따른다. 위치 기댓값의 변화율은 $\langle p\rangle/m$이고, 운동량 기댓값의 변화율은 힘의 기댓값이다.
+> Ehrenfest 정리는 위치와 운동량의 기댓값이 고전역학의 운동 방정식을 따른다는 정리이다. 위치 기댓값의 변화율은 $\langle p\rangle/m$이고, 운동량 기댓값의 변화율은 힘의 기댓값이다.
 
 $$
 \frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}{m},\qquad\frac{d\langle p\rangle}{dt}=\left\langle-\frac{\partial V}{\partial x}\right\rangle

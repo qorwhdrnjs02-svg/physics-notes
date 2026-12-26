@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 잴 수 있는 물리량은 Hermite 연산자로 나타낸다(Hermitian operator). Hermite 연산자의 고유값은 실수이고, 고유값이 다른 고유벡터는 서로 직교한다.
+> 관측량은 잴 수 있는 물리량이고, 양자역학에서는 관측량을 Hermite 연산자(Hermitian operator)로 나타낸다. Hermite 연산자의 고유값은 실수이고, 고유값이 다른 고유벡터는 서로 직교한다.
 
 $$
 \langle v|\hat\Omega|w\rangle^*=\langle w|\hat\Omega^\dagger|v\rangle,\qquad\text{Hermite:}\ \ \hat\Omega^\dagger=\hat\Omega
