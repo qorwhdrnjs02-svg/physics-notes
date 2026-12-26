@@ -17,21 +17,37 @@ button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weig
 .btns span{font-size:13px;color:var(--mute);margin-right:3px}
 .goal{margin:2px 0 10px;padding:7px 11px;background:var(--fill);border-radius:6px;font-size:14px}
 .goal b{font-size:15px}
+h2{font-size:15px;line-height:1.45;margin:14px 0 6px}
+.sub{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.cnt{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:6px;text-align:center;font-size:14px}
+.cnt>div{border:1px solid var(--line);border-radius:6px;padding:6px 3px}
+.cnt>.q{border:2px solid var(--e)}
+.cnt b,.cnt .sp{display:block}.cnt .sp{font-size:15px;font-weight:600}.cnt i{font-style:normal;white-space:nowrap}
+.cnt small{font-size:12.5px;font-weight:400;color:var(--mute)}
+.ca{color:var(--a)}.cb{color:var(--b)}
 canvas{display:block;width:100%}
 .end{margin:8px 0;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;min-height:7.6em}
 .end b{font-size:16px}
 .end.on{border-color:var(--e)}.end.on b{color:var(--e)}
 .note{margin:10px 0 0;color:var(--mute);font-size:13px}
-@media(max-width:480px){.end{min-height:11.2em}}
+@media(max-width:480px){.end{min-height:12.8em}}
 </style>
 </head>
 <body>
-<p class="goal"><b>누가 보낸 광자인지 알 수 없으면, 두 전자 스핀이 얽힌다</b><br>전자 스핀은 ↑일 때만 광자를 보낸다. 가운데에서 광자를 딱 하나 잡았다. A와 B 가운데 누가 보냈을까?</p>
+<p class="goal"><b>누가 보낸 광자인지 알 수 없으면, 두 전자 스핀이 얽힌다</b><br>전자 스핀은 ↑이면 광자를 1개 보내고, ↓이면 보내지 않는다.</p>
+<h2>잡힌 광자의 개수는 ↑인 스핀의 개수와 같다</h2>
+<div class="cnt">
+<div><b>광자 2개</b><span class="sp">A↑ B↑</span><small>둘 다 보냈다</small></div>
+<div class="q"><b>광자 1개</b><span class="sp"><i class="ca">A↑ B↓</i> <small>또는</small> <i class="cb">A↓ B↑</i></span><small>누가 보냈을까?</small></div>
+<div><b>광자 0개</b><span class="sp">A↓ B↓</span><small>아무도 안 보냈다</small></div>
+</div>
+<p class="sub">광자가 2개이거나 0개이면 두 스핀을 바로 알 수 있으므로 얽힘이 없다. 연구자는 이 결과를 버리고 다시 한다.</p>
+<h2>광자가 1개 잡혔을 때: 누가 보냈을까?</h2>
 <div class="btns" id="mode"></div>
 <canvas id="pic" role="img" aria-label="A가 광자를 보낸 경우와 B가 광자를 보낸 경우를 나란히 놓고 검출기의 모습을 견주는 그림"></canvas>
 <p class="end" id="end" aria-live="polite"></p>
 <div class="btns"><button id="again">광자 다시 보내기</button></div>
-<p class="note">두 경우가 함께 있을 수 있는 까닭은, 연구자가 처음에 A와 B를 모두 ↑와 ↓의 중첩으로 만들어 두었기 때문이다. 광자가 하나도 없거나 둘이 나온 때에는 연구자가 그 결과를 버리고 처음부터 다시 한다.</p>
+<p class="note">"A가 보냄"과 "B가 보냄"이 겹칠 수 있는 까닭은, 연구자가 처음에 A와 B를 모두 ↑와 ↓의 중첩으로 만들어 두었기 때문이다. 이 그림은 광자가 도중에 사라지지 않는다고 보았다.</p>
 
 <script>
 (function(){
@@ -80,8 +96,8 @@ canvas{display:block;width:100%}
     text()}
   var shown='';
   function text(){var s=p<.72?'':mode==='mix'?
-      '<b>두 경우가 함께 남는다: 얽힘</b><br>실제로 누가 보냈는지는 정해져 있지 않고, 그 답은 세상 어디에도 남아 있지 않다. 그래서 "A↑ B↓"와 "A↓ B↑"가 하나의 상태 안에 겹쳐 있다. 이제 A를 재서 ↑가 나오면 B는 반드시 ↓이고, A가 ↓로 나오면 B는 반드시 ↑이다.':
-      '<b>한 경우만 남는다: 얽힘 없음</b><br>울린 검출기가 광자의 출발지를 알려 준다. '+(side?'B가 보냈으므로 A는 ↓, B는 ↑로':'A가 보냈으므로 A는 ↑, B는 ↓로')+' 정해진다. 다른 경우는 사라졌으므로, 겹쳐 있는 것이 없다.',k=mode+side+s;
+      '<b>"A가 보냄"과 "B가 보냄"이 겹친 채로 남는다: 얽힘</b><br>누가 보냈는지는 정해져 있지 않고, 그 답은 세상 어디에도 남아 있지 않다. 그래서 "A↑ B↓"와 "A↓ B↑"가 하나의 상태 안에 겹쳐 있다. 이제 A를 재서 ↑가 나오면 B는 반드시 ↓이고, A가 ↓로 나오면 B는 반드시 ↑이다.':
+      '<b>"'+'AB'[side]+'가 보냄"으로 정해진다: 얽힘 없음</b><br>울린 검출기가 광자의 출발지를 알려 준다. '+(side?'B가 보냈으므로 A는 ↓, B는 ↑로':'A가 보냈으므로 A는 ↑, B는 ↓로')+' 정해진다. "'+'BA'[side]+'가 보냄"은 지워졌으므로, 겹쳐 있는 것이 없다.',k=mode+side+s;
     if(k===shown)return;shown=k;$('end').innerHTML=s||'광자가 검출기로 가는 중이다.';$('end').className='end'+(s&&mode==='mix'?' on':'');fit()}
   function go(){p=still?1:0;draw()}
   function set(m){mode=m;side=0;document.querySelectorAll('#mode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===m)});go()}
