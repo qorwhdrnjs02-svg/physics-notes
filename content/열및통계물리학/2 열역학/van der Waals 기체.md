@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 분자 사이의 반발력은 분자가 움직일 수 있는 부피를 $v-b$로 줄이고, 분자 사이의 인력은 압력을 $a/v^2$만큼 낮춘다.
+> van der Waals 기체는 이상기체에 분자 사이의 반발력과 인력을 더한 기체 모형이다. 분자 사이의 반발력은 분자가 움직일 수 있는 부피를 $v-b$로 줄이고, 분자 사이의 인력은 압력을 $a/v^2$만큼 낮춘다.
 
 $$
 \left(p+\frac{a}{v^2}\right)(v-b)=RT\quad\Rightarrow\quad B_2=b'-\frac{a'}{k_BT},\quad B_k=b'^{\,k-1}\ (k\ge3)
