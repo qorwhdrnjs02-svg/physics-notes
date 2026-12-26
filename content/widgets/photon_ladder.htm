@@ -38,7 +38,7 @@ canvas{display:block;width:100%}
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var step=0,p=1,clock=.5,in2=0;                // 보낸 광자 수, 이번 광자의 진행(0–1), 갇힌 빛의 시계, 둘째 광자가 들어간 때
   var L=[{name:'빈 공진기',e:100,E:[0,100,200]},{name:'양자점이 든 공진기',e:90,E:[0,90,186]}];
-  var HIT=.25,TOP=.62,END=.8,K=1.4,H=494,Y0=480;  // 거울에 닿는 때, 들어가거나 되돌아가는 때, 막대가 다 찬 때, 에너지 1의 높이
+  var HIT=.3,TOP=.42,IN=.56,END=.62,K=1.4,H=494,Y0=480;  // 거울에 닿는 때, 거울을 지나거나 되돌아가는 때, 다 들어온 때, 막대가 다 오른 때, 에너지 1의 높이
   function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
   function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
   function line(g,x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
@@ -47,7 +47,7 @@ canvas{display:block;width:100%}
   function tri(u){u=((u%2)+2)%2;return u<1?u:2-u}
 
   function column(g,o,x0,w,dot){
-    var m1=x0+w*.25,m2=x0+w*.94,yc=66,i,fail=dot&&step===2,done=p>=TOP,xt=x0+w/2;
+    var m1=x0+w*.25,m2=x0+w*.94,yc=66,i,fail=dot&&step===2,back=fail&&p>=TOP,done=p>=END,xt=x0+w/2;
     txt(g,o.name,xt,16,C.ink,'center',15,true);
     // 공진기 안: 갇힌 빛과 양자점의 전자
     g.fillStyle=C.fill;g.fillRect(m1,yc-36,m2-m1,72);line(g,m1,yc-38,m1,yc+38,C.a,5);line(g,m2,yc-38,m2,yc+38,C.a,5);
@@ -58,29 +58,29 @@ canvas{display:block;width:100%}
       g.fillStyle=C.b;g.beginPath();g.arc(xq,(up?yu:yl)-6,5.5,0,2*PI);g.fill();txt(g,'양자점의 전자',xq-10,yc+29,C.b,'center',12);
       if(n&&!up)photon(g,xq-20-(xq-20-a)*tri(u*2),yc-8,1);
     }else{var b=m2-14;if(n>0)photon(g,a+(b-a)*tri(clock-.5),yc-15,1);if(n>1)photon(g,a+(b-a)*tri(clock-in2),yc+15,1)}
-    if(step&&!done)photon(g,x0+4+(m1-14-x0-4)*cl(0,HIT),yc,1);
-    if(fail&&done){var v=cl(TOP,1);photon(g,m1-14-(m1-26-x0)*v,yc,1-v*.55)}
-    // 총에너지: 광자가 들어가는 순간부터 막대가 찬다
-    var fill=n===step&&step?cl(TOP,END):1,from=o.E[step?step-1:0],E=n===step&&step?from+(o.E[step]-from)*fill:o.E[n];
-    txt(g,'지금 총에너지 '+Math.round(E),xt,124,C.ink,'center',14,true);
-    txt(g,fail&&done?'둘째 광자는 되돌아간다':!n?'갇힌 광자가 없다':dot?'빛과 전자가 주고받는다':'광자 '+n+'개가 갇혀 있다',xt,143,fail&&done?C.b:C.mute,'center',12.5,fail&&done);
+    // 밖에서 오는 광자: 자기 에너지를 숫자로 들고 온다
+    if(step&&!done&&!back){var c=cl(TOP,IN),px=x0+8+(m1-14-x0-8)*cl(0,HIT)+(a-m1+14)*c,py=yc+((dot?yc-8:step>1?yc+15:yc-15)-yc)*c;photon(g,px,py,1);if(!c)txt(g,o.e,px-3,yc+28,C.ink,'center',14,true)}
+    if(back){var v=cl(TOP,1);px=m1-14-(m1-26-x0)*v;photon(g,px,yc,1-v*.4);txt(g,o.e,px-3,yc+28,C.ink,'center',14,true)}
+    // 총에너지: 광자가 다 들어온 다음에야 막대가 오른다
+    var up1=step&&!fail,rise=up1?cl(IN,END):0,from=o.E[step?step-1:0],E=up1?from+(o.E[step]-from)*rise:o.E[n],now=o.E[n];
+    txt(g,'지금 총에너지 '+now,xt,124,C.ink,'center',14,true);
+    txt(g,back?'둘째 광자는 되돌아간다':!n?'갇힌 광자가 없다':dot?'빛과 전자가 주고받는다':'광자 '+n+'개가 갇혀 있다',xt,143,back?C.b:C.mute,'center',12.5,back);
     txt(g,'가질 수 있는 총에너지',xt,174,C.mute,'center',12.5);
     var r1=x0+w*.24,r2=x0+w*.68,xm=(r1+r2)/2,Y=function(E){return Y0-E*K},h=E*K;
     g.fillStyle=C.p;g.fillRect(xm-21,Y0-h,42,h);
-    if(step&&p>=HIT&&(!done||fail)){var gh=o.e*K*cl(HIT,HIT+.17),y=Y(from);g.strokeStyle=C.p;g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(xm-20,y-gh,40,gh);g.setLineDash([]);if(gh>30)txt(g,'+'+o.e,xm,y-gh/2+5,C.ink,'center',14,true)}
-    var at=step&&n===step&&fill<1?step-1:n;
+    var at=n;
     for(i=0;i<3;i++){line(g,r1,Y(o.E[i]),r2,Y(o.E[i]),i===at?C.ink:C.mute,i===at?4:2);txt(g,o.E[i],r1-7,Y(o.E[i])+5,i===at?C.ink:C.mute,'right',14,i===at)}
-    for(i=0;i<2;i++){var ya=Y(o.E[i])-5,yb=Y(o.E[i+1])+5,x=r2+9,bad=fail&&done&&i===1;line(g,x,ya,x,yb,C.mute,1);line(g,x-4,ya,x+4,ya,C.mute,1);line(g,x-4,yb,x+4,yb,C.mute,1);
+    for(i=0;i<2;i++){var ya=Y(o.E[i])-5,yb=Y(o.E[i+1])+5,x=r2+9,bad=back&&i===1;line(g,x,ya,x,yb,C.mute,1);line(g,x-4,ya,x+4,ya,C.mute,1);line(g,x-4,yb,x+4,yb,C.mute,1);
       txt(g,'간격',x+7,(ya+yb)/2-4,C.mute,'left',12.5);txt(g,o.E[i+1]-o.E[i],x+7,(ya+yb)/2+13,bad?C.b:C.ink,'left',15,true)}
-    if(fail&&done)txt(g,'180인 칸이 없다',xm,Y(186)-9,C.b,'center',12.5,true);
+    if(back){g.setLineDash([4,4]);line(g,r1,Y(180),r2,Y(180),C.b,2);g.setLineDash([]);txt(g,'180: 없는 칸',xm,Y(180)+18,C.b,'center',12.5,true)}
   }
   function draw(){var g=open('c',H),W=g.W;if(!W)return;var gap=W<480?8:40,w=Math.min(300,(W-gap)/2),x=(W-2*w-gap)/2;
     column(g,L[0],x,w,false);column(g,L[1],x+w+gap,w,true);line(g,W/2,6,W/2,H-6,C.line,1)}
-  var T=['<b>사다리의 칸은 공진기 전체가 가질 수 있는 총에너지이다.</b> 공진기 전체는 칸과 칸 사이의 에너지를 가질 수 없다. 지금은 두 공진기에 갇힌 광자가 없어서 총에너지가 0이다.',
-    '<b>첫째 광자가 들어가면서, 광자의 에너지가 총에너지에 더해진다.</b> 빈 공진기에서는 그 에너지가 갇힌 빛으로 남는다. 양자점이 든 공진기에서는 그 에너지를 갇힌 빛과 양자점의 전자가 주고받는다.',
-    '<b>둘째 광자는 빈 공진기에만 들어간다.</b> 양자점이 든 공진기에 둘째 광자가 들어가면 총에너지가 90 + 90 = 180이어야 하는데, 180인 칸이 없다. 그래서 둘째 광자는 대체로 되돌아간다.'];
-  var WAIT=['','<b>첫째 광자가 자기 에너지를 가지고 온다.</b> 점선 막대는 광자가 들어가면 더해질 에너지이다. 점선 막대의 끝에 칸이 있어야 광자가 들어간다.','<b>첫째와 똑같은 둘째 광자가 온다.</b> 이번에도 점선 막대의 끝에 칸이 있는지 본다.'],cap='';
-  function say(){var t=p<TOP?WAIT[step]:T[step];if(t!==cap){cap=t;$('now').innerHTML=t;fit()}
+  var T=['<b>사다리의 칸은 공진기 전체가 가질 수 있는 총에너지의 목록이다.</b> 칸은 움직이지 않는다. 움직이는 것은 지금의 총에너지를 나타내는 노란 막대뿐이다. 지금은 갇힌 광자가 없어서 총에너지가 0이다.',
+    '<b>첫째 광자가 들어왔고, 그래서 총에너지가 한 칸 올랐다.</b> 빈 공진기에서는 광자의 에너지가 갇힌 빛으로 남는다. 양자점이 든 공진기에서는 갇힌 빛과 양자점의 전자가 그 에너지를 주고받는다.',
+    '<b>둘째 광자는 빈 공진기에만 들어왔다.</b> 양자점이 든 공진기에 둘째 광자가 들어오면 총에너지가 90 + 90 = 180이어야 하는데, 180에는 칸이 없다. 그래서 둘째 광자는 대체로 되돌아가고, 총에너지는 90 그대로이다.'];
+  var WAIT=['','<b>첫째 광자가 온다.</b> 광자 아래의 숫자는 광자의 에너지이다. 광자가 아직 밖에 있으므로 총에너지는 0 그대로이다.','<b>첫째와 똑같은 둘째 광자가 온다.</b> 광자가 아직 밖에 있으므로 총에너지는 오르지 않는다.'],cap='';
+  function say(){var t=p<END?WAIT[step]:T[step];if(t!==cap){cap=t;$('now').innerHTML=t;fit()}
     $('next').textContent=['첫째 광자 보내기','둘째 광자 보내기','처음부터 다시 보기'][step]}
   function go(s,q){step=s;p=q;say();draw()}
   $('next').onclick=function(){if(step===2)return go(0,1);if(!step)clock=.5;in2=clock;go(step+1,still?1:0)};
@@ -90,7 +90,7 @@ canvas{display:block;width:100%}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
   go(0,1);
   var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
-    if(!film&&step&&!still){if(step>1||p>=TOP)clock+=dt*.7;if(p<1){p=Math.min(1,p+dt/4.5);if(p<TOP)in2=clock;say()}draw()}
+    if(!film&&step&&!still){if(step>1||p>=END)clock+=dt*.7;if(p<1){p=Math.min(1,p+dt/4.5);if(p<END)in2=clock;say()}draw()}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
   window.LD=function(s,q,c,c2){film=true;clock=c;in2=c2;go(s,q)};
