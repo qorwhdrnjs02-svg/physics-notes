@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빛이 가는 길과 행렬</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#dcdcdc;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.14)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#454147;--a:#7fb0d0;--b:#e0a070;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;font-size:13px}
+.btns>span{color:var(--mute);min-width:3.6em}
+.phi{display:flex;gap:12px;align-items:center;font-size:13.5px;margin:2px 0 4px}
+.phi input{flex:1;min-width:0;accent-color:var(--a)}
+.phi output{font-weight:600;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+h2{font-size:14px;line-height:1.45;margin:14px 0 2px}
+h2 small{font-weight:400;color:var(--mute);font-size:12.5px}
+canvas{display:block;width:100%}
+.row{display:grid;grid-template-columns:5em minmax(0,1fr) 257px;gap:2px 8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+.row>b{line-height:1.4}
+.row .eq{flex-wrap:nowrap}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.ex{font-size:12.5px;line-height:1.75;font-variant-numeric:tabular-nums}
+.ex div{white-space:nowrap}
+.m{display:inline-grid;gap:0 4px;padding:2px 8px;position:relative;text-align:center;line-height:1.55;white-space:nowrap}
+.m:before,.m:after{content:"";position:absolute;top:0;bottom:0;width:5px;border:1.3px solid var(--ink)}
+.m:before{left:0;border-right:0}.m:after{right:0;border-left:0}
+.m.two{grid-template-columns:auto auto}
+.m.two span{padding:0 4px}
+.m .on{background:var(--fill)}
+.fr{display:inline-block;text-align:center;line-height:1.25;font-size:13px}
+.fr i{display:block;font-style:normal;border-top:1px solid var(--ink);padding:0 2px}
+sup{font-size:.74em;line-height:0}
+.p1{color:var(--a);font-weight:600}.p2{color:var(--b);font-weight:600}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.sum p{margin:0;font-size:13px;line-height:1.7;text-align:center;font-variant-numeric:tabular-nums}
+.read{margin:12px 0 0;border:solid var(--line);border-width:1px 0;padding:8px 0}
+.note{margin:6px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:645px){.ex{font-size:13px!important}.row{grid-template-columns:1fr;gap:5px}.sum{gap:0 8px}.eq{gap:5px}.m{padding:2px 7px}}
+</style>
+</head>
+<body>
+<div class="btns" id="dev"><span>장치</span></div>
+<div class="btns" id="inp"><span>넣는 빛</span></div>
+<label class="phi" id="phiBox"><span>위상 φ</span><input id="phi" type="range" min="0" max="360" step="1" value="60"><output id="ophi"></output></label>
+<canvas id="pic" role="img" aria-label="장치 안에서 빛이 갈라지고 합쳐지는 모습"></canvas>
+<div class="btns" style="margin:4px 0 0"><button id="play"></button></div>
+
+<h2>지나는 순서대로 곱하는 행렬 <small>위 줄이 길 1, 아래 줄이 길 2의 진폭</small></h2>
+<div id="rows"></div>
+
+<h2>나가는 빛은 화살표의 합 <small>길이는 진폭의 크기, 방향은 위상</small></h2>
+<div class="sum">
+  <div><canvas id="s0" role="img" aria-label="길 1로 나가는 진폭의 합"></canvas><p id="t0"></p></div>
+  <div><canvas id="s1" role="img" aria-label="길 2로 나가는 진폭의 합"></canvas><p id="t1"></p></div>
+</div>
+<p class="read" id="read" aria-live="polite"></p>
+<p class="note">빛이 새거나 흡수되지 않고, 두 길의 길이가 같다고 보았다. 거울은 두 길의 위상을 똑같이 바꾸므로 뺐다. 빔 가르개에서 반사한 빛은 길 번호가 그대로이고, 투과한 빛은 번호가 바뀐다. 행렬의 −1은 길 2에서 와서 코팅 면(점선)에 반사할 때 파동이 뒤집힌다는 뜻이다. 부호를 어디에 붙이는지는 책마다 다르다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI,R=Math.SQRT1_2;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['ink','mute','line','a','b','fill','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window){document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px'}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  /* ---------- 계산: 복소수는 [실수, 허수] ---------- */
+  function mul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]]}
+  function add(a,b){return [a[0]+b[0],a[1]+b[1]]}
+  function abs2(a){return a[0]*a[0]+a[1]*a[1]}
+  function apply(M,v){return [0,1].map(function(j){return add(mul(M[j][0],v[0]),mul(M[j][1],v[1]))})}
+  var B=[[[R,0],[R,0]],[[R,0],[-R,0]]];
+  function Pm(f){return [[[Math.cos(f),Math.sin(f)],[0,0]],[[0,0],[1,0]]]}
+  var IN=[[[1,0],[0,0]],[[0,0],[1,0]],[[R,0],[R,0]]];
+  var DEV={bs:['B'],ps:['P'],mz:['B','P','B']};
+  function chain(dev,inp,deg){var v=[IN[inp]];DEV[dev].forEach(function(k){v.push(apply(k==='B'?B:Pm(deg*PI/180),v[v.length-1]))});return v}
+
+  // 진폭을 [앞 글자, 위첨자]로 쓴다
+  function parts(c){var r=Math.sqrt(abs2(c));if(r<.005)return ['0',''];
+    var p=(Math.round(Math.atan2(c[1],c[0])*180/PI)+360)%360,t=Math.abs(r-1)<.005?'1':r.toFixed(2);
+    return p===0?[t,'']:p===180?['−'+t,'']:[(t==='1'?'':t+' ')+'e','i'+p+'°']}
+  function H(c){var q=parts(c);return q[0]+(q[1]?'<sup>'+q[1]+'</sup>':'')}
+  function pct(c){return Math.round(abs2(c)*100)+'%'}
+
+  var S={dev:'bs',inp:0,phi:60},V;
+
+  /* ---------- 장치 그림 ---------- */
+  function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
+  function font(g,s,b){g.font=(b?'600 ':'')+s+'px "Noto Sans KR",system-ui,sans-serif'}
+  // t는 글자, c가 있으면 뒤에 진폭을 위첨자까지 쓴다
+  function txt(g,t,x,y,col,al,c,bold){var q=c?parts(c):['',''],w1,w2;font(g,13,bold!==false);w1=g.measureText(t+q[0]).width;font(g,10,true);w2=q[1]?g.measureText(q[1]).width:0;
+    if(al==='right')x-=w1+w2;if(al==='center')x-=(w1+w2)/2;g.textAlign='left';g.fillStyle=col;font(g,13,bold!==false);g.fillText(t+q[0],x,y);if(q[1]){font(g,10,true);g.fillText(q[1],x+w1,y-6)}}
+  function line(g,x1,y1,x2,y2,c,w,dash){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  var time=0,LAM=30;
+  // 오른쪽이나 위로 가는 빛 한 토막. s0은 출발점까지 온 거리
+  function beam(g,x1,y1,x2,y2,s0,c,col,end){var up=x1===x2,L=up?y1-y2:x2-x1,A=Math.sqrt(abs2(c)),i,e;
+    if(A<.005){line(g,x1,y1,x2,y2,C.line,1.5,[3,5]);return}
+    g.globalAlpha=.2*A*A;g.fillStyle=col;if(up)g.fillRect(x1-13,y2,26,L);else g.fillRect(x1,y1-13,L,26);g.globalAlpha=1;
+    var p=Math.atan2(c[1],c[0]);g.strokeStyle=col;g.lineWidth=2;g.beginPath();
+    for(i=0;i<=L;i++){e=11*A*Math.cos(2*PI*(s0+i)/LAM+p-time);if(up)g.lineTo(x1+e,y1-i);else g.lineTo(x1+i,y1-e)}g.stroke();
+    if(end){g.fillStyle=col;g.beginPath();if(up){g.moveTo(x2,y2-11);g.lineTo(x2-7,y2);g.lineTo(x2+7,y2)}else{g.moveTo(x2+11,y2);g.lineTo(x2,y2-7);g.lineTo(x2,y2+7)}g.fill()}}
+  function slab(g,x,y,name){g.save();g.translate(x,y);g.rotate(-PI/4);g.fillStyle=C.bg;g.fillRect(-27,-8,54,9);g.fillStyle=C.fill;g.fillRect(-27,-8,54,9);g.strokeStyle=C.ink;g.lineWidth=1.2;g.strokeRect(-27,-8,54,9);
+    g.strokeStyle=C.ink;g.lineWidth=2.5;g.setLineDash([5,3]);g.beginPath();g.moveTo(-27,2);g.lineTo(27,2);g.stroke();g.restore();txt(g,name,x+24,y+30,C.ink,'left')}
+  function mirror(g,x,y){g.save();g.translate(x,y);g.rotate(-PI/4);g.fillStyle=C.mute;g.fillRect(-22,-2.5,44,5);g.restore()}
+  function plate(g,x,y){g.fillStyle=C.bg;g.fillRect(x-17,y-21,34,42);g.fillStyle=C.fill;g.fillRect(x-17,y-21,34,42);g.strokeStyle=C.ink;g.lineWidth=1.3;g.strokeRect(x-17,y-21,34,42);txt(g,'P',x,y+5,C.ink,'center')}
+  function drawPic(){
+    var W0=$('pic').clientWidth;if(!W0)return;var n=V.length-1,O=V[n],a=V[0],g,W,x0,x1,y0,y1;
+    if(S.dev==='bs'){
+      g=open('pic',270);W=g.W;x0=W/2;y0=135;
+      beam(g,Math.max(6,x0-210),y0,x0,y0,-(x0-Math.max(6,x0-210)),a[0],C.a);beam(g,x0,262,x0,y0,-(262-y0),a[1],C.b);
+      beam(g,x0,y0,x0,22,0,O[0],C.a,1);x1=Math.min(W-16,x0+210);beam(g,x0,y0,x1,y0,0,O[1],C.b,1);slab(g,x0,y0,'B');
+      txt(g,'길 1로 넣기: ',Math.max(4,x0-210),y0-22,C.a,'left',a[0]);txt(g,'길 2로 넣기: ',x0+20,250,C.b,'left',a[1]);
+      txt(g,'길 1: ',x0+20,28,C.a,'left',O[0]);txt(g,'나올 확률 '+pct(O[0]),x0+20,47,C.ink,'left',null,false);
+      txt(g,'길 2: ',W<480?W-4:x1,y0-40,C.b,'right',O[1]);txt(g,'나올 확률 '+pct(O[1]),W<480?W-4:x1,y0-21,C.ink,'right',null,false)}
+    else if(S.dev==='ps'){
+      g=open('pic',190);W=g.W;x0=W/2;x1=W-16;
+      beam(g,4,50,x0,50,4-x0,a[0],C.a);beam(g,x0,50,x1,50,0,O[0],C.a,1);beam(g,4,140,x1,140,4-x0,a[1],C.b,1);plate(g,x0,50);
+      txt(g,'길 1: ',4,26,C.a,'left',a[0]);txt(g,'길 2: ',4,116,C.b,'left',a[1]);
+      txt(g,'길 1: ',W-4,26,C.a,'right',O[0]);txt(g,'나올 확률 '+pct(O[0]),W-4,82,C.ink,'right',null,false);
+      txt(g,'길 2: ',W-4,116,C.b,'right',O[1]);txt(g,'나올 확률 '+pct(O[1]),W-4,172,C.ink,'right',null,false)}
+    else{
+      var hh=170,vv,xp;g=open('pic',372);W=g.W;x0=Math.max(64,W*.17);x1=W-Math.max(84,W*.2);y0=100;y1=y0+hh;xp=(x0+x1)/2;vv=x1-x0;
+      beam(g,4,y1,x0,y1,4-x0,a[0],C.a);beam(g,x0,364,x0,y1,y1-364,a[1],C.b);
+      beam(g,x0,y1,x0,y0,0,V[1][0],C.a);beam(g,x0,y0,xp,y0,hh,V[1][0],C.a);beam(g,xp,y0,x1,y0,hh+xp-x0,V[2][0],C.a);
+      beam(g,x0,y1,x1,y1,0,V[1][1],C.b);beam(g,x1,y1,x1,y0,vv,V[2][1],C.b);
+      beam(g,x1,y0,x1,18,hh+vv,O[0],C.a,1);beam(g,x1,y0,W-16,y0,hh+vv,O[1],C.b,1);
+      slab(g,x0,y1,'B');slab(g,x1,y0,'');txt(g,'B',x1-34,y0+32,C.ink,'right');mirror(g,x0,y0);mirror(g,x1,y1);plate(g,xp,y0);
+      txt(g,'길 1',4,y1-38,C.a,'left');txt(g,'',4,y1-20,C.a,'left',a[0]);txt(g,'길 2: ',x0+20,358,C.b,'left',a[1]);
+      txt(g,'길 1: ',x0+18,(y0+y1)/2+4,C.a,'left',V[1][0]);txt(g,'',(xp+x1)/2,y0-20,C.a,'center',V[2][0]);txt(g,'길 2: ',(x0+x1)/2+12,y1-20,C.b,'center',V[1][1]);
+      txt(g,'길 1: ',x1-20,28,C.a,'right',O[0]);txt(g,'나올 확률 '+pct(O[0]),x1-20,47,C.ink,'right',null,false);
+      var nr=W<480;if(nr)txt(g,'길 2',W-2,y0+50,C.b,'right');txt(g,nr?'':'길 2: ',W-2,y0+(nr?70:52),C.b,'right',O[1]);txt(g,(nr?'확률 ':'나올 확률 ')+pct(O[1]),W-2,y0+(nr?89:71),C.ink,'right',null,false)}}
+
+  /* ---------- 행렬 ---------- */
+  var FR='<span class="fr">1<i>√2</i></span>',EP='e<sup>iφ</sup>';
+  function cells(q,on){return '<span class="m two">'+q.map(function(t,i){return '<span'+(on===i%2?' class="on"':'')+'>'+t+'</span>'}).join('')+'</span>'}
+  function vec(v){return '<span class="m"><span class="p1">'+H(v[0])+'</span><span class="p2">'+H(v[1])+'</span></span>'}
+  function mat(k,on){return k==='B'?FR+cells(['1','1','1','−1'],on):cells([EP,'0','0','1'],on)}
+  function rows(){
+    var on=S.inp<2?S.inp:-1,K=DEV[S.dev],h='',nth=0;
+    K.forEach(function(k,i){var v=V[i],M=k==='B'?B:Pm(S.phi*PI/180),nm=k==='B'?(S.dev==='mz'?(nth++?'두 번째 ':'첫 번째 '):'')+'빔 가르개 B':'위상 지연기 P';
+      h+='<div class="row"><b>'+nm+'</b><div class="eq">'+mat(k,i===0?on:-1)+vec(v)+'='+vec(V[i+1])+'</div><div class="ex">'+[0,1].map(function(j){
+        return '<div><span class="p'+(j+1)+'">길 '+(j+1)+'</span> = '+[0,1].map(function(m){var t=H(M[j][m]);return (t[0]==='−'&&m?'('+t+')':t)+' × <span class="p'+(m+1)+'">'+H(v[m])+'</span>'}).join(' + ')+'</div>'}).join('')+'</div></div>'});
+    if(S.dev==='mz')h+='<div class="row"><b>셋을 곱하면<br>B&nbsp;P&nbsp;B</b><div class="eq"><span class="fr">1<i>2</i></span>'+cells([EP+' + 1',EP+' − 1',EP+' − 1',EP+' + 1'],on)+vec(V[0])+'='+vec(V[3])+'</div><div class="ex">먼저 지나는 것을 오른쪽에 쓴다.<br>장치 전체가 행렬 하나가 되었다.</div></div>';
+    $('rows').innerHTML=h}
+
+  /* ---------- 화살표의 합 ---------- */
+  function arrow(g,x1,y1,x2,y2,c,w){var L=Math.hypot(x2-x1,y2-y1);if(L<1)return;var u=(x2-x1)/L,v=(y2-y1)/L,h=Math.min(9,L*.6);line(g,x1,y1,x2-u*h*.7,y2-v*h*.7,c,w);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-u*h-v*h*.5,y2-v*h+u*h*.5);g.lineTo(x2-u*h+v*h*.5,y2-v*h-u*h*.5);g.fill()}
+  function sums(){
+    var K=DEV[S.dev],k=K[K.length-1],v=V[V.length-2],O=V[V.length-1],M=k==='B'?B:Pm(S.phi*PI/180);
+    [0,1].forEach(function(j){var g=open('s'+j,170);if(!g.W)return;var x=g.W/2,y=85,r=Math.min(70,x-6),p=mul(M[j][0],v[0]),q=mul(M[j][1],v[1]),s=O[j];
+      g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.stroke();line(g,x-r,y,x+r,y,C.line);line(g,x,y-r,x,y+r,C.line);
+      // 합을 굵고 옅게 깔고, 두 조각을 이어 그린다
+      g.globalAlpha=.35;arrow(g,x,y,x+s[0]*r,y-s[1]*r,C.ink,7);g.globalAlpha=1;
+      arrow(g,x,y,x+p[0]*r,y-p[1]*r,C.a,2.5);arrow(g,x+p[0]*r,y-p[1]*r,x+s[0]*r,y-s[1]*r,C.b,2.5);
+      if(abs2(s)<1e-5){g.fillStyle=C.ink;g.beginPath();g.arc(x,y,4,0,2*PI);g.fill()}
+      $('t'+j).innerHTML='<b>길 '+(j+1)+'로 나가는 진폭</b><br><span class="p1">'+H(p)+'</span> + <span class="p2">'+(q[0]<-.005&&Math.abs(q[1])<.005?'('+H(q)+')':H(q))+'</span> <b style="white-space:nowrap">= '+H(s)+'</b><br>확률 |'+H(s)+'|² = <b>'+pct(s)+'</b>'})}
+
+  function read(){
+    var i=S.inp,O=V[V.length-1],t;
+    if(S.dev==='bs')t=['빛이 반씩 갈라진다. 넣은 진폭이 (1, 0)이라서 <b>행렬의 1열이 그대로 출력</b>이다.',
+      '이번에는 <b>행렬의 2열이 그대로 출력</b>이다. 확률은 똑같이 반씩이지만, 길 2로 나가는 파동은 −가 붙어 뒤집혀 있다.',
+      '두 빛을 함께 넣으면 출력도 <b>1열과 2열을 같은 비율로 더한 것</b>이 된다. 길 1에서는 두 조각이 더해지고, 길 2에서는 부호가 반대라 지워진다.'][i];
+    else if(S.dev==='ps')t=i===1?'위상 지연기는 길 1에만 있어서, 길 2로만 넣은 빛에는 아무 일도 일어나지 않는다.':'길 1의 파동이 φ만큼 늦어질 뿐 크기는 그대로다. 그래서 <b>φ를 바꾸어도 나올 확률은 변하지 않는다</b>. 이 차이는 두 길을 다시 합쳐야 드러난다.';
+    else if(i===2)t='첫 번째 빔 가르개에서 빛이 모두 길 1로 모인다. 안에서 한 길만 지나므로 간섭할 짝이 없고, φ를 바꾸어도 <b>언제나 50%씩</b> 나온다.';
+    else t='나가는 곳마다 길 1로 온 조각과 길 2로 온 조각이 만난다. 조각 하나의 확률은 25%씩이라 <b>확률끼리 더했다면 늘 50%</b>였을 것이다. 실제로는 진폭을 먼저 더하므로, φ에 따라 '+(i?'길 1은 sin²(φ/2), 길 2는 cos²(φ/2)':'길 1은 cos²(φ/2), 길 2는 sin²(φ/2)')+'가 된다. 지금은 <b>'+pct(O[0])+'와 '+pct(O[1])+'</b>이다.';
+    $('read').innerHTML=t}
+
+  var paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
+  function draw(){if(!V)return;drawPic();sums()}
+  function update(){V=chain(S.dev,S.inp,S.phi);$('ophi').textContent=S.phi+'°';$('phiBox').hidden=S.dev==='bs';
+    document.querySelectorAll('#dev button,#inp button').forEach(function(b){b.setAttribute('aria-pressed',String(S[b.dataset.k])===b.dataset.v)});
+    $('play').textContent=paused?'▶ 움직이기':'❚❚ 멈추기';rows();read();draw();fit()}
+  function btn(box,k,v,t){var b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.dataset.v=v;b.onclick=function(){S[k]=v;update()};$(box).appendChild(b)}
+  btn('dev','dev','bs','빔 가르개');btn('dev','dev','ps','위상 지연기');btn('dev','dev','mz','둘을 이은 간섭계 (Mach–Zehnder)');
+  btn('inp','inp',0,'길 1만');btn('inp','inp',1,'길 2만');btn('inp','inp',2,'두 길에 함께');
+  $('phi').addEventListener('input',function(){S.phi=+this.value;update()});
+  $('play').onclick=function(){paused=!paused;update()};
+  // 처음 모습: 빔 가르개. #ps는 위상 지연기, #mz는 간섭계
+  if(DEV[location.hash.slice(1)])S.dev=location.hash.slice(1);
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe($('pic'))}catch(e){}
+  update();
+  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible){time=(time+dt*3)%(2*PI);drawPic()}requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LM={chain:chain};
+})();
+</script>
+</body>
+</html>
