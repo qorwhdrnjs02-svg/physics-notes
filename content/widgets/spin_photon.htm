@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>누가 보낸 광자인가</title>
+<title>머무는 스핀과 나는 광자</title>
 <style>
 :root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--p:#c99a1a;--q:#3f8f63;--e:#a8327a;--fill:rgba(40,75,99,.12)}
 :root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--p:#ecc452;--q:#79c99b;--e:#e883bf;--fill:rgba(123,151,170,.2)}
@@ -29,11 +29,31 @@ canvas{display:block;width:100%}
 .end{margin:8px 0;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;min-height:7.6em}
 .end b{font-size:16px}
 .end.on{border-color:var(--e)}.end.on b{color:var(--e)}
+.now{margin:4px 0 8px;font-size:14px;min-height:3.2em}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.role>div{border:1px solid var(--line);border-top:4px solid var(--a);border-radius:6px;padding:7px 10px}
+.role>.f{border-top-color:var(--p)}
+.role b{display:block;font-size:15px}
+.role small{display:block;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
 .note{margin:10px 0 0;color:var(--mute);font-size:13px}
-@media(max-width:480px){.end{min-height:12.8em}}
+@media(max-width:480px){.now{min-height:6.4em}.end{min-height:12.8em}}
 </style>
 </head>
 <body>
+<div class="btns" id="view"></div>
+<div id="dev">
+<p class="goal"><b>스핀은 제자리에 머물며 저장하고, 광자는 날아가서 잇는다</b><br>멀리 떨어진 두 전자 스핀을, 스핀은 옮기지 않고 광자만 보내서 얽는 장치이다.</p>
+<canvas id="scene" role="img" aria-label="두 다이아몬드의 전자 스핀은 제자리에 있고, 광자가 광섬유를 날아 가운데에서 만난 뒤 사라지면 두 스핀이 얽히는 그림"></canvas>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns"><button id="play"></button><button id="replay">처음부터 보기</button></div>
+<div class="role">
+<div><b>머무는 큐비트</b><small>stationary qubit = 전자 스핀</small>전자 스핀은 다이아몬드 안에 머물며 양자 정보를 오래 저장한다. 전자 스핀은 먼 곳으로 갈 수 없다.</div>
+<div class="f"><b>나는 큐비트</b><small>flying qubit = 광자</small>광자는 광섬유를 따라 먼 곳까지 양자 정보를 나른다. 광자는 한곳에 오래 머물 수 없다.</div>
+</div>
+<p class="note">다이아몬드 하나에 넣을 수 있는 스핀의 수에는 한계가 있다. 광자로 다이아몬드를 여럿 이으면 함께 쓰는 스핀의 수를 늘릴 수 있다. 기사는 이것을 "확장성"이라고 부른다. 그림은 검출기가 광자를 1개 잡아 성공한 때를 보여 주며, 광자의 이동은 아주 느리게 그렸다.</p>
+</div>
+<div id="why" hidden>
 <p class="goal"><b>누가 보낸 광자인지 알 수 없으면, 두 전자 스핀이 얽힌다</b><br>전자 스핀은 ↑이면 광자를 1개 보내고, ↓이면 보내지 않는다.</p>
 <h2>잡힌 광자의 개수는 ↑인 스핀의 개수와 같다</h2>
 <div class="cnt">
@@ -48,6 +68,7 @@ canvas{display:block;width:100%}
 <p class="end" id="end" aria-live="polite"></p>
 <div class="btns"><button id="again">광자 다시 보내기</button></div>
 <p class="note">"A가 보냄"과 "B가 보냄"이 겹칠 수 있는 까닭은, 연구자가 처음에 A와 B를 모두 ↑와 ↓의 중첩으로 만들어 두었기 때문이다. 이 그림은 광자가 도중에 사라지지 않는다고 보았다.</p>
+</div>
 
 <script>
 (function(){
@@ -58,6 +79,8 @@ canvas{display:block;width:100%}
   theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
 
   var MODES=[['mix','길을 섞으면 (빔 가르개 있음)'],['sep','길을 섞지 않으면 (빔 가르개 없음)']];
+  var view='dev',tt=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,cap='';
+  if(!playing)tt=1;
   var mode='mix',p=0,side=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches; // side: 울린 검출기 (0 왼쪽, 1 오른쪽). 길을 섞으면 오른쪽이 울릴 때 두 경우 사이의 부호가 −가 되므로 왼쪽만 보인다
   function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
   function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
@@ -87,7 +110,30 @@ canvas{display:block;width:100%}
       else{var z=(u-.6)/.4;for(i=0;i<2;i++)photon(g,xc+(xD[i]-xc)*z,yB+(yD-yB)*z,C.p,.5)}}
     if(dead&&done>0){g.globalAlpha=.72*done;g.fillStyle=C.bg;g.fillRect(x0+3,30,w-6,230);g.globalAlpha=done;line(g,x0+w*.2,60,x0+w*.8,236,C.mute,3);line(g,x0+w*.8,60,x0+w*.2,236,C.mute,3)}
     g.restore()}
+  // 장치 전체: 스핀은 제자리에 있고 광자만 움직인다
+  function scene(){
+    var g=open('scene',268),W=g.W;if(!W)return;var small=W<480,bw=small?88:130,xs=[bw/2+2,W-bw/2-2],xc=W/2,yS=92,yB=160,k=small?34:62,xD=[xc-k,xc+k],yD=212,i,q=tt;
+    function e(a,b){var u=Math.max(0,Math.min(1,(q-a)/(b-a)));return u*u*(3-2*u)}
+    var fly=Math.max(0,Math.min(1,(q-.16)/.4)),split=e(.56,.63),hit=q>.63,lk=e(.68,.78);
+    for(i=0;i<2;i++){g.strokeStyle=C.line;g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(xs[i]+(i?-1:1)*bw/2,yS+30);g.lineTo(xc,yB);g.lineTo(xD[1-i],yD);g.stroke()}
+    for(i=0;i<2;i++){g.fillStyle=C.bg;g.fillRect(xs[i]-bw/2,26,bw,128);g.fillStyle=C.fill;g.fillRect(xs[i]-bw/2,26,bw,128);g.strokeStyle=C.a;g.lineWidth=1.6;g.strokeRect(xs[i]-bw/2,26,bw,128);txt(g,'다이아몬드 '+'AB'[i],xs[i],17,C.ink,'center',13,true);
+      txt(g,'전자 스핀',xs[i],46,C.a,'center',13,true);txt(g,q>.68?'그대로 있다':'머문다',xs[i],143,C.a,'center',13)}
+    if(lk>0){var x1=xs[0]+26,x2=xs[1]-26,L=x2-x1,n=Math.round(L/24),x;g.globalAlpha=lk;g.strokeStyle=C.e;g.lineWidth=3;g.beginPath();for(x=0;x<=L;x+=2){var y=yS-5*Math.sin(2*PI*n*x/L);g[x?'lineTo':'moveTo'](x1+x,y)}g.stroke();txt(g,'얽힘',xc,yS-14,C.e,'center',15,true);g.globalAlpha=1}
+    else txt(g,small?'멀리':'멀리 떨어져 있다',xc,yS-14,C.mute,'center',13);
+    for(i=0;i<2;i++){g.fillStyle=C.bg;g.beginPath();g.arc(xs[i],yS,26,0,2*PI);g.fill();g.strokeStyle=C.a;g.lineWidth=2;g.stroke();
+      arrow(g,xs[i],yS,0,-20,lk>.5?(i?C.b:C.a):C.ink,1);arrow(g,xs[i],yS,0,20,lk>.5?(i?C.a:C.b):C.ink,1)}
+    line(g,xc,yB-16,xc,yB+16,C.ink,3.5);
+    txt(g,'빔 가르개',xc,yB-23,C.mute,'center',12.5);
+    for(i=0;i<2;i++){var h=hit&&!i;g.fillStyle=h?C.p:C.fill;g.beginPath();g.arc(xD[i],yD+3,16,0,PI);g.closePath();g.fill();g.strokeStyle=h?C.p:C.mute;g.lineWidth=h?2.4:1.3;g.stroke()}
+    txt(g,hit?'딸깍! 광자는 검출되어 사라졌다':'검출기',xc,yD+42,hit?C.ink:C.mute,'center',13,hit);
+    if(q>.16&&!hit)for(i=0;i<2;i++){var px,py;if(split>0){px=xc+(xD[i]-xc)*split;py=yB+(yD-yB)*split}else{var x0=xs[i],y0=yS+30-(yB-yS-30)*(bw/2)/(xc-xs[0]-bw/2);px=x0+(xc-x0)*fly;py=y0+(yB-y0)*fly;if(Math.abs(px-xs[i])<bw/2+6)continue}
+      photon(g,px,py,C.p,.55);if(!split&&fly<.8&&Math.abs(px-xs[i])>bw/2+20){txt(g,'광자',px,py+27,C.ink,'center',13,true);txt(g,'난다',px,py+43,C.ink,'center',13)}}
+    var t=q<.16?'<b>준비.</b> 연구자가 두 전자 스핀을 ↑와 ↓의 중첩으로 만든다. 두 스핀은 아직 서로 아무 상관이 없다.':
+      q<.63?'<b>광자가 난다.</b> 각 스핀이 자기와 얽힌 광자를 가운데로 보낸다. 스핀은 제자리에 머문다. 광자는 "있음"과 "없음"이 겹쳐 있어서 흐리게 그렸다.':
+      '<b>스핀이 얽힌 채로 남는다.</b> 광자는 할 일을 마치고 사라졌다. 누가 보낸 광자인지 알 수 없어서, 만난 적 없는 두 스핀이 얽혔다.';
+    if(t!==cap){cap=t;$('now').innerHTML=t;fit()}}
   function draw(){
+    if(view==='dev')return scene();
     var g=open('pic',318),W=g.W;if(!W)return;var gap=W<480?22:44,w=(W-gap)/2,mix=mode==='mix',d=sm(.72,.9);
     panel(g,0,w,0);panel(g,w+gap,w,1);
     if(p>.55){var same=mix?'두 그림의 검출기 모습이 똑같다. 누가 보냈는지 알 수 없다.':'두 그림의 검출기 모습이 다르다. '+(side?'오른쪽':'왼쪽')+'이 울렸으니 '+'AB'[side]+'가 보냈다.',a=W<480?same.split('. '):[same];
@@ -107,10 +153,15 @@ canvas{display:block;width:100%}
   // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
   function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
-  set(location.hash==='#sep'?'sep':'mix');
-  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;if(p<1){p=Math.min(1,p+dt/4.5);draw()}requestAnimationFrame(tick)}
+  function show(v){view=v;$('dev').hidden=v!=='dev';$('why').hidden=v==='dev';document.querySelectorAll('#view button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});if(v==='why')go();else draw();fit()}
+  [['dev','스핀과 광자의 역할'],['why','왜 얽히는가: 누가 보낸 광자인가']].forEach(function(o){var b=document.createElement('button');b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){show(o[0])};$('view').appendChild(b)});
+  function label(){$('play').textContent=playing?'멈추기':'움직이기'}
+  $('play').onclick=function(){playing=!playing;if(playing&&tt>=1)tt=0;label();draw()};
+  $('replay').onclick=function(){tt=0;playing=true;label();draw()};
+  label();set(location.hash==='#sep'?'sep':'mix');show(location.hash==='#sep'||location.hash==='#why'?'why':'dev');
+  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;if(view==='dev'){if(playing){tt=(tt+dt/13)%1;draw()}}else if(p<1){p=Math.min(1,p+dt/4.5);draw()}requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
-  window.SP={at:function(m,sd,x){set(m);side=sd;p=x;draw()}};
+  window.SP={dev:function(x){show('dev');playing=false;label();tt=x;draw()},at:function(m,sd,x){show('why');set(m);side=sd;p=x;draw()}};
 })();
 </script>
 </body>
