@@ -93,7 +93,7 @@ sup{font-size:.74em;line-height:0}
   function H(c){var q=parts(c);return q[0]+(q[1]?'<sup>'+q[1]+'</sup>':'')}
   // 장치마다 하는 일. 빔 가르개만 넣는 방향을 고른다
   var GOAL={bs:'<b>빛 하나를 두 길로 나누는 장치</b><br>비스듬한 반투명 거울이다. 들어온 빛의 반은 반사하고 반은 뚫고 지나간다.',
-    ps:'<b>한쪽 길의 빛만 늦추는 장치</b><br>길 1에만 놓인 판이다. 두 길에 똑같은 빛을 넣고, 판을 지난 뒤 물결이 얼마나 어긋나는지 본다.',
+    ps:'<b>한쪽 길의 빛만 늦추는 장치</b><br>길 1에만 놓인 판이다. 두 길에 똑같은 빛을 넣고, 판을 지난 뒤 물결이 얼마나 어긋나는지 본다. 파장판은 한 빛의 x, y 편광 성분 사이를 늦춰 편광을 바꾸지만, 이 장치(phase shifter)는 두 길 사이를 늦추고 편광은 바꾸지 않는다.',
     mz:'<b>나누고, 한쪽을 늦추고, 다시 합치는 장치</b><br>왼쪽에서 넣은 빛이 위로 나갈지 오른쪽으로 나갈지를 위상 φ 하나로 고른다.'};
   function inp(){return S.dev==='bs'?S.inp:S.dev==='ps'?2:0}
   function pct(c){return Math.round(abs2(c)*100)+'%'}
@@ -154,7 +154,7 @@ sup{font-size:.74em;line-height:0}
   function mat(k,on){return k==='B'?FR+cells(['1','1','1','−1'],on):cells([EP,'0','0','1'],on)}
   function rows(){
     var on=inp()<2?inp():-1,K=DEV[S.dev],h='';
-    K.forEach(function(k,i){var v=V[i],M=k==='B'?B:Pm(S.phi*PI/180),nm=S.dev==='mz'?['1 나누기<br>B','2 늦추기<br>P','3 합치기<br>B'][i]:k==='B'?'빔 가르개 B':'위상 지연기 P';
+    K.forEach(function(k,i){var v=V[i],M=k==='B'?B:Pm(S.phi*PI/180),nm=S.dev==='mz'?['1 나누기<br>B','2 늦추기<br>P','3 합치기<br>B'][i]:k==='B'?'빔 가르개 B':'위상 조절기 P';
       h+='<div class="row"><b>'+nm+'</b><div class="eq">'+mat(k,i===0?on:-1)+vec(v)+'='+vec(V[i+1])+'</div><div class="ex">'+[0,1].map(function(j){
         return '<div><span class="p'+(j+1)+'">길 '+(j+1)+'</span> = '+[0,1].map(function(m){var t=H(M[j][m]);return (t[0]==='−'&&m?'('+t+')':t)+' × <span class="p'+(m+1)+'">'+H(v[m])+'</span>'}).join(' + ')+'</div>'}).join('')+'</div></div>'});
     if(S.dev==='mz')h+='<div class="row"><b>한꺼번에<br>B&nbsp;P&nbsp;B</b><div class="eq"><span class="fr">1<i>2</i></span>'+cells([EP+' + 1',EP+' − 1',EP+' − 1',EP+' + 1'],on)+vec(V[0])+'='+vec(V[3])+'</div><div class="ex">먼저 지나는 것을 오른쪽에 쓴다.<br>장치 전체가 행렬 하나가 되었다.</div></div>';
@@ -187,12 +187,12 @@ sup{font-size:.74em;line-height:0}
     document.querySelectorAll('#dev button,#inp button,#go button').forEach(function(b){b.setAttribute('aria-pressed',String(S[b.dataset.k])===b.dataset.v)});
     $('play').textContent=paused?'▶ 움직이기':'❚❚ 멈추기';rows();read();draw();fit()}
   function btn(box,k,v,t){var b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.dataset.v=v;b.onclick=function(){S[k]=v;update()};$(box).appendChild(b)}
-  btn('dev','dev','bs','빔 가르개');btn('dev','dev','ps','위상 지연기');btn('dev','dev','mz','간섭계 (Mach–Zehnder)');
+  btn('dev','dev','bs','빔 가르개');btn('dev','dev','ps','위상 조절기');btn('dev','dev','mz','간섭계 (Mach–Zehnder)');
   btn('inp','inp',0,'왼쪽에서');btn('inp','inp',1,'아래에서');btn('inp','inp',2,'양쪽에서 함께');
   btn('go','phi',0,'φ = 0° 모두 위로');btn('go','phi',90,'φ = 90° 반반');btn('go','phi',180,'φ = 180° 모두 오른쪽으로');
   $('phi').addEventListener('input',function(){S.phi=+this.value;update()});
   $('play').onclick=function(){paused=!paused;update()};
-  // 처음 모습: 빔 가르개. #ps는 위상 지연기, #mz는 간섭계
+  // 처음 모습: 빔 가르개. #ps는 위상 조절기, #mz는 간섭계
   if(DEV[location.hash.slice(1)])S.dev=location.hash.slice(1);
 
   // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
