@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demultiplexing 장치</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--fill:rgba(40,75,99,.14)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--fill:rgba(123,151,170,.22)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.goal{margin:2px 0 10px;padding:7px 11px;background:var(--fill);border-radius:6px;font-size:14px}
+.goal b{font-size:15px}
+canvas{display:block;width:100%}
+.now{margin:6px 0 8px;font-size:14px;min-height:4.8em}
+h2{font-size:15px;line-height:1.45;margin:18px 0 4px}
+dl{margin:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;font-size:14px}
+dt{border-top:1px solid var(--line);padding:9px 0}
+dt svg{display:block;width:34px;height:24px}
+dd{margin:0;border-top:1px solid var(--line);padding:6px 0}
+.read{margin:6px 0 0;border:solid var(--line);border-width:1px 0;padding:8px 0;font-size:14px}
+.note{margin:10px 0 0;color:var(--mute);font-size:13px}
+@media(max-width:480px){.now{min-height:6.4em}}
+</style>
+</head>
+<body>
+<p class="goal"><b>양자점 하나가 차례로 낸 광자를, 여러 길에 나누어 동시에 도착시키는 장치</b><br>스위치가 광자를 서로 다른 길로 보내고, 길이가 다른 광섬유가 도착 시각을 맞춘다.</p>
+<div class="btns" id="mode"></div>
+<canvas id="pic" role="img" aria-label="양자점에서 차례로 나온 광자 네 개가 스위치에서 네 길로 갈라지고, 광섬유 고리를 돌아 아래쪽 장치에 들어가는 그림"></canvas>
+<p class="now" id="now"></p>
+<div class="btns"><button id="play">멈추기</button><button id="step">조금씩 앞으로</button></div>
+
+<h2>광자가 나온 시각과 들어간 시각</h2>
+<canvas id="time" role="img" aria-label="양자점이 광자를 낸 시각과 광자가 장치에 들어간 시각을 견주는 표"></canvas>
+<p class="read" id="read" aria-live="polite"></p>
+
+<h2>부품이 하는 일</h2>
+<dl>
+<dt><svg viewBox="0 0 34 24"><circle cx="17" cy="12" r="8" fill="var(--b)"/><path d="M12 12h10" stroke="var(--bg)" stroke-width="2.5"/></svg></dt>
+<dd><b>광자</b>: 안의 막대는 광자를 앞에서 본 편광 방향이다. 양자점은 광자를 모두 수평 편광(가로 막대)으로 낸다.</dd>
+<dt><svg viewBox="0 0 34 24"><rect x="7" y="4" width="20" height="16" fill="var(--b)" fill-opacity=".35" stroke="var(--b)" stroke-width="2.2"/></svg></dt>
+<dd><b>포켈스 셀(Pockels cell)</b>: 전압을 걸면 지나가는 광자의 편광을 수평에서 수직으로 돌린다. 전압을 끄면 편광을 그대로 둔다. 전압으로 켜고 끄는 파장판이다.</dd>
+<dt><svg viewBox="0 0 34 24"><rect x="8" y="3" width="18" height="18" fill="var(--fill)" stroke="var(--ink)" stroke-width="1.4"/><path d="M8 3l18 18" stroke="var(--ink)" stroke-width="1.4"/></svg></dt>
+<dd><b>편광 빔 가르개</b>: 수평 편광인 광자는 통과시키고, 수직 편광인 광자는 반사해서 아래 길로 보낸다. 포켈스 셀과 편광 빔 가르개가 한 쌍으로 스위치 하나가 된다.</dd>
+<dt><svg viewBox="0 0 34 24"><path d="M10 0v24" stroke="var(--a)" stroke-width="2"/><circle cx="18" cy="12" r="8" fill="none" stroke="var(--a)" stroke-width="2"/></svg></dt>
+<dd><b>광섬유 고리</b>: 광자가 먼 길을 돌게 해서 도착을 늦춘다. 광섬유에서 빛은 10 ns 동안 약 2 m를 간다. 그래서 고리 한 바퀴를 2 m로 만들면 광자가 10 ns 늦어진다.</dd>
+<dt><svg viewBox="0 0 34 24"><rect x="5" y="9" width="24" height="6" fill="var(--bg)" stroke="var(--a)" stroke-width="1.6"/></svg></dt>
+<dd><b>반파장판</b>: 마지막 길의 광자만 수평 편광으로 남으므로, 이 판이 그 광자의 편광도 수직으로 돌린다. 네 광자의 편광이 같아야 서로 구별되지 않는다.</dd>
+</dl>
+<p class="note">양자점이 광자를 10 ns마다 하나씩 낸다고 정하고, 광자가 하나도 사라지지 않는다고 보았다. 스위치 사이를 지나는 짧은 시간은 세지 않았다. 광자 옆의 숫자는 네 개 묶음 안에서 나온 순서이다. 기사 그림 6 오른쪽의 실제 장치는 포켈스 셀과 편광 빔 가르개 19쌍을 나뭇가지처럼 이어 광자를 길 20개로 나누고, 길이가 다른 광섬유로 도착 시각을 맞추었다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['ink','mute','line','a','b','fill','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window){document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px'}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  // 시간의 단위는 광자가 나오는 간격(10 ns)이다. n번째 광자는 시각 n에 나온다
+  var M=4,LEAD=.3,HOP=.2,DROP=.9,ORD=['첫','두','세','네'];
+  var mode='both',t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function path(n){return mode==='off'?M-1:n%M}              // 가는 길
+  function loops(c){return mode==='same'?0:M-1-c}            // 그 길의 고리 수
+  function atSwitch(n,c){return n+LEAD+c*HOP}                // 스위치 c에 닿는 시각
+  function arrive(n){var c=path(n);return atSwitch(n,c)+DROP+loops(c)*(1+HOP)}
+
+  function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
+  function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
+  function line(g,x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+  function photon(g,x,y,v,k,al,left){g.globalAlpha=al;g.fillStyle=C.b;g.beginPath();g.arc(x,y,8,0,2*PI);g.fill();if(v)line(g,x,y-5,x,y+5,C.bg,2.5);else line(g,x-5,y,x+5,y,C.bg,2.5);
+    if(k)txt(g,String(k),left?x-12:x,left?y+5:y-12,C.ink,left?'right':'center',12.5,true);g.globalAlpha=1}
+
+  function drawPic(){
+    var g=open('pic',430),W=g.W;if(!W)return;
+    var small=W<480,x0=small?22:44,cx0=small?58:110,cw=(W-cx0)/M,Y=74,r=Math.min(19,cw*.24),yL=126,gapL=2*r+10,yD=366,i,j,n;
+    function X(c){return cx0+cw*(c+(small?.34:.42))}
+    function yc(j){return yL+r+j*gapL}
+    var cell=small?18:26;
+    // 길
+    line(g,x0,Y,X(M-1),Y,C.line,3);
+    for(i=0;i<M;i++){line(g,X(i),Y,X(i),yD,C.a,2);
+      for(j=0;j<loops(i);j++){g.strokeStyle=C.a;g.lineWidth=2;g.beginPath();g.arc(X(i)+r,yc(j),r,0,2*PI);g.stroke()}
+      var q=loops(i),ty=yD-46;
+      txt(g,q?q+'바퀴':'바로',X(i)+9,ty,C.ink,'left',13,true);if(q){txt(g,2*q+' m 더',X(i)+9,ty+16,C.mute,'left',12);txt(g,10*q+' ns'+(small?'':' 늦게'),X(i)+9,ty+32,C.mute,'left',12)}}
+    // 양자점
+    g.fillStyle=C.bg;g.strokeStyle=C.ink;g.lineWidth=1.4;g.beginPath();g.moveTo(x0,Y-13);g.lineTo(x0+13,Y+13);g.lineTo(x0-13,Y+13);g.closePath();g.fill();g.stroke();txt(g,'양자점',x0,Y+31,C.ink,'center',12.5,true);
+    // 스위치와 끝 거울
+    for(i=0;i<M-1;i++){var on=false;if(mode!=='off')for(n=Math.floor(t)-1;n<=t;n++)if(n>=0&&n%M===i&&Math.abs(t-atSwitch(n,i))<.32)on=true;
+      var x=X(i),px=x-11-5-cell;g.fillStyle=C.bg;g.fillRect(px,Y-13,cell,26);g.fillStyle=on?C.b:C.fill;g.globalAlpha=on?.35:1;g.fillRect(px,Y-13,cell,26);g.globalAlpha=1;g.strokeStyle=on?C.b:C.ink;g.lineWidth=on?2.4:1.4;g.strokeRect(px,Y-13,cell,26);
+      g.fillStyle=C.bg;g.fillRect(x-11,Y-11,22,22);g.fillStyle=C.fill;g.fillRect(x-11,Y-11,22,22);g.strokeStyle=C.ink;g.lineWidth=1.4;g.strokeRect(x-11,Y-11,22,22);line(g,x-11,Y-11,x+11,Y+11,C.ink,1.4);
+      txt(g,on?'켜짐':'꺼짐',px+cell/2,Y-34,on?C.b:C.mute,'center',12.5,on)}
+    line(g,X(M-1)-10,Y-10,X(M-1)+10,Y+10,C.ink,3);txt(g,'거울',X(M-1),Y-34,C.mute,'center',12.5);
+    g.fillStyle=C.bg;g.fillRect(X(M-1)-13,Y+28,26,6);g.strokeStyle=C.a;g.lineWidth=1.6;g.strokeRect(X(M-1)-13,Y+28,26,6);
+    txt(g,small?'스위치 3개':'스위치 3개 (포켈스 셀 + 편광 빔 가르개)',X(0)-11-5-cell,16,C.ink,'left',12.5,true);
+    // 장치
+    var inn=0,lastA=-9;for(n=Math.max(0,Math.floor(t)-12);n<=t;n++){var d=t-arrive(n);if(d>=0&&d<.6){inn++;lastA=n}}
+    g.fillStyle=C.bg;g.fillRect(cx0-8,yD,W-cx0+6,50);g.fillStyle=inn>1?C.b:C.fill;g.globalAlpha=inn>1?.28:1;g.fillRect(cx0-8,yD,W-cx0+6,50);g.globalAlpha=1;g.strokeStyle=inn?C.b:C.ink;g.lineWidth=inn?2.2:1.4;g.strokeRect(cx0-8,yD,W-cx0+6,50);
+    txt(g,small?'광자를 동시에 받아야 하는 장치':'광자를 동시에 받아야 하는 장치 (예: 보존 샘플링)',(cx0+W)/2-4,yD+21,C.ink,'center',13,true);
+    txt(g,inn?(inn>1?'광자 '+inn+'개가 동시에 들어왔다':'광자가 1개만 들어왔다'):'기다리는 중',(cx0+W)/2-4,yD+40,inn?C.b:C.mute,'center',13,inn>1);
+    // 광자
+    for(n=Math.max(0,Math.floor(t)-12);n<=t;n++){var c=path(n),k=n%M+1,s=t-n,ts=atSwitch(n,c)-n,left=false,px2,py,v=false,al=1;
+      if(s<ts){ // 가로 길: 첫 스위치까지 LEAD, 그 뒤로 스위치마다 HOP
+        px2=s<LEAD?x0+(X(0)-x0)*s/LEAD:X(0)+cw*(s-LEAD)/HOP;py=Y;v=c<M-1&&px2>X(c)-16-cell/2}
+      else{var u=s-ts,len=yD-Y,y=Y,q2=loops(c),done=false;px2=X(c);left=true;
+        for(j=0;j<q2;j++){var tj=(yc(j)-Y)/len*DROP+j*(1+HOP);if(u<tj)break;if(u<tj+1+HOP){var th=PI-2*PI*(u-tj)/(1+HOP);px2=X(c)+r+r*Math.cos(th);py=yc(j)+r*Math.sin(th);done=true;break}}
+        if(!done)py=Y+(u-j*(1+HOP))/DROP*len;
+        v=c<M-1||py>Y+31;if(py>yD-4)al=0;if(px2>X(c)+3)left=false}
+      if(al)photon(g,px2,py,v,k,al,left)}
+  }
+
+  function drawTime(){
+    var g=open('time',182),W=g.W;if(!W)return;var small=W<480,x0=small?16:20,T=(W-x0-16)/12,i,n;
+    function X(ns){return x0+ns/10*T}
+    txt(g,'양자점이 광자를 낸 시각',0,14,C.ink,'left',13,true);line(g,0,42,W,42,C.line,1.5);
+    txt(g,'광자가 장치에 들어간 시각',0,74,C.ink,'left',13,true);line(g,0,160,W,160,C.line,1.5);
+    for(i=0;i<=12;i+=2){line(g,X(i*10),160,X(i*10),164,C.mute,1);txt(g,i*10+(i===12?' ns':''),X(i*10)+(i===12?14:0),178,C.mute,i===12?'right':'center',11.5)}
+    var stack={};for(n=0;n<12;n++){dot(X(n*10),32);var a=mode==='both'?(Math.floor(n/M)*M+M-1)*10:n*10;stack[a]=(stack[a]||0)+1;dot(X(a),160-10-(stack[a]-1)*17)}
+    function dot(x,y){g.fillStyle=C.b;g.beginPath();g.arc(x,y,7,0,2*PI);g.fill()}
+  }
+
+  var READ={
+    both:'스위치와 광섬유를 함께 쓰면 <b>광자 4개가 동시에</b> 들어간다. 대신 장치는 40 ns마다 한 번씩만 광자를 받는다. 양자점이 낸 광자 100개는 4개짜리 묶음 25개가 된다.',
+    off:'스위치를 끄면 모든 광자가 곧게 지나 마지막 길로 간다. 장치에는 광자가 <b>한 길로, 하나씩만</b> 들어간다. 광자끼리 만나지 못하므로 간섭하지 않는다.',
+    same:'스위치가 광자를 네 길로 나누었지만, 광섬유 길이가 모두 같아서 먼저 나온 광자가 먼저 도착한다. 장치에는 광자가 여전히 <b>하나씩</b> 들어간다. 길을 나누는 것만으로는 부족하고, 먼저 나온 광자를 늦추어야 한다.'};
+  var shown='';
+  function caption(){var k=Math.floor(t)%M,o=ORD[k]+' 번째 광자',s;
+    if(mode==='off')s='<b>'+o+'가 나왔다.</b> 포켈스 셀이 모두 꺼져 있어서 광자는 수평 편광 그대로이다. 편광 빔 가르개 세 개가 이 광자를 모두 통과시키고, 끝의 거울이 광자를 마지막 길로 보낸다.';
+    else if(k===M-1)s='<b>'+o+'가 나왔다.</b> 이때는 포켈스 셀이 모두 꺼져 있다. 편광 빔 가르개 세 개가 이 광자를 통과시키고, 끝의 거울이 광자를 마지막 길로 보낸다.';
+    else s='<b>'+o+'가 나왔다.</b> '+ORD[k]+' 번째 스위치의 포켈스 셀이 켜져서 이 광자의 편광을 수직으로 돌린다. 그러면 편광 빔 가르개가 이 광자를 반사해서 아래 길로 보낸다.';
+    if(mode==='both')s+=k===M-1?' 이 광자는 가장 늦게 나왔으므로 고리를 돌지 않는다.':' 이 광자는 네 번째 광자보다 '+(M-1-k)*10+' ns 먼저 나왔으므로 고리를 '+(M-1-k)+'바퀴 돌며 기다린다.';
+    if(s!==shown){shown=s;$('now').innerHTML=s}}
+  function draw(){drawPic();drawTime();caption()}
+  function set(m){mode=m;t=0;document.querySelectorAll('#mode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===m)});$('read').innerHTML=READ[m];draw();fit()}
+  [['both','스위치와 광섬유를 함께 쓰기'],['off','스위치를 끄면'],['same','광섬유 길이가 모두 같으면']].forEach(function(o){var b=document.createElement('button');b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){set(o[0])};$('mode').appendChild(b)});
+  function label(){$('play').textContent=playing?'멈추기':'움직이기'}
+  $('play').onclick=function(){playing=!playing;label()};
+  $('step').onclick=function(){playing=false;label();t+=.1;drawPic();caption()};
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  label();set('both');
+  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;if(playing){t+=dt/2.6;drawPic();caption()}requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.DM={arrive:arrive,at:function(x){playing=false;label();t=x;draw()},set:set};
+})();
+</script>
+</body>
+</html>
