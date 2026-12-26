@@ -5,7 +5,7 @@ tags:
 ---
 
 > [!abstract] 요지
-> 기댓값은 고전역학의 운동 방정식을 따른다. 위치 기댓값의 변화율은 $\langle p\rangle/m$이고, 운동량 기댓값의 변화율은 힘의 기댓값이다.
+> 위치와 운동량의 기댓값은 고전역학의 운동 방정식을 따른다. 위치 기댓값의 변화율은 $\langle p\rangle/m$이고, 운동량 기댓값의 변화율은 힘의 기댓값이다.
 
 $$
 \frac{d\langle x\rangle}{dt}=\frac{\langle p\rangle}{m},\qquad\frac{d\langle p\rangle}{dt}=\left\langle-\frac{\partial V}{\partial x}\right\rangle
@@ -16,14 +16,14 @@ $$
   \frac{d\langle p\rangle}{dt}=-i\hbar\int\partial_t\left(\Psi^*\partial_x\Psi\right)dx
   $$
   에 Schrödinger 방정식을 넣는다. $V$가 없는 항은 부분적분을 두 번 하면 서로 지워진다. $V$가 있는 항에서는 $-\Psi^*(\partial_xV)\Psi$만 남는다.
-- **뜻**: $-\partial_xV$는 고전역학의 힘이다. 기댓값끼리는 Newton 제2법칙 꼴이 된다.
-- **기댓값을 구하는 법**: 어떤 물리량이든
+- **뜻**: $-\partial_xV$는 고전역학에서 힘이다. 그래서 두 식을 합치면 위치의 기댓값과 힘의 기댓값이 Newton 제2법칙 꼴의 식을 만족한다.
+- **기댓값을 구하는 법**: 어떤 물리량 $Q$이든 그 연산자를 $\Psi^*$와 $\Psi$ 사이에 넣고 적분한다.
   $$
   \langle Q\rangle=\int\Psi^*\,Q(\hat x,\hat p)\,\Psi\,dx
   $$
   ([[운동량 연산자]]).
-- **주의**: $\langle-\partial_xV\rangle$는 $\langle x\rangle$ 자리에서의 힘 $-V'(\langle x\rangle)$와 같지 않다. $V$가 2차 이하이거나(자유 입자, 조화진동자) 파동 묶음이 아주 좁을 때에만 같다. 이 주의는 수업 필기에 없다.
-- **쓰이는 곳**: 묶음 전체가 $p/m$으로 움직인다는 것은 [[위상 속도와 군속도]]에서 다시 나온다. 스핀의 기댓값이 고전 자석처럼 도는 것이 [[Larmor 세차]]이다.
+- **주의**: $\langle-\partial_xV\rangle$는 $\langle x\rangle$ 자리에서의 힘 $-V'(\langle x\rangle)$와 같지 않다. $V$가 2차 이하이거나(자유 입자, 조화진동자) 파동 묶음이 아주 좁을 때에만 두 값이 같다. 이 주의는 수업 필기에 없다.
+- **쓰이는 곳**: 파동 묶음 전체가 $p/m$으로 움직인다는 사실은 [[위상 속도와 군속도]]에서 다시 나온다. 스핀의 기댓값이 고전 자석처럼 도는 것이 [[Larmor 세차]]이다.
 
 ## 생각 흐름
 
