@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T₁과 T₂: 환경이 흐트러뜨리는 두 가지</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+</style>
+</head>
+<body>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns" id="ctl"><button id="hold">멈추기</button><button id="again">처음부터</button></div>
+<canvas id="c" role="img" aria-label="왼쪽은 mₛ = 0에 모아 둔 NV 센터가 ±1로 새어 나가는 T₁, 오른쪽은 나란하던 화살표들이 저마다 다르게 돌아 평균이 줄어드는 T₂를 견주는 그림. 아래 그래프는 0에 남은 비율과 평균 화살표의 길이가 시간에 따라 줄어드는 모습이다"></canvas>
+<p class="note">왼쪽의 점 하나와 오른쪽의 가는 화살표 하나는 각각 NV 센터 하나이다. 오른쪽은 옆으로 누운 화살표를 위에서 내려다본 모습이다. 두 그래프의 시간 눈금은 서로 다르다. NV 센터에서는 보통 T₂가 T₁보다 훨씬 짧다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,W;
+  function open(h){var cv=$('c'),r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(W*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);return W>0}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function ease(x){x=cl(x);return x*x*(3-2*x)}
+
+
+
+
+
+  var T=2.6,W0=1.1,t=0,rest=0,wait=0,held=still,film=false,Z=[],N=24;
+  // 표준정규분포를 고르게 나눈 24개 값: 화살표 i의 잡음 각도는 z√(2t)이고, 평균 길이는 e^(−t)를 따른다
+  (function(){function cdf(x){var s=0,n=200,a=-6;for(var i=0;i<n;i++){var u=a+(x-a)*(i+.5)/n;s+=Math.exp(-u*u/2)}return s*(x-a)/n/Math.sqrt(2*PI)}for(var i=0;i<N;i++){var lo=-4,hi=4;for(var k=0;k<40;k++){var m=(lo+hi)/2;cdf(m)<(i+.5)/N?lo=m:hi=m}Z.push(lo)}})();
+  function stay(q){return 1/3+2/3*Math.exp(-q)} // 0에 남은 비율: 끝에는 세 상태에 고르게 퍼진다
+  function mean(q){var c=0;Z.forEach(function(z){c+=Math.cos(z*Math.sqrt(2*q))});return c/N}
+  function graph(x,y,w,h,f,c,name,tn,F){var X=function(q){return x+q/T*w},Y=function(v){return y+h-v*h};line(x,y-4,x,y+h,C.mute,1.3);line(x,y+h,x+w,y+h,C.mute,1.3);txt(name,x-26,y-14,c,'left',F,true);txt('100%',x-5,Y(1)+5,C.mute,'right',10.5);
+    line(X(1),y,X(1),y+h,C.mute,1,[3,4]);txt(tn,X(1),y+h+18,C.ink,'center',F+1,true);txt('시간',x+w,y+h+18,C.mute,'right',F-1);
+    g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(var i=0;i<=80;i++){var q=t*i/80;i?g.lineTo(X(q),Y(f(q))):g.moveTo(X(q),Y(f(q)))}g.stroke();disc(X(t),Y(f(t)),5.5,c);if(t>.12)txt(Math.round(f(t)*100)+'%',Math.min(X(t)+9,x+w-26),Y(f(t))-8,c,'left',F,true)}
+  function draw(){
+    var nar=$('c').clientWidth<560,ph=344,H=nar?ph*2+14:ph;if(!open(H))return;var tw=Math.min(W,720),x0=(W-tw)/2,pw=nar?tw:(tw-24)/2,F=nar?12.5:13,i;
+    // T₁
+    var x=x0,y=0,cx=x+pw/2+6,hw=pw*.27,L=[156,82,46]; // 0, −1, +1의 높이
+    txt('T₁: 모아 둔 스핀이 새어 나간다',x+2,16,C.ink,'left',F+1.5,true);
+    [['0',156],['−1',82],['+1',46]].forEach(function(k){line(cx-hw,y+k[1],cx+hw,y+k[1],C.ink,2.5);txt(k[0],cx+hw+8,y+k[1]+5,C.ink,'left',F,true)});txt('mₛ',cx+hw+8,y+176,C.mute,'left',F-1);
+    var n=12,gone=8.9*(1-stay(t))/(1-stay(T)),d=Math.min(15,hw/3.6);
+    for(i=0;i<n;i++){var u=ease((gone-i)/.9),lv=L[1+i%2],k=Math.floor(i/2),hx=cx+(i%6-2.5)*d,hy=156-8-Math.floor(i/6)*13,tx=cx+(k-1.5)*d,ty=lv-8;if(i>=8)u=0;disc(hx+(tx-hx)*u,hy+(ty-hy)*u,5,C.e)}
+    graph(x+38,y+226,pw-52,84,stay,C.e,'0에 남은 비율','T₁',F);
+    // T₂
+    if(nar){y=ph+14}else x=x0+pw+24;
+    txt('T₂: 화살표들의 방향이 흩어진다',x+2,y+16,C.ink,'left',F+1.5,true);
+    var ox=x+pw*.36,oy=y+106,r=66,a0=W0*t;
+    g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.arc(ox,oy,r,0,2*PI);g.stroke();
+    g.save();g.globalAlpha=.42;Z.forEach(function(z){var a=a0+z*Math.sqrt(2*t);line(ox,oy,ox+r*Math.sin(a),oy-r*Math.cos(a),C.a,1.6);disc(ox+r*Math.sin(a),oy-r*Math.cos(a),2.6,C.a)});g.restore();
+    line(ox,oy,ox+(r+9)*Math.sin(a0),oy-(r+9)*Math.cos(a0),C.b,2,[5,4]);
+    var m=mean(t);if(m*r>7)arrow(ox,oy,ox+m*r*Math.sin(a0),oy-m*r*Math.cos(a0),C.ink,5);else disc(ox,oy,4.5,C.ink);
+    var lx=ox+r+20;[['자기장이 돌린',C.b,-34],['방향 (신호)',C.b,-18],['NV 하나하나',C.a,6],['평균 화살표',C.ink,30]].forEach(function(k){txt(k[0],lx,oy+k[2],k[1],'left',F-.5,true)});
+    graph(x+38,y+226,pw-52,84,mean,C.ink,'평균 화살표의 길이 (비대각 성분)','T₂',F);
+  }
+  var cap='';
+  function say(){var s=t<=0?'<b>연구자가 스핀을 맞추어 둔 모습이다.</b> 왼쪽은 모든 NV 센터를 0에 모았고, 오른쪽은 모든 화살표를 같은 방향으로 눕혔다. 이제부터 연구자는 아무것도 하지 않는다.':t<T?'<b>주위 환경이 스핀을 흐트러뜨린다.</b> 왼쪽에서는 스핀이 ±1로 새어 나간다. 오른쪽에서는 자기장이 모두를 함께 돌리는 동안, 잡음이 화살표마다 다른 각도를 더한다.':'<b>맞추어 둔 것이 흐트러졌다.</b> 오른쪽의 화살표들은 멈춘 것이 아니라 제각각 돌고 있다. 평균 화살표가 거의 사라져서, 자기장이 돌린 각도를 읽을 수 없다.';
+    if(s!==cap){cap=s;$('now').innerHTML=s;fit()}$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  function go(q){t=q;rest=0;draw();say()}
+  $('hold').onclick=function(){held=!held;if(!held&&t>=T){wait=0;go(0)}else go(t)};
+  $('again').onclick=function(){held=false;wait=0;go(0)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(still?T:0);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
+    if(!film&&!held){if(t<=0&&wait<4)wait+=dt;else if(t<T)go(Math.min(T,t+dt/4.5));else if((rest+=dt)>7){wait=0;go(0)}}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(b,q){film=true;go(Math.min(T,q));return [stay(t),mean(t),Math.exp(-t)]};
+})();
+</script>
+</body>
+</html>
