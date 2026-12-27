@@ -111,7 +111,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
 
 
   table();ui();go(still?1:0);
-  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
     if(!film&&!held){if(p<1){p=Math.min(1,p+dt/15);say();draw()}else if((rest+=dt)>7)go(0)}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);

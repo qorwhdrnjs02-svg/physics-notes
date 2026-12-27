@@ -160,7 +160,7 @@ input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--a)}
   addEventListener('load',fit);var lw=0;addEventListener('resize',function(){if(cv.clientWidth!==lw){lw=cv.clientWidth;size()}});
   try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe(cv)}catch(e){}
   size();
-  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible&&dt>0){step(dt);draw()}requestAnimationFrame(tick)}
+  var last=0;function tick(t){var dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(!paused&&visible&&dt>0){step(dt);draw()}requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
   window.PE={eff:eff,shoot:shoot,out:out,T:T};
 })();

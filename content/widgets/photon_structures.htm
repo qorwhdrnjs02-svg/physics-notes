@@ -217,7 +217,7 @@ td small{color:var(--mute);display:block}
   try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe(cv)}catch(e){}
   var h=(location.hash||'').slice(1);if(K[h])kind=h;if(h==='horn'){kind='wire';horn=true}
   size();ui();
-  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible&&dt>0){T+=dt*.8;draw()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
+  var last=0;function tick(t){var dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(!paused&&visible&&dt>0){T+=dt*.8;draw()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
 })();
 </script>
 </body>

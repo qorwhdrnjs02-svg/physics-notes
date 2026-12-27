@@ -156,7 +156,7 @@ canvas{display:block;width:100%}
 
   th={half:90,zero:0}[location.hash.slice(1)];if(th==null)th=60;draw();
   // t가 끝(8초)에 닿으면 잠깐 멈췄다가 0부터 다시 센다
-  var prev=performance.now();function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+  var prev=performance.now();function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
     if(!held){if(t<T){t=Math.min(T,t+dt);draw()}else if((wait+=dt)>1.2){wait=0;t=0;draw()}}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
