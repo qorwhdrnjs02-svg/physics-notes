@@ -61,7 +61,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
   function freq(q){var t=q*tab[400],i=1;while(i<400&&tab[i]<t)i++;return F0+(F1-F0)*(i-1+(t-tab[i-1])/(tab[i]-tab[i-1]))/400}
   function inv(f){var u=cl((f-F0)/(F1-F0))*400,i=Math.min(399,Math.floor(u));return (tab[i]+(tab[i+1]-tab[i])*(u-i))/tab[400]}
   function draw(){
-    var H=470;if(!open(H))return;var w=Math.min(W,660),x0=(W-w)/2,sm=w<480,F=sm?12:13.5,f=freq(p),r=res(),m=moved(f),br=light(f),i,
+    var H=510;if(!open(H))return;var w=Math.min(W,660),x0=(W-w)/2,sm=w<480,F=sm?12:13.5,f=freq(p),r=res(),m=moved(f),br=light(f),i,
       Y=function(q){return 172-(q-F0)/(F1-F0)*122},yb=232,xr=x0+w*(sm?.07:.1),X=x0+w*(sm?.34:.36),h=sm?44:56,tip=Y(f),hit=m[0]+m[1]>.22;
     // 왼쪽 위: 바닥상태의 세 준위와 마이크로파
     txt(sm?'바닥상태의 세 준위':'바닥상태 안의 세 준위',X,16,C.ink,'center',F,true);
@@ -74,6 +74,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
     // NV 센터 12개: 앞의 것부터 −1이나 +1로 넘어간다
     var n0=12,d=sm?12:14;
     for(i=0;i<n0;i++){var up=i%2,k=Math.floor(i/2),q=B?(m[0]>m[1]?0:1):up,amt=B?m[q]:m[0]*2,th=(i+1)/13,u=ease((amt-th)/.07),hx=X+(i%6-2.5)*d,hy=yb-8-Math.floor(i/6)*d,tx=X+((B?i:k)%6-2.5)*d,ty=yy[q]-8;if(!B&&up){ty-=d}disc(hx+(tx-hx)*u,hy+(ty-hy)*u,5,C.e)}
+    disc(x0+8,yb+23,5,C.e);txt('점 하나 = NV 센터 하나 (전자 하나가 아니다)',x0+18,yb+28,C.e,'left',F-.5,true);txt('점의 높이 = 그 NV 센터의 스핀 상태 mₛ',x0+18,yb+46,C.e,'left',F-.5,true);
     // 오른쪽 위: 초록 빛을 받는 다이아몬드와 빨간 빛
     var L=x0+w*(sm?.79:.8),yl=112,R=sm?26:32,G=(sm?62:92),q2=Math.pow(br,2.6),gr=g.createRadialGradient(L,yl,4,L,yl,G);
     txt('NV 센터의 빛',L,16,C.ink,'center',F,true);
@@ -82,7 +83,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
     g.beginPath();g.moveTo(L,yl-R);g.lineTo(L+R,yl);g.lineTo(L,yl+R);g.lineTo(L-R,yl);g.closePath();g.fillStyle=C.bg;g.globalAlpha=.35;g.fill();g.globalAlpha=q2;g.fillStyle=C.r;g.fill();g.globalAlpha=1;g.strokeStyle=C.mute;g.lineWidth=1.5;g.stroke();
     txt(hit?'빨간 빛이 어둡다':'빨간 빛이 밝다',L,218,hit?C.mute:C.r,'center',F+1,true);txt('색은 그대로이다',L,238,C.mute,'center',F-1);
     // 아래: 밝기 그래프
-    var gx=x0+(sm?30:52),gw=w-(sm?40:76),gt=290,gb=410,PX=function(q){return gx+(q-F0)/(F1-F0)*gw},PY=function(l){return gb-8-(l-.6)/.4*(gb-gt-20)};
+    var gx=x0+(sm?30:52),gw=w-(sm?40:76),gt=330,gb=450,PX=function(q){return gx+(q-F0)/(F1-F0)*gw},PY=function(l){return gb-8-(l-.6)/.4*(gb-gt-20)};
     line(gx,gt-8,gx,gb,C.mute,1.5);line(gx,gb,gx+gw,gb,C.mute,1.5);txt('빨간 빛의 밝기',gx-(sm?20:30),gt-18,C.r,'left',F,true);
     [2.8,2.82,2.84,2.86,2.88,2.9,2.92,2.94].forEach(function(q,k){line(PX(q),gb,PX(q),gb+5,C.mute,1);if(!sm||k%2===0)txt(q.toFixed(2),PX(q),gb+20,C.mute,'center',12)});
     txt('마이크로파의 진동수 (GHz)',gx+gw/2,gb+42,C.n===''?C.ink:C.ink,'center',F,true);
