@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NV 센터의 에너지 준위와 빨간 빛의 밝기</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:480px){.now{min-height:9.6em}}
+</style>
+</head>
+<body>
+<div class="btns tabs" id="tab" role="group" aria-label="보는 것"><button data-t="read">준위 그림 읽기</button><button data-t="cycle">초록 빛이 빨간 빛이 되기까지</button><button data-t="why">왜 mₛ = 0이 더 밝은가</button></div>
+<div class="btns" id="part" role="group" aria-label="그림의 부분"><button>전체</button><button>다이아몬드의 띠</button><button>바닥상태</button><button>들뜬상태</button><button>빛</button><button>옆길</button></div>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns" id="ctl"><button id="next"></button><button id="hold">멈추기</button></div>
+<canvas id="c" role="img"></canvas>
+<p class="note" id="note"></p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,W;
+  function open(h){var cv=$('c'),r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(W*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);return W>0}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function ease(x){x=cl(x);return x*x*(3-2*x)}
+
+  var tab='read',part=0,step=0,p=1,held=false;
+  function wave(x,y,dir,c,al){ // 빛 알갱이 하나: 물결과 화살촉. x는 앞머리
+    if(al<=0)return;g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(var i=0;i<=40;i++){var u=-10-i,yy=y+Math.sin(i*.63)*6;i?g.lineTo(x+dir*u,yy):g.moveTo(x+dir*u,yy)}g.stroke();
+    g.fillStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(x-dir*11,y-7);g.lineTo(x-dir*11,y+7);g.closePath();g.fill();g.globalAlpha=1}
+
+  /* 1. 기사 그림 1(a) 읽기 */
+  function read(){
+    var H=430;if(!open(H))return;var w=Math.min(W,660),x0=(W-w)/2,sm=w<480,X=x0+w*(sm?.42:.45),h=sm?36:48,xs=x0+w*(sm?.83:.8),G=[330,292,276],E=[170,152,136],a=function(k){g.globalAlpha=part===0||part===k?1:.16},i,F=sm?12:13.5;
+    a(1);[[8,'전도띠'],[392,'원자가띠']].forEach(function(b){g.fillStyle=C.mute;g.fillRect(x0,b[0],w,30);txt(b[1]+' (다이아몬드의 띠)',x0+w/2,b[0]+20,C.bg,'center',14,true)});
+    var gx=x0+(sm?12:24);arrow(gx,215,gx,42,C.mute,1.5,[5,4]);arrow(gx,215,gx,388,C.mute,1.5,[5,4]);txt('5.47 eV',gx+7,64,C.ink,'left',F,true);
+    a(2);G.forEach(function(y,i){line(X-h,y,X+h,y,C.ink,3);txt(['mₛ = 0','−1','+1'][i],X-h-7,y+(i===2?1:i===1?8:5),C.ink,'right',F,true)});txt('바닥상태',X,G[0]+24,C.ink,'center',F+.5,true);
+    if(part===2){var bx=X+h+12;arrow(bx,311,bx,G[1]-6,C.b,1.5);arrow(bx,311,bx,G[0],C.b,1.5);txt('2.87 GHz',bx+8,309,C.b,'left',F,true);txt('(마이크로파)',bx+8,326,C.b,'left',F-1);txt('자기장이 벌린다',bx+8,282,C.a,'left',F,true)}
+    a(3);E.forEach(function(y){line(X-h,y,X+h,y,C.ink,3)});txt('들뜬상태',X-h-7,E[1]+5,C.ink,'right',F+.5,true);
+    if(part===3)[0,1,2].forEach(function(i){txt(['mₛ = 0','−1','+1'][i],X+h+8,E[i]+(i===2?1:i===1?6:9),C.ink,'left',F,true)});
+    a(4);var q=h*.62;arrow(X-q,G[0]-2,X-q,104,C.g,6);txt(sm?'초록 빛':'초록 빛 흡수',X-q,94,C.g,'center',F,true);
+    [0,1,2].forEach(function(i){var x=X-h*.12+i*h*.4;g.globalAlpha*=i?.62:1;arrow(x,E[i]+2,x,G[i]-2,C.r,4.5);a(4)});txt(sm?'빨간 빛':'빨간 빛 방출',X+h*.85,232,C.r,'left',F,true);
+    a(5);line(xs-30,196,xs+30,196,C.ink,3);line(xs-30,250,xs+30,250,C.ink,3);arrow(X+h+4,144,xs-32,192,C.mute,2,[6,5]);arrow(xs,199,xs,247,C.mute,2);arrow(xs-26,254,X+h+6,G[0]-1,C.mute,2,[6,5]);
+    txt('옆길',xs,166,C.ink,'center',F+.5,true);txt('(시스템 간 교차)',xs,183,C.mute,'center',F-1);
+    g.globalAlpha=1}
+  var RT=['<b>기사 그림 1(a)를 다시 그린 것이다.</b> 위의 단추를 하나씩 누르면 그 부분만 진하게 남는다. 세로는 에너지이고, 위로 갈수록 에너지가 높다.',
+    '<b>맨 위와 맨 아래의 띠는 다이아몬드 자체의 것이다.</b> 두 띠 사이 5.47 eV에는 다이아몬드의 전자가 있을 준위가 없다. NV 센터의 준위는 그 빈 곳에 있다. 그래서 NV 센터는 다이아몬드 속에 박힌 원자처럼 행동한다.',
+    '<b>아래 세 줄은 바닥상태이고, mₛ가 셋을 가른다.</b> mₛ = 0과 ±1은 자기장이 없어도 2.87 GHz만큼 떨어져 있다. 짝 없는 두 전자의 스핀이 서로 작은 자석처럼 작용하기 때문이다. 자기장은 −1과 +1 사이를 벌린다(Zeeman 효과).',
+    '<b>위 세 줄은 들뜬상태이고, 여기도 mₛ가 0, −1, +1이다.</b> 바닥상태에서 약 1.945 eV 위에 있다. 이 간격이 빨간 빛(637 nm)의 에너지이다.',
+    '<b>초록 빛이 NV 센터를 들뜨게 하고, NV 센터는 빨간 빛을 내며 내려온다.</b> 화살표가 곧은 것은 mₛ가 바뀌지 않는다는 뜻이다. 0에서 올라가면 0으로, ±1에서 올라가면 ±1로 내려온다.',
+    '<b>오른쪽 두 줄은 두 전자의 스핀을 합한 값이 0인 상태(singlet)이다.</b> NV 센터가 이 길로 내려오면 빨간 빛을 내지 않는다. 스핀 1인 상태에서 스핀 0인 상태로 건너가는 일을 시스템 간 교차라고 부른다. 들뜬 mₛ = ±1이 이 길로 더 자주 빠진다.'];
+
+  /* 2. 한 바퀴. 세로 길이는 eV에 비례한다 */
+  function cycle(){
+    var H=430;if(!open(H))return;var w=Math.min(W,620),x0=(W-w)/2,sm=w<480,X=x0+w*(sm?.52:.5),h=sm?62:90,k=112,y0=314,yE=y0-1.945*k,yG=y0-2.33*k,t=p,i,y=y0,moved=step+(p>=1?0:-1);
+    txt('들뜬상태',X-h-8,yE+5,C.ink,'right',13.5,true);txt('바닥상태',X-h-8,y0+15,C.ink,'right',13.5,true);
+    for(i=1;i<=7;i++){line(X-h,yE-i*9.2,X+h,yE-i*9.2,C.line,1);if(i<6)line(X-h,y0-i*9.2,X+h,y0-i*9.2,C.line,1)}
+    line(X-h,yE,X+h,yE,C.ink,3);line(X-h,y0,X+h,y0,C.ink,3);txt(sm?'진동이':'격자 진동이',X+h+7,yG+16,C.mute,'left',12.5);txt('더해진 준위',X+h+7,yG+32,C.mute,'left',12.5);
+    if(step>=1&&(step>1||t>.45)){var u=step>1?1:ease((t-.45)/.35);if(u>.05)arrow(X-h*.55,y0-3,X-h*.55,y0-3-(y0-yG-3)*u,C.g,5)}
+    if(step>=3){var v=ease(t/.4);if(v>.05)arrow(X+h*.5,yE+3,X+h*.5,yE+3+(y0-yE-6)*v,C.r,5)}
+    if(step===1){y=y0-(y0-yG)*ease((t-.45)/.35);if(t<.45){var xx=x0+20+(X-22-x0-20)*t/.45;wave(xx,y0-17,1,C.g,1);txt('초록 빛',Math.max(x0+30,xx-30),y0-33,C.g,'center',13,true)}}
+    if(step===2){y=yG+(yE-yG)*cl(t/.8);if(t<.98)for(i=0;i<3;i++){var r=((t*4+i/3)%1);g.globalAlpha=(1-r)*.8;g.strokeStyle=C.n;g.lineWidth=2;g.beginPath();g.arc(X,y,14+r*34,0,2*PI);g.stroke();g.globalAlpha=1}}
+    if(step===3){y=yE+(y0-yE)*ease(t/.4);if(t>.2&&t<1){var z=(t-.2)/.8,xr=X+h*.5+54+(x0+w-X-h*.5-58)*z;wave(xr,(yE+y0)/2,1,C.r,cl((1-z)*4)*cl(z*8));txt('빨간 빛',xr-32,(yE+y0)/2-16,C.r,'center',13,true)}}
+    disc(X,y-8,8,C.e);txt('NV',X,y-22,C.e,'center',12.5,true);
+    // 에너지 셈: 초록 = 진동 + 빨강
+    var L=Math.min(w-20,420),bx=x0+(w-L)/2,by=356,sp=L*.385/2.33,on1=step>1||(step===1&&t>.8),on2=step>2||(step===2&&t>.8),on3=step===3&&t>.4;
+    g.globalAlpha=on1?1:.18;g.fillStyle=C.g;g.fillRect(bx,by,L,18);txt('받은 에너지 2.33 eV',bx+L/2,by+14,C.bg,'center',12.5,true);
+    g.globalAlpha=on2?1:.18;g.fillStyle=C.n;g.fillRect(bx,by+23,sp-2,18);txt('진동 0.39 eV',bx,by+57,C.ink,'left',12.5,true);
+    g.globalAlpha=on3?1:.18;g.fillStyle=C.r;g.fillRect(bx+sp,by+23,L-sp,18);txt('빨간 빛 1.945 eV',bx+sp+(L-sp)/2,by+37,C.bg,'center',12.5,true);g.globalAlpha=1}
+  var CT=['<b>초록 빛을 받은 NV 센터가 왜 빨간 빛을 내는지 에너지로 따라간다.</b> 보라색 점은 NV 센터가 지금 있는 준위이다.',
+    '<b>NV 센터가 초록 빛을 흡수하고 올라갔다.</b> 초록 빛(532 nm)의 에너지는 2.33 eV이고, 들뜬상태까지는 1.945 eV면 된다. 남은 0.39 eV는 둘레 원자들의 진동에 들어갔다.',
+    '<b>남은 에너지를 격자 진동(열)으로 내놓고 들뜬상태의 맨 아래로 내려왔다.</b> 이 일은 빛을 내는 일보다 훨씬 빨라서 먼저 끝난다. 아직 빨간 빛은 나오지 않았다.',
+    '<b>바닥상태로 내려오면서 빨간 빛을 냈다.</b> 1.945 eV를 모두 빛으로 내면 637 nm이다. 일부를 다시 격자 진동에 남기면 빛의 에너지가 그만큼 작아진다. 그래서 기사의 빨간 빛은 637–800 nm에 걸쳐 있다.'];
+  var CW=['','<b>초록 빛이 NV 센터로 온다.</b> 빛이 닿은 다음에 NV 센터가 올라간다.','<b>남은 에너지가 둘레로 퍼진다.</b> 노란 물결은 빛이 아니라 원자들의 진동이다.','<b>NV 센터가 내려오면서 빨간 빛을 낸다.</b>'];
+
+  /* 3. NV 센터 100개. 비율은 Robledo 외 2011의 실온 값(옆길로 빠질 확률 0.14와 0.55, 옆길에서 mₛ = 0으로 갈 비율 0.53–0.62)을 정수로 줄인 것 */
+  var SETS=[{from:0,side:14,to0:8,c:'a'},{from:1,side:55,to0:31,c:'b'}],ORD=[],s=7,i;
+  for(i=0;i<100;i++)ORD.push(i);for(i=99;i>0;i--){s=(s*1103515245+12345)%2147483648;var j=s%(i+1),q0=ORD[i];ORD[i]=ORD[j];ORD[j]=q0}
+  function panel(x0,y0,w,S){
+    var d=Math.min(7.5,w*.27/10),cx=[x0+w*.17,x0+w*.5,x0+w*.84],side1=S.from?1:-1,yG=[y0+294,y0+282],yE=[y0+130,y0+118],ys=[y0+176,y0+222],hw=d*5+6,t=p,k,red=0,dir=100-S.side,c=C[S.c];
+    txt(S.from?'mₛ = ±1에서 출발한 100개':'mₛ = 0에서 출발한 100개',x0+w/2,y0+16,c,'center',15,true);
+    if(step===1&&t<.6){g.globalAlpha=.22*Math.sin(PI*cl(t/.6));g.fillStyle=C.g;g.fillRect(cx[S.from]-hw,y0+30,2*hw,yG[S.from]-y0-30);g.globalAlpha=1;txt('초록 빛',cx[S.from],y0+46,C.g,'center',13,true)}
+    [0,1].forEach(function(k){line(cx[k]-hw,yG[k],cx[k]+hw,yG[k],C.ink,2.5);line(cx[k]-hw,yE[k],cx[k]+hw,yE[k],C.ink,2.5);txt(k?'mₛ = ±1':'mₛ = 0',cx[k],y0+314,C.ink,'center',13,true)});
+    ys.forEach(function(y){line(cx[2]-hw,y,cx[2]+hw,y,C.ink,2.5)});txt('옆길',cx[2],y0+240,C.ink,'center',13,true);
+    function slot(cn,y,k){return [cn+(k%10-4.5)*d,y-d*.75-Math.floor(k/10)*d]}
+    function mv(a,b,u){u=ease(u);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+    var f=S.from;
+    for(k=0;k<100;k++){var o=ORD[k],g0=slot(cx[f],yG[f],o),e0=slot(cx[f],yE[f],o),side=k>=dir,q,st;
+      if(step===0)q=g0;
+      else if(step===1)q=mv(g0,e0,(t-.35)/.4);
+      else if(!side){st=.03+.6*k/dir;var g1=slot(cx[f],yG[f],k),u=(t-st)/.14;q=step===2?mv(e0,g1,u):g1;if(step===3||u>.5)red++;
+        if(step===2&&u>.3&&u<2){var z=(u-.3)/1.7;g.globalAlpha=1-z;disc(q[0]-side1*z*w*.2,(yE[f]+yG[f])/2-10,3.4,C.r);g.globalAlpha=1}}
+      else{var kk=k-dir;st=.03+.6*kk/S.side;var s0=slot(cx[2],ys[0],kk),s1=slot(cx[2],ys[1],kk);
+        if(step===2){var u2=(t-st)/.3;q=u2<.6?mv(e0,s0,u2/.6):mv(s0,s1,(u2-.6)/.4)}
+        else{var z0=kk<S.to0,sl=z0?(f?kk:dir+kk):(f?dir+kk-S.to0:kk-S.to0);q=mv(s1,slot(z0?cx[0]:cx[1],z0?yG[0]:yG[1],sl),(t-.1-.5*kk/S.side)/.3)}}
+      disc(q[0],q[1],d*.38,c)}
+    // 빨간 빛 세기
+    var L=w*.9,bx=x0+w*.05,by=y0+368;txt('나온 빨간 빛',bx,by-6,C.r,'left',13.5,true);txt(red+'개',bx+L,by-6,C.r,'right',15,true);g.fillStyle=C.fill;g.fillRect(bx,by,L,14);g.fillStyle=C.r;g.fillRect(bx,by,L*red/100,14);
+    var N=step===2&&t>=1?(f?[0,dir,S.side]:[dir,0,S.side]):step===3&&t>=1?(f?[S.to0,100-S.to0,0]:[dir+S.to0,S.side-S.to0,0]):null;
+    if(N)N.forEach(function(q,k){txt(q+'개',cx[k],k===2?y0+257:y0+331,c,'center',13.5,true)})}
+  function why(){var two=$('c').clientWidth>=480,H=two?392:794;if(!open(H))return;var w=two?W/2-14:Math.min(W,400),x=two?0:(W-w)/2;panel(x,0,w,SETS[0]);if(two)line(W/2,8,W/2,H-8,C.line,1);else line(x,394,x+w,394,C.line,1);panel(two?W/2+14:x,two?0:402,w,SETS[1])}
+  var YT=['<b>점 하나가 NV 센터 하나이다.</b> mₛ = 0인 NV 센터 100개와 mₛ = ±1인 NV 센터 100개를 나란히 놓고, 똑같이 초록 빛을 쏘아 본다. 아래의 두 줄이 바닥상태이고 위의 두 줄이 들뜬상태이다.',
+    '<b>두 쪽 모두 100개가 들떴다.</b> 초록 빛은 mₛ를 가리지 않고, mₛ를 바꾸지도 않는다. 여기까지는 두 쪽이 똑같다.',
+    '<b>갈림길에서 차이가 난다.</b> mₛ = 0은 100개 가운데 약 86개가 빨간 빛을 내며 곧장 내려왔고, mₛ = ±1은 약 45개만 그랬다. 나머지는 옆길로 빠졌고 빨간 빛을 내지 않았다. 스핀-궤도 결합이 옆길과 잘 이어 주는 것이 들뜬 ±1이기 때문이다. 그래서 mₛ = 0이 더 밝다.',
+    '<b>옆길에 빠진 NV 센터는 약 0.2 μs 뒤에 바닥상태로 돌아온다.</b> 그동안은 초록 빛을 받아도 빨간 빛을 내지 못해서 밝기 차이가 더 벌어진다. 돌아올 때는 절반 남짓이 mₛ = 0으로 간다. ±1에서는 31개가 0으로 옮겨 왔는데 0에서는 6개만 ±1로 갔다. 그래서 초록 빛을 계속 비추면 NV 센터는 mₛ = 0에 모인다(초기화).'];
+  var YW=['','<b>두 쪽에 똑같은 초록 빛을 쏜다.</b>','<b>들뜬 NV 센터가 두 길로 나뉘어 내려온다.</b> 곧장 내려오면 빨간 빛을 하나 내고, 옆길로 가면 내지 않는다.','<b>옆길에 있던 NV 센터가 바닥상태로 돌아온다.</b>'];
+  var NT={read:'준위 사이의 간격은 실제 비율이 아니다. 특히 바닥상태 세 줄의 간격은 빨간 빛 에너지의 약 16만분의 1이라서, 비율대로 그리면 한 줄로 겹친다. 옆길에서는 약한 적외선(1042 nm)이 나오지만 기사에서 세는 빨간 빛이 아니다.',
+    cycle:'세로 길이는 에너지에 비례하게 그렸다. mₛ = 0과 ±1의 차이는 너무 작아서 보이지 않는다. 이 그림은 옆길로 빠지지 않은 경우이다.',
+    why:'숫자는 실온에서 잰 값(Robledo 외, New J. Phys. 13, 025013 (2011))을 100개에 맞춰 줄인 것이다. NV 센터마다 조금씩 다르다. 기사 그림에는 옆길에서 mₛ = 0으로 가는 화살표만 있지만, 실제로는 ±1로 가는 것도 있다.'};
+  var AR={read:'다이아몬드의 두 띠 사이에 NV 센터의 바닥상태, 들뜬상태, 옆길 준위가 있는 그림',cycle:'NV 센터가 초록 빛을 흡수하고 격자 진동으로 에너지를 내놓은 뒤 빨간 빛을 내는 그림',why:'mₛ = 0과 ±1에서 출발한 NV 센터 100개씩이 곧장 내려오거나 옆길로 빠지는 것을 견주는 그림'};
+  var LB={cycle:['초록 빛 쏘기','남은 에너지 내놓기','빨간 빛 내기','처음부터 다시 보기'],why:['초록 빛 쏘기','갈림길 보기','옆길에서 돌아오기','처음부터 다시 보기']},DUR={cycle:4,why:6};
+  function draw(){if(tab==='read')read();else if(tab==='cycle')cycle();else why()}
+  var cap='';
+  function say(){var t=tab==='read'?RT[part]:(p<1?(tab==='why'?YW:CW):(tab==='why'?YT:CT))[step];if(t!==cap){cap=t;$('now').innerHTML=t;fit()}
+    if(tab!=='read'){$('next').textContent=LB[tab][step];$('hold').textContent=held?'다시 움직이기':'멈추기';$('hold').disabled=p>=1}}
+  function show(t){tab=t;part=0;step=0;p=1;held=false;[].forEach.call($('tab').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});$('part').hidden=t!=='read';$('ctl').hidden=t==='read';$('note').textContent=NT[t];$('c').setAttribute('aria-label',AR[t]);pick(0);fit()}
+  function pick(i){part=i;[].forEach.call($('part').children,function(b,k){b.setAttribute('aria-pressed',k===i)});say();draw()}
+  function go(s,q){step=s;p=q;say();draw()}
+  [].forEach.call($('tab').children,function(b){b.onclick=function(){show(b.dataset.t)}});
+  [].forEach.call($('part').children,function(b,i){b.onclick=function(){pick(i)}});
+  $('hold').onclick=function(){held=!held;say()};
+  $('next').onclick=function(){held=false;step===3?go(0,1):go(step+1,still?1:0)};
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+
+  show({cycle:'cycle',why:'why'}[location.hash.slice(1)]||'read');
+  var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+    if(!film&&!held&&tab!=='read'&&p<1){p=Math.min(1,p+dt/DUR[tab]);say();draw()}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(t,s,q){film=true;show(t);t==='read'?pick(s):go(s,q)};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다이아몬드 속 NV 센터의 구조</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:480px){.now{min-height:9.6em}}
+</style>
+</head>
+<body>
+<div class="btns" id="st" role="group" aria-label="보이는 차례"><button>1 다이아몬드</button><button>2 질소</button><button>3 빈자리</button><button>4 전자 여섯 개</button><button>5 스핀 1</button></div>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns"><button id="hold">멈추기</button><button id="home">처음 방향으로</button></div>
+<canvas id="c" tabindex="0" role="img" aria-label="다이아몬드 격자에서 이웃한 두 자리가 질소와 빈자리로 바뀌고 그 둘레에 전자 여섯 개가 갇힌 입체 그림. 화살표 키로 돌린다"></canvas>
+<p class="note">끌어서 돌려 본다. NV 센터 둘레의 원자만 잘라 그렸고, 실제 결정은 사방으로 이어진다. 1–5는 구조를 설명하는 차례이지 만드는 차례가 아니다. 전자를 점으로 그린 것은 수를 세기 위해서이고, 실제 전자는 빈자리 둘레에 퍼져 있다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,W;
+  function open(h){var cv=$('c'),r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(W*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);return W>0}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function ease(x){x=cl(x);return x*x*(3-2*x)}
+
+  // 탄소 두 자리를 원점(빈자리가 될 곳)과 (1,1,1)(질소가 될 곳)에 두고, 두 자리에서 두 걸음 안의 원자만 그린다. 길이 1은 결합 길이의 1/√3
+  var D=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],A=[],B=[];
+  function add(p,sub){for(var i=0;i<A.length;i++)if(A[i].p.join()===p.join())return;A.push({p:p,sub:sub})}
+  function nb(p,sub){return D.map(function(d){return p.map(function(q,i){return q+(sub?-1:1)*d[i]})})}
+  add([0,0,0],0);add([1,1,1],1);
+  [0,1].forEach(function(k){nb(A[k].p,k).forEach(function(p){add(p,1-k)})});
+  A.slice(2).forEach(function(a){a.near=true;nb(a.p,a.sub).forEach(function(p){add(p,1-a.sub)})});
+  A.forEach(function(a,i){A.forEach(function(b,j){if(j>i&&Math.abs(a.p.reduce(function(s,q,k){return s+(q-b.p[k])*(q-b.p[k])},0)-3)<.01)B.push([i,j])})});
+  // [111] 축을 세로로: 질소가 아래, 빈자리가 위
+  var s2=Math.SQRT2,s3=Math.sqrt(3),s6=Math.sqrt(6);
+  A.forEach(function(a){var p=a.p.map(function(q){return q-.5});a.q=[(p[0]-p[1])/s2,(p[0]+p[1]-2*p[2])/s6,-(p[0]+p[1]+p[2])/s3]});
+  var AZ=.62,EL=.3,az=AZ,el=EL,held=still,n=0,m=0,S,ox,oy; // m은 n을 따라가는 값
+  function P(q){var c=Math.cos(az),s=Math.sin(az),x=q[0]*c-q[1]*s,y=q[0]*s+q[1]*c,ce=Math.cos(el),se=Math.sin(el),d=y*ce-q[2]*se,z=q[2]*ce+y*se,k=1/(1+d/16);return {x:ox+x*S*k,y:oy-z*S*k,d:d,k:k}}
+  function mix(a,b,t){return a.map(function(q,i){return q+(b[i]-q)*t})}
+  function ball(o,r,c,al){g.globalAlpha=al;disc(o.x,o.y,r,C.bg);disc(o.x,o.y,r,c);var q=g.createRadialGradient(o.x-r*.35,o.y-r*.4,r*.1,o.x,o.y,r);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(.6,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(0,0,0,.22)');disc(o.x,o.y,r,q);g.globalAlpha=1}
+  function draw(){
+    var H=innerWidth<480?380:440;if(!open(H))return;S=Math.min((W-20)/8.2,(H-(n===4?92:24))/7.9);ox=W/2;oy=(H-(m>3?78*cl(m-3):0))/2;
+    var N=cl(m),V=cl(m-1),E=cl(m-2),X=cl(m-3),L=[],i,vq=A[0].q,nq=A[1].q,R=S*.44;
+    B.forEach(function(b){var a=A[b[0]],c=A[b[1]],big=function(i){return i<2||A[i].near?.4:.25},p=P(mix(a.q,c.q,big(b[0])/1.732)),q=P(mix(c.q,a.q,big(b[1])/1.732)),al=b[0]===0?1-V:1,far=!(b[0]<2);
+      L.push({d:(p.d+q.d)/2+.05,f:function(){if(al<=0)return;g.globalAlpha=al*(far?.45:1);line(p.x,p.y,q.x,q.y,far?C.line:C.mute,far?2.5:5);g.globalAlpha=1}})});
+    A.forEach(function(a,i){var o=P(a.q);L.push({d:o.d,f:function(){
+      if(i===0){if(V>0){g.globalAlpha=V;g.strokeStyle=C.e;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.arc(o.x,o.y,R*1.1*o.k,0,2*PI);g.stroke();g.setLineDash([]);g.globalAlpha=1;if(E<1){g.globalAlpha=V*(1-E);txt('V',o.x,o.y+6,C.e,'center',17,true);g.globalAlpha=1}}
+        if(V<1)ball({x:o.x,y:o.y-V*S*1.2,k:o.k},R*o.k,C.c,1-V);return}
+      if(i===1){ball(o,R*o.k,C.c,1-N);if(N>0){ball(o,R*1.05*o.k,C.n,N);g.globalAlpha=N;txt('N',o.x,o.y+6,'#2b2b2b','center',17,true);g.globalAlpha=1}return}
+      ball(o,(a.near?R:R*.62)*o.k,C.c,a.near?1:.4);if(a.near&&V>0&&a.sub===1){g.globalAlpha=V;txt('C',o.x,o.y+5,'#1d1d1d','center',14,true);g.globalAlpha=1}}})});
+    // 전자 여섯 개: 탄소 셋에서 하나씩, 질소에서 둘, 바깥에서 하나
+    if(E>0&&X<1){var es=[];A.forEach(function(a){if(a.near&&a.sub===1)es.push([a.q,.56,0])});es.push([nq,.5,-.2],[nq,.5,.2]);
+      es.forEach(function(e){var p=mix(e[0],vq,.25+(e[1]-.25)*ease(E)),c=Math.cos(az),s=Math.sin(az);p[0]+=e[2]*c;p[1]-=e[2]*s;var o=P(p);L.push({d:-8,f:function(){g.globalAlpha=E*(1-X);disc(o.x,o.y,S*.15,C.e);g.globalAlpha=1}})});
+      var z=vq.slice();z[2]+=.45+(1-ease(E*1.3-.3))*3;var o6=P(z);L.push({d:-9,f:function(){g.globalAlpha=E*(1-X);disc(o6.x,o6.y,S*.14,C.b);line(o6.x+S*.18,o6.y-S*.12,ox+Math.min(S*2,W/2-92)-4,oy-S*3,C.b,1);txt('밖에서 온 전자',ox+Math.min(S*2,W/2-92),oy-S*3+4,C.b,'left',13,true);g.globalAlpha=1}})}
+    // 짝을 이루지 않은 전자 둘이 퍼져 있는 곳
+    if(X>0){A.forEach(function(a){if(!(a.near&&a.sub===1))return;var o=P(mix(a.q,vq,.42));L.push({d:o.d-.2,f:function(){var r=S*.95*o.k,q=g.createRadialGradient(o.x,o.y,0,o.x,o.y,r);q.addColorStop(0,C.e);q.addColorStop(1,C.e+'00');g.globalAlpha=.6*X;disc(o.x,o.y,r,q);g.globalAlpha=1}})});
+      L.push({d:-9,f:function(){var o=P(vq);g.globalAlpha=X;arrow(o.x-S*.2,o.y+S*.42,o.x-S*.2,o.y-S*.5,C.ink,3.5);arrow(o.x+S*.2,o.y+S*.42,o.x+S*.2,o.y-S*.5,C.ink,3.5);g.globalAlpha=1}})}
+    L.sort(function(a,b){return b.d-a.d}).forEach(function(l){l.f()});
+    var o=P(nq),v=P(vq),lx=ox+Math.min(S*2.3,W/2-66);
+    if(N>.5&&n<4){line(o.x+R*1.2,o.y,lx-5,oy+S*3.35,C.n,1);txt('질소 원자',lx,oy+S*3.35+5,C.ink,'left',13.5,true)}
+    if(V>.5&&n===2){line(v.x+R*1.3,v.y-4,lx-5,oy-S*3,C.e,1);txt('빈자리',lx,oy-S*3+4,C.e,'left',13.5,true)}
+    if(X>0){g.globalAlpha=X;var bw=Math.min(62,W/6.2),x0=W/2-2*bw,y=H-58,up=function(x){arrow(x,y+15,x,y-13,C.e,3)},dn=function(x){arrow(x,y-13,x,y+15,C.mute,2)};
+      for(i=0;i<4;i++){g.strokeStyle=i<2?C.line:C.e;g.lineWidth=1.5;g.strokeRect(x0+i*bw+3,y-20,bw-6,42);if(i<2){arrow(x0+i*bw+bw*.38,y+15,x0+i*bw+bw*.38,y-13,C.mute,2);dn(x0+i*bw+bw*.62)}else up(x0+i*bw+bw/2)}
+      txt('짝지은 네 개',x0+bw,y+42,C.mute,'center',13);txt('짝 없는 두 개',x0+3*bw,y+42,C.e,'center',13,true);g.globalAlpha=1}
+  }
+  var T=['<b>다이아몬드는 탄소 원자마다 이웃 탄소 넷과 팔을 맞잡은 결정이다.</b> 팔 하나가 전자 두 개로 된 결합이다. 빈 곳이 없어서 전자는 모두 결합에 묶여 있다.',
+    '<b>탄소 한 자리에 질소(N)가 들어간다.</b> 질소는 바깥 전자가 다섯 개여서 탄소보다 하나 많다.',
+    '<b>질소 바로 옆의 탄소 한 자리가 비어 있다(V).</b> 질소(N)와 빈자리(V)가 나란히 붙은 이 한 쌍이 NV 센터이다. 빈자리를 둘러싼 탄소 셋과 질소는 맞잡을 상대를 잃었다.',
+    '<b>빈자리 둘레에 전자 여섯 개가 모인다.</b> 탄소 셋이 남은 전자를 하나씩 내고(3개), 질소가 두 개를 내고, 밖에서 하나가 더 들어온다. 그래서 이 NV 센터는 전하가 −1이다.',
+    '<b>네 개는 둘씩 짝지어 스핀이 지워지고, 남은 두 개의 스핀이 나란하다.</b> 그래서 ½ + ½ = 1, 곧 스핀 1이고 mₛ는 −1, 0, +1 세 가지이다. 그림의 화살표 두 개는 mₛ = +1인 경우이다.'];
+  var bs=[].slice.call($('st').children);
+  function go(i,now){n=i;if(now||still)m=i;bs.forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});$('now').innerHTML=T[i];draw();fit()}
+  bs.forEach(function(b,i){b.onclick=function(){if(n!==i){if(i>n)m=Math.max(m,i-1);go(i)}}});
+  function hold(){$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  $('hold').onclick=function(){held=!held;hold()};$('home').onclick=function(){az=AZ;el=EL;held=true;hold();draw()};
+  var cv=$('c'),pt=null;cv.style.touchAction='pan-y';cv.style.cursor='grab';
+  function turn(a,b){az+=a;el=Math.max(-1.4,Math.min(1.4,el+b));draw()}
+  cv.onpointerdown=function(e){pt=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=function(e){if(!pt)return;turn((e.clientX-pt[0])*.009,(e.clientY-pt[1])*.007);pt=[e.clientX,e.clientY]};
+  cv.onpointerup=cv.onpointercancel=function(){pt=null};
+  cv.onkeydown=function(e){var k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(k){e.preventDefault();turn(k[0],k[1])}};
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+
+  var first={n:1,v:2,e:3,spin:4}[location.hash.slice(1)]||0;go(first,true);hold();
+  var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000),c=false;prev=now;
+    if(!film){if(m!==n&&!held){m=m<n?Math.min(n,m+dt/1.4):n;c=true}else if(m!==n&&held){m=n;c=true}
+      if(!held&&!pt){az+=dt*.22;c=true}if(c)draw()}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(i,q,a){film=true;go(i,true);m=q==null?i:q;if(a!=null)az=a;draw()};
+})();
+</script>
+</body>
+</html>
