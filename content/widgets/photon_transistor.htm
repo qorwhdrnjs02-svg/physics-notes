@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단일 광자 트랜지스터</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--p:#e0b030;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--p:#ecc452;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;font-size:15px;min-height:4.8em}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+@media(max-width:480px){.now{min-height:9.6em}}
+</style>
+</head>
+<body>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns"><button id="next"></button><button id="hold">멈추기</button></div>
+<canvas id="c" role="img" aria-label="광자 1이 오면 스핀이 뒤집혀 광자 2의 편광이 돌아가고, 광자 1이 오지 않으면 스핀과 광자 2의 편광이 그대로인 그림"></canvas>
+<p class="note">이 그림은 단순하게 줄인 것이다. 실제로는 광자 1이 스핀의 위상을 바꾸고, 연구자가 그 앞뒤로 쏜 두 펄스가 바뀐 위상을 스핀 뒤집힘으로 바꾼다. 실제 실험은 원편광을 썼고, 늘 그림처럼 되지는 않는다.</p>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['ink','mute','line','a','b','p','fill','bg'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window){document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px'}
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var held=false;                               // 멈추기 단추를 눌렀는가
+  var step=0,p=1;                               // 지금까지 보낸 줄의 수, 이번 줄의 진행(0–1)
+  var HIT=.36,TURN=.62,END=.8,H=356;            // 광자가 공진기에 닿는 때, 스핀이 다 뒤집힌 때, 결과가 다 나온 때
+  function open(id,h){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.W=w;return g}
+  function txt(g,s,x,y,col,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
+  function line(g,x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+  function photon(g,x,y,al){if(al<=0)return;g.fillStyle=C.p;g.globalAlpha=al*.3;g.beginPath();g.arc(x,y,12,0,2*PI);g.fill();g.globalAlpha=al;g.beginPath();g.arc(x,y,7,0,2*PI);g.fill();g.globalAlpha=1}
+  // 광자 2의 편광: 광자를 지나는 양쪽 화살표
+  function pol(g,x,y,deg,c,al){var a=deg*PI/180,dx=Math.cos(a),dy=-Math.sin(a),i,k;g.globalAlpha=al;line(g,x-dx*17,y-dy*17,x+dx*17,y+dy*17,c,3);g.fillStyle=c;
+    for(i=-1;i<2;i+=2){k=i*21;g.beginPath();g.moveTo(x+dx*k,y+dy*k);g.lineTo(x+dx*i*12-dy*5,y+dy*i*12+dx*5);g.lineTo(x+dx*i*12+dy*5,y+dy*i*12-dx*5);g.closePath();g.fill()}g.globalAlpha=1}
+  // 스핀: turn 0이면 ↓, 1이면 ↑
+  function spin(g,x,y,turn,c){g.save();g.translate(x,y);g.rotate(PI*(1-turn));line(g,0,17,0,-8,c,4.5);g.fillStyle=c;g.beginPath();g.moveTo(0,-21);g.lineTo(8,-7);g.lineTo(-8,-7);g.closePath();g.fill();g.restore()}
+  // 한 줄: came이면 광자 1이 온다
+  function row(g,y0,came){
+    var W=g.W,w=Math.min(W,760),x0=(W-w)/2,x1=x0+w,yc=y0+72,cw=Math.min(150,w*.3),m=x1-cw,xs=m+cw/2,yi=yc-20,yo=yc+22,t=p,u,x;
+    var turn=!came?0:step>1?1:step?Math.max(0,Math.min(1,(t-HIT)/(TURN-HIT))):0,flipped=turn>=1;
+    txt(g,came?'광자 1이 왔을 때':'광자 1이 오지 않았을 때',x0+2,y0+14,C.ink,'left',15,true);
+    g.fillStyle=C.fill;g.fillRect(m,yc-42,cw,84);line(g,m,yc-44,m,yc+44,C.a,4);line(g,x1-2,yc-44,x1-2,yc+44,C.a,5);
+    // 공진기 안의 양자점과, 거기 갇힌 전자 하나의 스핀
+    var sc=flipped?C.b:C.a;txt(g,'공진기',xs,yc+59,C.mute,'center',12.5);
+    g.fillStyle=C.bg;g.beginPath();g.ellipse(xs,yc-6,38,27,0,0,2*PI);g.fill();g.strokeStyle=C.mute;g.lineWidth=1.5;g.stroke();
+    g.fillStyle=sc;g.globalAlpha=.28;g.beginPath();g.arc(xs,yc-6,11,0,2*PI);g.fill();g.globalAlpha=1;spin(g,xs,yc-6,turn,sc);
+    txt(g,'양자점',xs,yc+37,C.ink,'center',12.5);
+    txt(g,'양자점에 갇힌 전자의 스핀'+(flipped?' ↑':turn>0?'':' ↓'),x1,y0+15,sc,'right',12.5,true);line(g,xs,y0+20,xs,yc-28,sc,1);
+    if(step===1){
+      if(came){if(t<HIT){x=x0+12+(m-16-x0-12)*t/HIT;photon(g,x,yi,1);txt(g,'광자 1',x,yi+27,C.ink,'center',13,true)}
+        else if(t<END){u=(t-HIT)/(END-HIT);x=m-16-(m-16-x0-20)*u;photon(g,x,yo,1-u);if(u<.8)txt(g,'광자 1',x,yo+27,C.ink,'center',13,true)}
+        else txt(g,'광자 1은 떠났고, 스핀은 ↑로 남았다',x0+2,yc+5,C.ink,'left',w<480?12.5:14)}
+      else if(t<END)txt(g,'아무것도 오지 않는다',x0+2,yc+5,C.mute,'left',14);
+      else txt(g,'스핀은 ↓ 그대로이다',x0+2,yc+5,C.ink,'left',w<480?12.5:14)}
+    if(step===2){var out=came?135:45,oc=came?C.b:C.ink,xe=x0+(w<480?40:80),xg=m-(w<480?60:120);
+      if(t<HIT){x=x0+24+(m-28-x0-24)*t/HIT;photon(g,x,yi,1);pol(g,x,yi,45,C.ink,1);txt(g,'광자 2',x,yi+34,C.ink,'center',13,true)}
+      else{u=Math.min(1,(t-HIT)/(END-HIT));x=m-28-(m-28-xe)*u;photon(g,x,yo,1);pol(g,x,yo,out,oc,1);
+        if(u<1)txt(g,'광자 2',x,yo+35,C.ink,'center',13,true);
+        else{txt(g,came?'편광이 90° 돌아갔다':'편광이 그대로이다',x0+2,yo+37,oc,'left',14,true);
+          photon(g,xg,yi,.4);pol(g,xg,yi,45,C.ink,.5);txt(g,'들어올 때',xg,yi+34,C.mute,'center',12.5)}}}
+  }
+  // 맨 위: 무엇이 무엇을 바꾸는가
+  function chain(g){var W=g.W,w=Math.min(W,520),x0=(W-w)/2,X=[x0+w*.12,x0+w*.45,x0+w*.83],N=['광자 1','전자 스핀','광자 2의 편광'],at=!step?-1:step===1?(p<HIT?0:1):p<HIT?1:2,i;
+    for(i=0;i<3;i++)txt(g,N[i],X[i],20,i===at?C.b:C.ink,'center',15,i===at||at<0);
+    [[.21,.34],[.57,.67]].forEach(function(q,i){var a=x0+w*q[0],b=x0+w*q[1],c=at>i?C.b:C.mute;line(g,a,24,b-6,24,c,2);g.fillStyle=c;g.beginPath();g.moveTo(b,24);g.lineTo(b-8,19);g.lineTo(b-8,29);g.closePath();g.fill();txt(g,'바꾼다',(a+b)/2,17,c,'center',12)})}
+  function draw(){var g=open('c',H);if(!g.W)return;chain(g);row(g,48,true);row(g,204,false)}
+  var T=['<b>단일 광자 트랜지스터에서는 광자 1이 광자 2의 편광을 바꾼다.</b> 두 광자는 서로 만나지 않는다. 공진기 안에 양자점이 하나 있고, 그 양자점에 전자가 하나 갇혀 있다. 이 전자의 스핀이 두 광자 사이를 잇는다.',
+    '<b>광자 1이 왔으면 스핀이 ↑로 뒤집히고, 오지 않았으면 ↓ 그대로이다.</b> 광자 1은 떠났지만, 전자의 스핀이 "광자 1이 왔는가"를 기억한다.',
+    '<b>광자 1이 왔을 때만 광자 2의 편광이 돌아간다.</b> 스핀이 ↑이면 광자 2의 편광이 90° 돌아가고, ↓이면 그대로이다. 그래서 광자 1이 스핀을 거쳐 광자 2를 바꾼 셈이다.'];
+  var WAIT=['','<b>먼저 광자 1의 차례이다.</b> 위쪽 장치에는 광자 1이 오고, 아래쪽 장치에는 오지 않는다.','<b>이제 두 장치에 똑같은 광자 2를 보낸다.</b> 광자에 그린 화살표가 광자 2의 편광 방향이다.'],cap='';
+  function say(){var t=p<END?WAIT[step]:T[step];if(t!==cap){cap=t;$('now').innerHTML=t;fit()}
+    $('next').textContent=['광자 1 보내기','광자 2 보내기','처음부터 다시 보기'][step];hold()}
+  function moving(){return p<1}
+  function hold(){$('hold').textContent=held?'다시 움직이기':'멈추기';$('hold').disabled=!moving()}
+  function go(s,q){step=s;p=q;say();draw()}
+  $('hold').onclick=function(){held=!held;hold()};
+  $('next').onclick=function(){held=false;step===2?go(0,1):go(step+1,still?1:0)};
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(0,1);
+  var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+    if(!film&&!held&&p<1){p=Math.min(1,p+dt/6.5);say();draw()}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(s,q){film=true;go(s,q)};
+})();
+</script>
+</body>
+</html>
