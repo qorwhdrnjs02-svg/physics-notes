@@ -187,7 +187,7 @@ td{border-top:1px solid var(--line);padding:5px 4px;text-align:center}
   function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
   label();tally();var h=location.hash.slice(1);if(h==='sep')mode='sep';show(h==='bs'?'bs':h==='why'||h==='sep'?'why':'dev');
-  var prev=0;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
     if(view==='dev'){if(playing){tt=(tt+dt/20)%1;draw()}}
     else if(view==='bs'){if(shot&&b<1){var was=b;b=Math.min(1,b+dt/3);if(was<.72&&b>=.72)count();draw()}}
     else if(p<1){p=Math.min(1,p+dt/1.8);draw()}

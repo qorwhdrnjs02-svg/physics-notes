@@ -95,7 +95,7 @@ canvas{display:block;width:100%}
   function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
   go(0,1);
-  var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+  var prev=0,film=false;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
     if(!film&&!held&&p<1){p=Math.min(1,p+dt/6.5);say();draw()}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);

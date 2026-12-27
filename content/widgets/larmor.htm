@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Larmor 세차</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#6c6c6c;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--e:#7d4fb8;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#a0a0a0;--line:#504c53;--a:#7fb0d0;--b:#e8a06c;--g:#4fc07f;--e:#b998ea;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true]{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:3.2em}
+.th{color:var(--e);font-weight:600}.ph{color:var(--b);font-weight:600}.bf{color:var(--g);font-weight:600}
+.sl{display:grid;grid-template-columns:auto 1fr 7.6em;gap:4px 10px;align-items:center;margin:6px 0 10px;font-size:14px}
+.sl input{width:100%;margin:0}
+.sl output{order:0;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:4px 14px;align-items:center}
+.eq{font-family:"Latin Modern Math","STIX Two Text","Cambria Math",Georgia,"Times New Roman",serif;font-size:17px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq h3{font:600 13px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--mute);margin:0 0 5px}
+.eq section{border-top:1px solid var(--line);padding:9px 0 10px}.eq section:first-child{border-top:0}
+.eq i{font-style:italic}.eq sup{font-size:.78em;line-height:0;vertical-align:.62em}.eq sub{font-size:.7em;line-height:0}.eq sup .k{line-height:1.25}
+.vec{display:flex;align-items:center;gap:6px}
+.col{display:inline-grid;gap:7px;padding:4px 11px;border:solid var(--ink);border-width:0 1.6px;border-radius:15px/50%}
+.val{color:var(--mute);font-size:15.5px}
+.row{margin:0 0 7px}.row .val{display:block;padding-left:2.4em}
+.k{display:inline-block;border-radius:4px;padding:0 3px;transition:background .25s}.k.th{font-weight:400}.k.ph{font-weight:400}
+.eq.mt .ph,.eq.mb .ph{background:color-mix(in srgb,var(--b) 24%,transparent)}
+.eq.mh .th{background:color-mix(in srgb,var(--e) 24%,transparent)}
+.key{font-size:13px;margin:0 0 6px;min-height:1.6em}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.now{min-height:6.4em}.sl{grid-template-columns:1fr auto}.sl{grid-auto-flow:dense}.sl input{grid-column:1/3}.sl output{grid-column:2;text-align:right}.sl label{grid-column:1}}
+</style>
+</head>
+<body>
+<div class="btns" id="st" role="group" aria-label="스핀의 기울기 고르기"><button>z축과 나란한 스핀 (θ = 0°)</button><button>기울어진 스핀 (θ = 60°)</button><button>옆으로 누운 스핀 (θ = 90°)</button></div>
+<p class="now" id="now"></p>
+<div class="btns"><button id="hold">멈추기</button><button id="zero">t = 0부터</button><button id="top">위에서 보기</button></div>
+<div class="two">
+<div><canvas id="c" tabindex="0" role="img" aria-label="z축 방향 자기장 속에서 스핀의 기대값 화살표가 z축 둘레를 도는 입체 그림. 화살표 키로 보는 방향을 돌린다"></canvas></div>
+<div class="eq" id="eq">
+<section><h3>상태 (열벡터의 두 성분)</h3>
+<div class="vec"><span><i>χ</i>(<i>t</i>) =</span><span class="col"><span><span class="k th">cos(θ/2)</span> <i>e</i><sup><span class="k ph">+iγBt/2</span></sup></span><span><span class="k th">sin(θ/2)</span> <i>e</i><sup><span class="k ph">−iγBt/2</span></sup></span></span></div>
+<div class="vec val" style="margin-top:9px"><span style="visibility:hidden"><i>χ</i>(<i>t</i>)</span><span>=</span><span class="col" id="cv"></span></div></section>
+<section><h3>화살표의 세 좌표 (기대값)</h3>
+<div class="row">⟨<i>S<sub>x</sub></i>⟩ = <sup>ħ</sup>⁄<sub>2</sub> <span class="k th">sin θ</span> <span class="k ph">cos(γBt)</span><span class="val" id="vx"></span></div>
+<div class="row">⟨<i>S<sub>y</sub></i>⟩ = −<sup>ħ</sup>⁄<sub>2</sub> <span class="k th">sin θ</span> <span class="k ph">sin(γBt)</span><span class="val" id="vy"></span></div>
+<div class="row" style="margin:0">⟨<i>S<sub>z</sub></i>⟩ = <sup>ħ</sup>⁄<sub>2</sub> <span class="k th">cos θ</span><span class="val" id="vz"></span></div></section>
+</div>
+</div>
+<div class="sl">
+<label for="th" class="th">기운 각도 θ</label><input id="th" type="range" min="0" max="180" step="5"><output id="tho"></output>
+<label for="bb" class="bf">자기장 B</label><input id="bb" type="range" min="0" max="2" step="0.25"><output id="bbo"></output>
+<label for="tt">기다린 시간 t</label><input id="tt" type="range" min="0" max="8" step="0.05"><output id="tto"></output>
+</div>
+<p class="note">식에서 바탕색이 칠해진 곳이 지금 변하는 인자이다. 입체 그림은 끌어서 돌려 본다. <b>화살표는 스핀의 실제 모양이 아니다.</b> 열벡터 χ(t)에서 계산한 기대값 ⟨S<sub>x</sub>⟩, ⟨S<sub>y</sub>⟩, ⟨S<sub>z</sub>⟩를 세 좌표로 삼아 그린 것이다. 세 축 위의 점이 그 세 값이다.</p>
+<p class="note">도는 방향은 γ &gt; 0일 때이고, 위에서 보면 시계 방향이다. 전자는 γ가 음수여서 반대로 돌지만, 돌아간 각도의 크기는 똑같이 <span style="white-space:nowrap">|γ|Bt</span>이다. 시간과 자기장의 눈금은 보기 좋게 정한 값이다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI,RAD=PI/180;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','e','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var g,W;
+  function open(h){var cv=$('c'),r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(W*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);return W>0}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.lineWidth=4;g.lineJoin='round';g.strokeStyle=C.bg;g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w){var L=Math.hypot(x2-x1,y2-y1);if(L<2)return;var a=Math.atan2(y2-y1,x2-x1),h=Math.min(5+w*1.8,L*.7);line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function path(p,c,w,d,fill){g.beginPath();p.forEach(function(q,i){i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)});if(fill){g.globalAlpha=.2;g.fillStyle=fill;g.fill();g.globalAlpha=1}if(c){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.stroke();g.setLineDash([])}}
+
+  var AZ=-2.1,EL=.38,az=AZ,el=EL,th=60,B=1,t=0,T=8,W0=45,held=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=0,S,ox,oy; // W0: B = 1일 때 1초에 도는 각도
+  // 노트의 식: χ = (cos(θ/2) e^{+iγBt/2}, sin(θ/2) e^{−iγBt/2})
+  function chi(){var h=th*RAD/2,p=W0*B*t*RAD/2;return [Math.cos(h)*Math.cos(p),Math.cos(h)*Math.sin(p),Math.sin(h)*Math.cos(p),-Math.sin(h)*Math.sin(p)]}
+  // 화살표는 따로 돌리지 않고 χ에서 계산한다: 2Re(a*b), 2Im(a*b), |a|²−|b|² (ℏ/2 단위)
+  function expect(){var c=chi();return [2*(c[0]*c[2]+c[1]*c[3]),2*(c[0]*c[3]-c[1]*c[2]),c[0]*c[0]+c[1]*c[1]-c[2]*c[2]-c[3]*c[3]]}
+  function P(q){var c=Math.cos(az),s=Math.sin(az),x=q[0]*c-q[1]*s,y=q[0]*s+q[1]*c,ce=Math.cos(el),se=Math.sin(el),d=y*ce-q[2]*se,z=q[2]*ce+y*se;return {x:ox+x*S,y:oy-z*S,d:d}}
+  function arr3(p,q,c,w){p=P(p);q=P(q);arrow(p.x,p.y,q.x,q.y,c,w)}
+  function ring(r,z,a0,a1,n){var o=[];n=n||72;for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;o.push(P([r*Math.cos(a),r*Math.sin(a),z]))}return o}
+  function draw(){
+    var H3=innerWidth<=600?310:390,w3;if(!open(H3))return;
+    w3=W;S=Math.min(w3/3.15,H3/3.05);ox=w3/2;oy=H3/2+4;
+    var ph=W0*B*t*RAD,s=expect(),st=Math.sin(th*RAD),ct=Math.cos(th*RAD),a,i,o=P([0,0,0]);
+    // 자기장
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(q){if(B>0){g.globalAlpha=.55;if(el>1.4){var u=P([q[0],q[1],0]);g.strokeStyle=C.g;g.lineWidth=2;g.beginPath();g.arc(u.x,u.y,8,0,2*PI);g.stroke();g.fillStyle=C.g;g.beginPath();g.arc(u.x,u.y,1+1.5*B,0,2*PI);g.fill()}else arr3([q[0],q[1],-.4*B],[q[0],q[1],.4*B],C.g,2+B);g.globalAlpha=1}});
+    if(B>0){var bl=P([-1,1,.4*B]);txt(el>1.4?'B (보는 사람 쪽)':'B',bl.x+(el>1.4?16:0),bl.y-(el>1.4?14:7),C.g,'center',15,true)}
+    // 공과 xy 평면
+    g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.arc(ox,oy,S*1.006,0,2*PI);g.stroke();
+    path(ring(1,0,0,2*PI),C.line,1,null,C.line);
+    [[1.3,0,0,'x'],[0,1.3,0,'y'],[0,0,1.32,'z']].forEach(function(q){var m=[-q[0]*.77,-q[1]*.77,-q[2]*.76],p=P(m),e=P(q);line(p.x,p.y,o.x,o.y,C.line,1);arrow(o.x,o.y,e.x,e.y,C.mute,1.3);var v=P([q[0]*1.09,q[1]*1.09,q[2]*1.07]);if(q[3]!=='z'||el<1.2)txt(q[3],v.x,v.y+5,C.mute,'center',14)});
+    var tip=P(s);
+    if(st>.01){
+      // 돌아간 각도 γBt: xy 평면의 부채꼴 (한 바퀴를 넘으면 조금씩 바깥으로)
+      var full=Math.floor(ph/(2*PI)+1e-9),rem=ph-full*2*PI,rr=.5*st+.12,wd=[o].concat(ring(rr,0,0,-(full?2*PI:rem)));
+      if(ph>.01){path(wd,null,0,null,C.b);var sp=[];for(i=0;i<=120;i++){a=-ph*i/120;var r=rr*(1+.09*-a/(2*PI));sp.push(P([r*Math.cos(a),r*Math.sin(a),0]))}path(sp,C.b,3)}
+      var st0=P([st,0,0]);line(o.x,o.y,st0.x,st0.y,C.b,1.3);
+      path(ring(st,ct,0,2*PI),C.mute,1.2,[4,4]);
+      if(ph>.01)path(ring(st,ct,0,-Math.min(ph,2*PI)),C.a,2.4);
+      var fo=P([s[0],s[1],0]);line(o.x,o.y,fo.x,fo.y,C.b,2.4);line(fo.x,fo.y,tip.x,tip.y,C.mute,1,[3,4]);
+      // 기운 각도 θ: z축에서 화살표까지
+      var ta=[],cp=Math.cos(-ph),sp1=Math.sin(-ph);for(i=0;i<=40;i++){a=th*RAD*i/40;ta.push(P([.42*Math.sin(a)*cp,.42*Math.sin(a)*sp1,.42*Math.cos(a)]))}path(ta,C.e,3);
+      a=th*RAD/2;var tl=P([.6*Math.sin(a)*cp,.6*Math.sin(a)*sp1,.6*Math.cos(a)]);
+      if(ph>.35){a=-Math.min(ph,2*PI)/2;var gl=P([(rr+.24)*Math.cos(a),(rr+.24)*Math.sin(a),0])}
+    }
+    // 세 축 위의 점: ⟨S_x⟩, ⟨S_y⟩, ⟨S_z⟩
+    var foot=P([s[0],s[1],0]);[[s[0],0,0],[0,s[1],0],[0,0,s[2]]].forEach(function(q,i){var p=P(q),e=i<2?foot:tip;if(st>.01)line(p.x,p.y,e.x,e.y,C.mute,1,[2,3]);g.fillStyle=C.bg;g.beginPath();g.arc(p.x,p.y,5,0,2*PI);g.fill();g.fillStyle=C.ink;g.beginPath();g.arc(p.x,p.y,3.6,0,2*PI);g.fill()});
+    arrow(o.x,o.y,tip.x,tip.y,C.a,5);
+    if(st>.01){if(el<1.2)txt('θ',tl.x,tl.y+5,C.e,'center',16,true);if(gl)txt('γBt',gl.x,gl.y+5,C.b,'center',15,true)}
+    var far=Math.hypot(tip.x-o.x,tip.y-o.y)||1;txt('⟨S⟩',tip.x+(tip.x-o.x)/far*20+(st<.01?20:0),tip.y+(tip.y-o.y)/far*16+5,C.a,'center',15,true);
+
+    say(ph);
+  }
+  var last='',lit=0;
+  function light(k){$('eq').className='eq '+k;clearTimeout(lit);lit=setTimeout(function(){lit=0;$('eq').className='eq '+(run()?'mt':'')},900)}
+  function run(){return !held&&B>0&&t<T}
+  function calm(){var k='eq '+(run()?'mt':'');if(!lit&&$('eq').className!==k)$('eq').className=k}
+  function say(ph){
+    var d=Math.round(ph/RAD),turn=Math.floor(d/360),f=d+'°'+(turn&&d%360?' ('+turn+'바퀴 + '+d%360+'°)':turn?' ('+turn+'바퀴)':''),h;
+    if(th===0||th===180)h='<b>화살표가 자기장과 나란하면 움직이지 않는다.</b> χ의 '+(th?'위':'아래')+' 성분이 0이어서 위상을 견줄 상대가 없다. 남은 성분의 위상은 돌지만 기대값에는 나타나지 않는다.';
+    else if(B===0)h='<b>자기장이 없으면 화살표가 돌지 않는다.</b> 시간 t가 흘러도 <span class="ph">γBt = 0°</span>이어서 식의 어떤 인자도 변하지 않는다.';
+    else h='<span class="th">θ = '+th+'°</span>는 z축에서 <b>기운</b> 각도이고, 시간이 흘러도 변하지 않는다.<br><span class="ph">γBt = '+f+'</span>는 z축 둘레로 <b>돌아간</b> 각도이고, 두 성분의 위상 차이이다.';
+    if(h!==last){last=h;$('now').innerHTML=h}
+    var q=th*RAD,n=function(x,p){x=Math.abs(x)<.005?0:x;return (x<0?'−':p?'+':'')+Math.abs(x).toFixed(2)},e=expect(),
+      sT=function(x){return '<span class="k th">'+x+'</span>'},sF=function(x){return '<span class="k ph">'+x+'</span>'},pr=function(x){return x<-.005?'('+n(x)+')':n(x)},hb=' × <sup>ħ</sup>⁄<sub>2</sub>',half=(ph/RAD/2).toFixed(0);
+    $('cv').innerHTML='<span>'+sT(n(Math.cos(q/2)))+' <i>e</i><sup>'+sF('+i·'+half+'°')+'</sup></span><span>'+sT(n(Math.sin(q/2)))+' <i>e</i><sup>'+sF('−i·'+half+'°')+'</sup></span>';
+    $('vx').innerHTML='= '+sT(n(Math.sin(q)))+' × '+sF(pr(Math.cos(ph)))+hb+' = '+n(e[0])+hb;
+    $('vy').innerHTML='= −'+sT(n(Math.sin(q)))+' × '+sF(pr(Math.sin(ph)))+hb+' = '+n(e[1])+hb;
+    $('vz').innerHTML='= '+sT(n(Math.cos(q)))+hb;
+    $('th').value=th;$('bb').value=B;$('tt').value=t;$('tho').textContent=th+'°';$('bbo').textContent=B===0?'없음':'기준의 '+B+'배';$('tto').textContent=t.toFixed(1)+'초';
+    calm();bs.forEach(function(b,k){b.setAttribute('aria-pressed',TH[k]===th)});$('hold').textContent=held?'다시 움직이기':'멈추기';$('top').textContent=el>1.4?'비스듬히 보기':'위에서 보기';
+  }
+  var bs=[].slice.call($('st').children),TH=[0,60,90];
+  bs.forEach(function(b,k){b.onclick=function(){th=TH[k];t=0;wait=0;light('mh');draw()}});
+  $('th').oninput=function(){th=+this.value;light('mh');draw()};
+  $('bb').oninput=function(){B=+this.value;if(t>0)light('mb');draw()};
+  $('tt').oninput=function(){t=+this.value;held=true;if(B>0)light('mt');draw()};
+  $('hold').onclick=function(){held=!held;if(!held&&t>=T)t=0;wait=0;draw()};
+  $('zero').onclick=function(){t=0;wait=0;draw()};
+  $('top').onclick=function(){if(el>1.4){az=AZ;el=EL}else{az=0;el=PI/2}draw()};
+  var cv=$('c'),pt=null;cv.style.touchAction='pan-y';cv.style.cursor='grab';
+  function turnv(a,b){az+=a;el=Math.max(-.2,Math.min(PI/2,el+b));draw()}
+  cv.onpointerdown=function(e){pt=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=function(e){if(!pt)return;turnv((e.clientX-pt[0])*.009,(e.clientY-pt[1])*.007);pt=[e.clientX,e.clientY]};
+  cv.onpointerup=cv.onpointercancel=function(){pt=null};
+  cv.onkeydown=function(e){var k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(k){e.preventDefault();turnv(k[0],k[1])}};
+
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+
+  th={half:90,zero:0}[location.hash.slice(1)];if(th==null)th=60;draw();
+  // t가 끝(8초)에 닿으면 잠깐 멈췄다가 0부터 다시 센다
+  var prev=performance.now();function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
+    if(!held){if(t<T){t=Math.min(T,t+dt);draw()}else if((wait+=dt)>1.2){wait=0;t=0;draw()}}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(o){held=true;if('th' in o)th=o.th;if('B' in o)B=o.B;if('t' in o)t=o.t;if('top' in o){el=o.top?PI/2:EL;az=o.top?0:AZ}draw();return expect()};
+})();
+</script>
+</body>
+</html>

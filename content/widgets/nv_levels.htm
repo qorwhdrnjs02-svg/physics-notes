@@ -148,7 +148,7 @@ canvas{display:block;width:100%}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
 
   show({cycle:'cycle',why:'why'}[location.hash.slice(1)]||'read');
-  var prev=0,film=false;function tick(now){var dt=Math.min(.05,(now-prev)/1000);prev=now;
+  var prev=0,film=false;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
     if(!film&&!held&&tab!=='read'&&p<1){p=Math.min(1,p+dt/DUR[tab]);say();draw()}
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);

@@ -219,7 +219,7 @@ td:last-child{text-align:right;font-weight:600;white-space:nowrap}
   function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
   addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
   setup();grow();update();
-  var prev=0;function tick(t){var dt=Math.min(.05,(t-prev)/1000);prev=t;
+  var prev=0;function tick(t){var dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t;
     if(anim){anim.t+=dt/(S.dev==='one'?1.3:2.4);if(anim.t>=1){lastWho=anim.who;record(anim.r);anim=null;draw();fit()}else drawPic()}
     else if(rush>0){for(var i=0;i<2&&rush>0;i++){rush--;record(pick())}lastWho=whoFor(last);draw();fit()}
     requestAnimationFrame(tick)}

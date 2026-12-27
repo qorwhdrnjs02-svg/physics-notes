@@ -212,7 +212,7 @@ canvas{display:block;width:100%}
   room();addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;room();draw();fit()}});
   try{new IntersectionObserver(function(e){visible=e[e.length-1].isIntersecting}).observe($('run'))}catch(e){}
   update();
-  var last=0;function tick(t){var dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&visible&&dt>0&&M.length){zf=(zf+dt/14)%1;$('z').value=zf;drawRun()}requestAnimationFrame(tick)}
+  var last=0;function tick(t){var dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;if(!paused&&visible&&dt>0&&M.length){zf=(zf+dt/14)%1;$('z').value=zf;drawRun()}requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
   window.FM={solve:solve,count:count,cutoff:cutoff,Js:Js,Ks:Ks,state:function(){return {P:P,M:M}}};
 })();

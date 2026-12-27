@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교류 자기장에서 화살표를 뒤집는 까닭</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+</style>
+</head>
+<body>
+<p class="now" id="now" aria-live="polite"></p>
+<div class="btns" id="ctl"><button id="hold">멈추기</button><button id="again">처음부터</button></div>
+<canvas id="c" role="img" aria-label="방향이 한 번 바뀌는 교류 자기장 아래에서, 그냥 기다리면 돌아간 각도가 30도까지 갔다가 0도로 돌아오고, 가운데에서 화살표를 뒤집으면 마이너스 60도까지 쌓이는 것을 견주는 그림"></canvas>
+<p class="note">오른쪽 동그라미는 옆으로 누운 화살표를 위에서 내려다본 모습이다. 점선이 처음 방향이고, 시계 방향으로 돈 각도가 +이다. 30°는 보기로 정한 값이다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,W;
+  function open(h){var cv=$('c'),r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(W*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);return W>0}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function ease(x){x=cl(x);return x*x*(3-2*x)}
+
+
+
+
+  var T=8,A=30,t=0,rest=0,held=still,film=false;
+  // t는 0–8초, 자기장은 그동안 한 번 오간다. 앞 절반에서 +30°, 뒤 절반에서 −30°만큼 돌린다
+  function field(q){return Math.sin(2*PI*q/T)}
+  function plain(q){return A*(1-Math.cos(2*PI*q/T))/2}
+  function echo(q){return q<T/2?plain(q):plain(q)-2*A} // 가운데에서 부호가 바뀐다: +30° → −30°
+  function sg(v){v=Math.round(v);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'}
+  function dial(x,y,r,a,c,F){g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.arc(x,y,r,0,2*PI);g.stroke();line(x,y,x,y-r,C.mute,1.5,[3,3]);var b=a*PI/180;
+    if(Math.abs(a)>.5){g.save();g.globalAlpha=.3;g.fillStyle=c;g.beginPath();g.moveTo(x,y);g.arc(x,y,r*.8,-PI/2,-PI/2+b,b<0);g.closePath();g.fill();g.restore()}
+    arrow(x,y,x+r*Math.sin(b),y-r*Math.cos(b),C.a,4);txt(sg(a),x,y+r+18,c,'center',F+2,true)}
+  function draw(){
+    var H=388;if(!open(H))return;var w=Math.min(W,700),x0=(W-w)/2,nar=w<480,F=nar?12:13,L=x0+(nar?34:44),R=x0+w-(nar?98:136),dx=x0+w-(nar?42:58),r=nar?32:40,X=function(q){return L+q/T*(R-L)},m=X(T/2),i;
+    // 자기장
+    var by=52;txt('자기장',x0+2,14,C.b,'left',F,true);line(L,by,R,by,C.line,1);txt('+',L-8,by-14,C.b,'right',F+1,true);txt('−',L-8,by+24,C.b,'right',F+1,true);
+    g.beginPath();for(i=0;i<=80;i++){var q=T*i/80;i?g.lineTo(X(q),by-26*field(q)):g.moveTo(X(q),by)}g.strokeStyle=C.b;g.lineWidth=2.5;g.stroke();disc(X(t),by-26*field(t),5,C.b);
+    line(X(t),by+34,X(t),H-14,C.line,1);
+    [['그냥 기다린다',plain,158,C.mute],['가운데에서 뒤집는다',echo,292,C.e]].forEach(function(k,j){
+      var y=k[2],Y=function(v){return y-v*.8},c=k[3],a=k[1](t);
+      txt(k[0]+(nar?'':': 돌아간 각도'),x0+2,y-42,C.ink,'left',F+.5,true);
+      (j?[30,0,-30,-60]:[30,0]).forEach(function(v){line(L,Y(v),R,Y(v),C.line,v?.6:1.4,v?[2,4]:[]);txt((v<0?'−':'')+Math.abs(v)+'°',L-6,Y(v)+4,C.mute,'right',nar?11:12)});
+      g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(i=0;i<=100;i++){var q=Math.min(t,T/2)*i/100;i?g.lineTo(X(q),Y(k[1](Math.min(q,T/2-1e-6)))):g.moveTo(X(q),Y(0))}g.stroke();
+      if(t>T/2){g.beginPath();for(i=0;i<=100;i++){q=T/2+(t-T/2)*i/100;i?g.lineTo(X(q),Y(k[1](q))):g.moveTo(X(q),Y(k[1](T/2)))}g.stroke();if(j)arrow(m,Y(A),m,Y(-A)-2,C.n,3)}
+      if(j){g.save();g.globalAlpha=t>=T/2?1:.4;txt('마이크로파 180°',m+7,Y(12),C.n,'left',F,true);if(t<T/2)line(m,Y(A),m,Y(-A),C.n,2,[4,4]);g.restore()}
+      disc(X(t),Y(a),5.5,c);dial(dx,y-(j?0:10),r,a,c,F)});
+  }
+  var cap='';
+  function say(){var s=t>=T?'<b>그냥 기다리면 각도가 0°로 지워지고, 뒤집으면 −60°로 쌓인다.</b> 그래서 뒤집은 쪽만 자기장이 있었다는 것을 밝기로 알 수 있다.':t<T/2?'<b>자기장이 +인 동안 화살표가 +30°까지 돈다.</b> 여기까지는 두 경우가 같다.':'<b>자기장이 −로 바뀌면 화살표가 거꾸로 돈다.</b> 그냥 두면 돌아간 각도가 지워진다. 바뀌는 순간에 뒤집어 +30°를 −30°로 만들면, 거꾸로 도는 각도가 더해진다.';
+    if(s!==cap){cap=s;$('now').innerHTML=s;fit()}$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  function go(q){t=q;rest=0;draw();say()}
+  $('hold').onclick=function(){held=!held;go(!held&&t>=T?0:t)};
+  $('again').onclick=function(){held=false;go(0)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',fit);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(still?T:0);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;
+    if(!film&&!held){if(t<T)go(Math.min(T,t+dt));else if((rest+=dt)>5)go(0)}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(b,q){film=true;go(Math.min(T,q));return [plain(t),echo(t)]};
+})();
+</script>
+</body>
+</html>
