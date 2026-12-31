@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세 가지 작은 렌즈와 개구수</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row h4{grid-column:1/-1;margin:0 0 4px;font-size:15px}.row p{margin:0;font-size:14px;line-height:1.6}.row img{display:block;width:100%;max-height:330px;object-fit:contain;background:#fff;border-radius:6px}.row .none{color:var(--mute);font-size:13px;text-align:center}
+.cap{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px;color:var(--mute);font-size:13px;text-align:center;padding-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row h4{grid-column:1/-1;margin:0 0 4px;font-size:15px}.row p{margin:0;font-size:14px;line-height:1.6}.row img{display:block;width:100%;max-height:330px;object-fit:contain;background:#fff;border-radius:6px}.row .none{color:var(--mute);font-size:13px;text-align:center}
+.cap{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px;color:var(--mute);font-size:13px;text-align:center;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:480px}.grid h4{margin:0 0 4px;font-size:15px}.grid p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.pro{color:var(--g);font-weight:600}.con{color:var(--b);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font-size:13.5px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:560px){.row,.cap{grid-template-columns:1fr 1fr}.row p{grid-column:1/-1;font-size:13.5px;margin-top:4px}.cap :last-child{display:none}.row .none{grid-column:auto;margin:0}}
+</style>
+</head>
+<body>
+<div class="key"><span><i style="background:var(--g)"></i>모은 빛</span><span><i style="background:var(--n)"></i>렌즈를 비껴간 빛</span><span><i style="background:var(--r)"></i>고체에 남은 빛</span></div>
+<div class="btns"><button id="hold">멈추기</button></div>
+<div id="lens" hidden>
+<div class="cap"><span>기사의 그림</span><span>빛이 가는 길</span><span></span></div>
+<div class="row"><h4>고체 침지 렌즈</h4><img src="../첨부/klight2025_센서_그림3ab.jpg" alt="기사 그림3 ab"><canvas id="c1" role="img" aria-label="반구의 가운데에 있는 점결함의 빛이 꺾이지 않고 곧게 나오는 그림"></canvas><p><span class="pro">좋은 점</span> 빛이 둥근 표면에 수직으로 닿아 전반사 없이 나온다.<br><span class="con">아쉬운 점</span> 점결함이 반구의 가운데 가까이에 있어야 한다.</p></div>
+<div class="row"><h4>미소 구체</h4><img src="../첨부/klight2025_센서_그림3cd.jpg" alt="기사 그림3 cd"><canvas id="c2" role="img" aria-label="구슬이 두 점결함 위에 오면 하나로 보이던 상이 둘로 갈라지는 그림"></canvas><p><span class="pro">좋은 점</span> 상이 확대되어 붙어 보이던 두 점이 갈라진다.<br><span class="con">아쉬운 점</span> 구슬 바로 아래의 좁은 곳만 좋아진다.</p></div>
+<div class="row"><h4>메타 렌즈</h4><img src="../첨부/klight2025_센서_그림3ef.jpg" alt="기사 그림3 ef"><canvas id="c3" role="img" aria-label="기둥들이 퍼지던 빛을 나란하게 바꾸는 그림"></canvas><p><span class="pro">좋은 점</span> 얇은 기둥들이 퍼지던 빛을 나란히 모은다.<br><span class="con">아쉬운 점</span> 빛의 색마다 초점이 달라진다.</p></div>
+</div>
+<div class="grid" id="na" hidden>
+<div><h4>NA가 작은 렌즈</h4><canvas id="n1" role="img" aria-label="좁은 각도의 빛만 모으고 두 점의 상이 하나로 겹치는 그림"></canvas><p>렌즈가 좁은 각도의 빛만 모은다. 점 하나의 상이 크게 퍼져서 두 점이 겹친다.</p></div>
+<div><h4>NA가 큰 렌즈</h4><canvas id="n2" role="img" aria-label="넓은 각도의 빛을 모으고 두 점의 상이 둘로 갈라지는 그림"></canvas><p>렌즈가 넓은 각도의 빛을 모은다. 점 하나의 상이 작아서 두 점이 갈라진다.</p></div>
+</div>
+<p class="note" id="note"></p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,k0,H=210;
+  // 가로 170을 기준으로 그리고 칸의 폭에 맞추어 키운다
+  function open(id){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return false;k0=w/170;var h=Math.round(H*k0);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r*k0,0,0,r*k0,0,0);g.clearRect(0,0,170,H);return true}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function solid(p){g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()}
+  function lens(x,y,w){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,w,7,0,0,2*PI);g.fill();g.stroke()}
+  function spot(x,y){disc(x,y,4.2,C.b)}
+  // 꺾인 길을 따라 빛 덩어리가 s(0–1)만큼 간 모습. 길은 늘 옅게 남긴다. 고체 안(in)에서는 느리다
+  function path(p,c,s,n){var L=[],T=0,i;for(i=1;i<p.length;i++){var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])*(i<=n?2.4:1);L.push(d);T+=d}
+    g.save();g.globalAlpha=.3;g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.restore();
+    function at(v){for(var i=0;i<L.length;i++){if(v<=L[i]||i===L.length-1){var f=Math.min(1,v/L[i]);return [p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]}v-=L[i]}}
+    var v=s*430;if(v>T+1)return;for(i=0;i<9;i++){var u=v-i*4;if(u<0)break;var q=at(u);g.save();g.globalAlpha=1-i/9;disc(q[0],q[1],2.9-i*.2,c);g.restore()}}
+  var S=0; // 한 번 빛나고 퍼지는 동안 0에서 1
+  // 두 점의 상: 점 하나가 퍼진 크기 w는 그대로 두고 간격 d만 바꾼다
+  function image(x,y,d,w,c){var i,k,n=60,v,m=0,a=[];for(i=0;i<=n;i++){k=(i/n-.5)*64;v=Math.exp(-Math.pow(k-d/2,2)/2/w/w)+Math.exp(-Math.pow(k+d/2,2)/2/w/w);a.push(v);m=Math.max(m,v)}
+    g.fillStyle='#101418';g.fillRect(x-34,y-15,68,30);g.save();g.beginPath();g.rect(x-34,y-15,68,30);g.clip();g.globalCompositeOperation='lighter';
+    [-1,1].forEach(function(q){var X=x+q*d/2,G=g.createRadialGradient(X,y,0,X,y,w*2.6);for(i=0;i<=8;i++){k=i/8*2.6;v=Math.exp(-k*k/2)/m;G.addColorStop(i/8,'rgba(255,150,60,'+(i===8?0:v)+')')}g.fillStyle=G;g.fillRect(x-34,y-15,68,30)});g.restore();
+    g.strokeStyle=C.mute;g.lineWidth=1;g.strokeRect(x-34,y-15,68,30)}
+  function sil(){if(!open('c1'))return;var y=142,x=85,R=44;g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();g.moveTo(2,208);g.lineTo(2,y);g.lineTo(x-R,y);g.arc(x,y,R,PI,0);g.lineTo(168,y);g.lineTo(168,208);g.closePath();g.fill();g.stroke();lens(x,28,46);txt('대물렌즈',x,13,C.mute,'center',10.5);
+    [0,-10,10,-20,20,-36,36,-52,52,-68,68].forEach(function(a){var r=a*PI/180,u=Math.sin(r),v=-Math.cos(r),ok=Math.abs(a)<=20,L=ok?(y-28)/Math.cos(r):Math.min((y-28)/Math.cos(r),82/Math.abs(u));path([[x,y],[x+u*R,y+v*R],[x+u*L,y+v*L]],ok?C.g:C.n,S,1)});
+    [-120,120,-150,150,180].forEach(function(a){var r=a*PI/180,L=Math.min(66/-Math.cos(r),83/Math.max(.001,Math.abs(Math.sin(r))));path([[x,y],[x+Math.sin(r)*L,y-Math.cos(r)*L]],C.r,S,1)});
+    spot(x,y);txt('고체',8,202,C.a,'left',10.5)}
+  function sphere(){if(!open('c2'))return;var y=132,x=85,R=30,e=S0<.18?0:S0<.5?(S0-.18)/.32:S0<.9?1:1-(S0-.9)/.1;e=e*e*(3-2*e);var sx=-45+130*e,near=cl(1-Math.abs(sx-x)/16);
+    solid([[2,y],[168,y],[168,208],[2,208]]);txt('현미경으로 본 모습',x,14,C.mute,'center',10.5);image(x,37,10+14*near,6.6);
+    g.save();g.beginPath();g.rect(0,58,170,150);g.clip();var G=g.createRadialGradient(sx-9,y-R-10,3,sx,y-R,R);G.addColorStop(0,'rgba(255,255,255,.55)');G.addColorStop(1,'rgba(120,150,190,.32)');g.fillStyle=G;g.strokeStyle=C.mute;g.lineWidth=1.3;g.beginPath();g.arc(sx,y-R,R,0,2*PI);g.fill();g.stroke();if(sx>10)txt('구슬',sx,y-R+4,C.ink,'center',10.5);g.restore();
+    disc(x-3.6,y+8,2.8,C.b);disc(x+3.6,y+8,2.8,C.b);
+    if(near>.02){g.save();g.globalAlpha=near;[-1,1].forEach(function(q){line(x+q*3.6,y+11,x+q*8.6,y+38,C.b,1,[2,3]);g.setLineDash([2,2]);g.strokeStyle=C.b;g.lineWidth=1.3;g.beginPath();g.arc(x+q*8.6,y+43,4.6,0,2*PI);g.stroke();g.setLineDash([])});txt('확대된 상',x+20,y+47,C.b,'left',10);g.restore()}
+    if(near<.6)txt('두 점결함',x+12,y+12,C.ink,'left',10);txt('고체',8,202,C.a,'left',10.5)}
+  function meta(){if(!open('c3'))return;var y=108,x=85,dy=173,h=dy-y,i;solid([[2,y],[168,y],[168,208],[2,208]]);
+    for(i=-6;i<=6;i++){var w=[4.2,3.9,3.3,2.5,1.7,3.9,2.4][Math.abs(i)];g.fillStyle=C.a;g.fillRect(x+i*5.6-w/2,y-11,w,11)}
+    [0,-9,9,-18,18,-26,26].forEach(function(a){var X=x+h*Math.tan(a*PI/180);path([[x,dy],[X,y],[X,22]],C.g,S,1)});
+    [-40,40,-54,54].forEach(function(a){var r=Math.abs(a)*PI/180,q=a>0?1:-1,X=h*Math.tan(r);if(X>82){path([[x,dy],[x+q*82,dy-82/Math.tan(r)]],C.r,S,1);return}var d=(82-X)/Math.tan(r);path([[x,dy],[x+q*X,y],[x+q*82,y+d]],C.r,S,2)});
+    [-120,120,180].forEach(function(a){var r=a*PI/180,L=Math.min(35/-Math.cos(r),83/Math.max(.001,Math.abs(Math.sin(r))));path([[x,dy],[x+Math.sin(r)*L,dy-Math.cos(r)*L]],C.r,S,1)});
+    spot(x,dy);txt('나란한 빛',x,13,C.mute,'center',10.5);txt('기둥들',x+42,y-4,C.ink,'left',10);txt('고체',8,202,C.a,'left',10.5)}
+  function na(id,ly,w,sg){if(!open(id))return;var x=85,y=186,h=y-ly,tm=Math.atan(w/h),i,top=66;
+    g.save();g.globalAlpha=.14;g.fillStyle=C.g;g.beginPath();g.moveTo(x,y);g.lineTo(x-w,ly);g.lineTo(x+w,ly);g.closePath();g.fill();g.restore();lens(x,ly,w);
+    for(i=-5;i<=5;i++){var r=i*15*PI/180,u=Math.sin(r),v=Math.cos(r);if(Math.abs(r)<=tm){var X=x+h*Math.tan(r);path([[x,y],[X,ly],[X,top]],C.g,S,0)}else{var L=Math.min(82/Math.abs(u),(y-top)/v);path([[x,y],[x+u*L,y-v*L]],C.n,S,0)}}
+    spot(x,y);txt('두 점의 상',x,14,C.mute,'center',10.5);image(x,37,12,sg)}
+  var isNA=location.hash==='#na',S0=0;$(isNA?'na':'lens').hidden=false;if(isNA)document.querySelector('.key span:last-child').hidden=true;
+  $('note').textContent=isNA?'NA 0.4와 0.9를 견주었다. 두 점의 간격은 두 칸에서 같다.':'주황색 점이 점결함이다. 구조의 크기와 갈라지는 빛의 비율은 실제 값이 아니다.';
+  function draw(){if(isNA){na('n1',81,46,10);na('n2',156,61.5,4.44)}else{sil();sphere();meta()}}
+  var held=still,T=5.6,t=still?T*.62:0;
+  function go(q){t=q;S=cl((t%2.8)/2.5);S0=t/T;draw();$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  $('hold').onclick=function(){held=!held;go(t)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',function(){draw();fit()});var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(t);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;if(!held)go((t+dt)%T);requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(q){held=true;go(q)};
+})();
+</script>
+</body>
+</html>
