@@ -65,6 +65,11 @@ article {
   margin: 1.4rem 0;
 }
 
+// 상자 안의 번호 목록에서 두 자리 번호(10.)의 앞자리가 잘리지 않게 한다.
+article .callout ol {
+  padding-left: 1.9rem;
+}
+
 // 긴 수식: 위아래로 숨을 주고, 좁은 화면에서는 조금 줄인다. 넘치면 옆으로 밀어 본다.
 .katex-display {
   display: block;
