@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" font-family="Pretendard, Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"><defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a828c"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a72b8"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a5cc2"/></marker><marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c79a1c"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d0453d"/></marker><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f9150"/></marker></defs><rect width="640" height="800" fill="white"/>
+<text x="16" y="24" font-size="16" fill="#666" text-anchor="start" font-weight="400">화살표: 아래의 것이 위의 것에 영향을 준다</text>
+<rect x="150" y="42" width="340" height="50" rx="9" fill="#eceef1" stroke="#7a828c" stroke-width="2"/>
+<text x="320.0" y="74.0" font-size="20" font-weight="700" fill="#2b2b2b" text-anchor="middle">주사형 공초점 현미경의 성능</text>
+<rect x="16" y="138" width="184" height="50" rx="9" fill="#dceafa" stroke="#3a72b8" stroke-width="2"/>
+<text x="108.0" y="170.0" font-size="20" font-weight="700" fill="#1d4a82" text-anchor="middle">공간 해상도</text>
+<rect x="300" y="138" width="240" height="50" rx="9" fill="#fdf0c8" stroke="#c79a1c" stroke-width="2"/>
+<text x="420.0" y="170.0" font-size="20" font-weight="700" fill="#6e5200" text-anchor="middle">광학 판독 감도</text>
+<polyline points="108,138 108,115 230,115 230,95" fill="none" stroke="#3a72b8" stroke-width="3" marker-end="url(#b)"/>
+<polyline points="420,138 420,95" fill="none" stroke="#c79a1c" stroke-width="3" marker-end="url(#y)"/>
+<rect x="16" y="240" width="184" height="70" rx="9" fill="#dceafa" stroke="#3a72b8" stroke-width="2"/>
+<text x="108.0" y="269.5" font-size="20" font-weight="700" fill="#1d4a82" text-anchor="middle">빛의 회절 한계</text>
+<text x="108.0" y="295.5" font-size="17" font-weight="400" fill="#1d4a82" text-anchor="middle">d ≈ λ/2NA</text>
+<polyline points="108,240 108,191" fill="none" stroke="#3a72b8" stroke-width="3" marker-end="url(#b)"/>
+<rect x="216" y="240" width="196" height="96" rx="9" fill="#eadff7" stroke="#8a5cc2" stroke-width="2"/>
+<text x="314.0" y="270.0" font-size="20" font-weight="700" fill="#5b3392" text-anchor="middle">ODMR 스펙트럼</text>
+<text x="314.0" y="296.0" font-size="17" font-weight="400" fill="#5b3392" text-anchor="middle">선폭: 골의 너비</text>
+<text x="314.0" y="322.0" font-size="17" font-weight="400" fill="#5b3392" text-anchor="middle">대비: 골의 깊이</text>
+<polyline points="340,240 340,191" fill="none" stroke="#8a5cc2" stroke-width="3" marker-end="url(#p)"/>
+<rect x="432" y="240" width="192" height="70" rx="9" fill="#fdf0c8" stroke="#c79a1c" stroke-width="2"/>
+<text x="528.0" y="269.5" font-size="20" font-weight="700" fill="#6e5200" text-anchor="middle">점결함의 밝기</text>
+<text x="528.0" y="295.5" font-size="17" font-weight="400" fill="#6e5200" text-anchor="middle">세 효율의 곱</text>
+<polyline points="510,240 510,191" fill="none" stroke="#c79a1c" stroke-width="3" marker-end="url(#y)"/>
+<rect x="200" y="386" width="212" height="50" rx="9" fill="#eadff7" stroke="#8a5cc2" stroke-width="2"/>
+<text x="306.0" y="418.0" font-size="20" font-weight="700" fill="#5b3392" text-anchor="middle">스핀 결함 자체의 특성</text>
+<polyline points="306,386 306,339" fill="none" stroke="#8a5cc2" stroke-width="3" marker-end="url(#p)"/>
+<text x="296" y="369" font-size="16" fill="#5b3392" text-anchor="end" font-weight="700">선폭을 정한다</text>
+<rect x="16" y="474" width="608" height="78" rx="12" fill="#fffaf0" stroke="#c79a1c" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="30" y="488" width="164" height="50" rx="9" fill="#fdf0c8" stroke="#c79a1c" stroke-width="2"/>
+<text x="112.0" y="520.0" font-size="20" font-weight="700" fill="#6e5200" text-anchor="middle">양자 효율</text>
+<rect x="238" y="488" width="164" height="50" rx="9" fill="#fdf0c8" stroke="#c79a1c" stroke-width="2"/>
+<text x="320.0" y="520.0" font-size="20" font-weight="700" fill="#6e5200" text-anchor="middle">빛 추출률</text>
+<rect x="446" y="488" width="164" height="50" rx="9" fill="#fdf0c8" stroke="#c79a1c" stroke-width="2"/>
+<text x="528.0" y="520.0" font-size="20" font-weight="700" fill="#6e5200" text-anchor="middle">광자 수집 효율</text>
+<text x="216" y="521" font-size="26" fill="#6e5200" text-anchor="middle" font-weight="700">×</text>
+<text x="424" y="521" font-size="26" fill="#6e5200" text-anchor="middle" font-weight="700">×</text>
+<polyline points="528,474 528,313" fill="none" stroke="#c79a1c" stroke-width="3" marker-end="url(#y)"/>
+<rect x="220" y="612" width="200" height="70" rx="9" fill="#fbdcd9" stroke="#d0453d" stroke-width="2"/>
+<text x="320.0" y="641.5" font-size="20" font-weight="700" fill="#97231c" text-anchor="middle">전반사</text>
+<text x="320.0" y="667.5" font-size="17" font-weight="400" fill="#97231c" text-anchor="middle">고체의 높은 굴절률 때문</text>
+<polyline points="320,612 320,541" fill="none" stroke="#d0453d" stroke-width="3" marker-end="url(#r)"/>
+<text x="332" y="590" font-size="17" fill="#97231c" text-anchor="start" font-weight="700">추출률을 낮춘다</text>
+<rect x="60" y="732" width="520" height="60" rx="9" fill="#d9f0df" stroke="#2f9150" stroke-width="2"/>
+<text x="320.0" y="756.5" font-size="20" font-weight="700" fill="#1a6234" text-anchor="middle">극복 전략: 광학 인터페이스 개선</text>
+<text x="320.0" y="782.5" font-size="17" font-weight="400" fill="#1a6234" text-anchor="middle">2.1 나노구조 · 2.2 광학 렌즈 · 2.3 공진기</text>
+<polyline points="320,732 320,685" fill="none" stroke="#2f9150" stroke-width="3" marker-end="url(#e)"/>
+<text x="332" y="714" font-size="17" fill="#1a6234" text-anchor="start" font-weight="700">전반사를 줄인다</text>
+<polyline points="112,732 112,555" fill="none" stroke="#2f9150" stroke-width="3" marker-end="url(#e)"/>
+<text x="122" y="650" font-size="17" fill="#1a6234" text-anchor="start" font-weight="700">효율을</text>
+<text x="122" y="672" font-size="17" fill="#1a6234" text-anchor="start" font-weight="700">높인다</text>
+</svg>
