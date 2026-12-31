@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>작은 구조가 점결함의 빛을 꺼내는 원리</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.grid h4{margin:0 0 4px;font-size:15px}.grid p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font-size:13.5px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.grid h4{font-size:14px}.grid p{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="key"><span><i style="background:var(--g)"></i>렌즈나 광 채널로 들어간 빛</span><span><i style="background:var(--n)"></i>밖으로 나왔지만 렌즈를 비껴간 빛</span><span><i style="background:var(--r)"></i>고체에 남은 빛</span></div>
+<div class="btns"><button id="hold">멈추기</button></div>
+<div class="grid">
+<div><h4>덩어리 고체 (벌크)</h4><canvas id="c1" role="img" aria-label="고체 표면에서 빛의 대부분이 전반사되어 갇히고 가운데의 빛만 대물렌즈로 들어가는 그림"></canvas><p>전반사 때문에 좁은 원뿔 안의 빛만 밖으로 나온다. 나온 빛도 표면에서 꺾여 일부가 렌즈를 비껴간다.</p></div>
+<div><h4>나노 크리스탈 (a)</h4><canvas id="c2" role="img" aria-label="작은 결정에서 빛이 모든 방향으로 퍼지는 그림"></canvas><p>결정이 빛의 파장보다 작아서 빛이 안에 갇히지 않는다. 결정 전체가 공기 중의 점광원처럼 빛난다.</p></div>
+<div><h4>나노 기둥 (d)</h4><canvas id="c3" role="img" aria-label="기둥을 따라 위로 간 빛이 대물렌즈로 들어가는 그림"></canvas><p>기둥이 빛을 위로 이끈다. 기둥 꼭대기로 나온 빛이 대물렌즈로 들어간다.</p></div>
+<div><h4>광도파로 (e)</h4><canvas id="c4" role="img" aria-label="도파로를 따라 양옆으로 간 빛이 광 채널로 들어가는 그림"></canvas><p>도파로가 빛을 옆으로 이끈다. 빛이 이어진 광 채널로 들어간다.</p></div>
+</div>
+<p class="note">주황색 점이 점결함이다. 구조의 크기와 갈라지는 빛의 비율은 실제 값이 아니다. 벌크에서 꺾이는 각도만 다이아몬드의 굴절률 2.4로 계산했다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,k0,H=210;
+  // 가로 170을 기준으로 그리고 칸의 폭에 맞추어 키운다
+  function open(id){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return false;k0=w/170;var h=Math.round(H*k0);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r*k0,0,0,r*k0,0,0);g.clearRect(0,0,170,H);return true}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function solid(p){g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()}
+  function lens(){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.2;g.beginPath();g.ellipse(85,30,46,8,0,0,2*PI);g.fill();g.stroke();txt('대물렌즈',85,13,C.mute,'center',10.5)}
+  function spot(x,y){disc(x,y,4.2,C.b)}
+  // 꺾인 길을 따라 빛 덩어리가 s(0–1)만큼 간 모습. 길은 늘 옅게 남긴다. 고체 안(in)에서는 느리다
+  function path(p,c,s,n){var L=[],T=0,i;for(i=1;i<p.length;i++){var d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])*(i<=n?2.4:1);L.push(d);T+=d}
+    g.save();g.globalAlpha=.3;g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.restore();
+    function at(v){for(var i=0;i<L.length;i++){if(v<=L[i]||i===L.length-1){var f=Math.min(1,v/L[i]);return [p[i][0]+(p[i+1][0]-p[i][0])*f,p[i][1]+(p[i+1][1]-p[i][1])*f]}v-=L[i]}}
+    var v=s*430;if(v>T+1)return;for(i=0;i<9;i++){var u=v-i*4;if(u<0)break;var q=at(u);g.save();g.globalAlpha=1-i/9;disc(q[0],q[1],2.9-i*.2,c);g.restore()}}
+  var S=0; // 한 번 빛나고 퍼지는 동안 0에서 1
+  function bulk(){if(!open('c1'))return;var y=100,dx=85,dy=165;solid([[2,y],[168,y],[168,208],[2,208]]);lens();
+    var tc=Math.asin(1/2.4),h=dy-y;g.save();g.globalAlpha=.16;g.fillStyle=C.g;g.beginPath();g.moveTo(dx,dy);g.lineTo(dx-h*Math.tan(tc),y);g.lineTo(dx+h*Math.tan(tc),y);g.closePath();g.fill();g.restore();
+    [0,-8,8,-20,20,-36,36,-50,50,-115,115,-150,150,180].forEach(function(a){var r=a*PI/180,sg=Math.sign(a)||1,A=Math.abs(r);
+      if(A>PI/2){var ln=Math.min(43/Math.cos(PI-A),83/Math.max(.001,Math.sin(A)));path([[dx,dy],[dx+Math.sin(r)*ln,dy-Math.cos(r)*ln]],C.r,S,1);return}
+      var hx=dx+h*Math.tan(r);
+      if(A<tc){var o=Math.asin(2.4*Math.sin(A)),e=y-30,x2=hx+sg*e*Math.tan(o),hit=Math.abs(x2-dx)<46;if(hit)path([[dx,dy],[hx,y],[x2,30]],C.g,S,1);else{var m=sg>0?168-hx:hx-2,q=m/Math.tan(o);path([[dx,dy],[hx,y],[sg>0?168:2,y-q]],C.n,S,1)}}
+      else{var w=sg>0?168-hx:hx-2,d=Math.min(108,w/Math.tan(A));path([[dx,dy],[hx,y],[hx+sg*d*Math.tan(A),y+d]],C.r,S,2)}});
+    spot(dx,dy);txt('고체',8,202,C.a,'left',10.5)}
+  function crystal(){if(!open('c2'))return;lens();var x=85,y=128,a0=Math.atan2(46,98),i;
+    for(i=0;i<4;i++){var r=((S*1.25-i*.14))*150;if(r<9||r>150)continue;g.save();g.beginPath();g.rect(0,30,170,180);g.clip();g.globalAlpha=Math.max(.12,1-r/165);g.lineWidth=2.2;g.strokeStyle=C.n;g.beginPath();g.arc(x,y,r,-PI/2+a0,1.5*PI-a0);g.stroke();g.strokeStyle=C.g;g.beginPath();g.arc(x,y,r,-PI/2-a0,-PI/2+a0);g.stroke();g.restore()}
+    g.save();g.globalAlpha=.3;line(x,y,x-46,30,C.g,1.2,[3,3]);line(x,y,x+46,30,C.g,1.2,[3,3]);g.restore();
+    solid([[x-9,y-3],[x-3,y-9],[x+6,y-8],[x+10,y+1],[x+3,y+9],[x-7,y+7]]);disc(x,y,3.2,C.b);line(x+11,y+4,x+30,y+14,C.mute,1);txt('작은 결정',x+32,y+18,C.ink,'left',10)}
+  // 기둥과 도파로 안의 빛: 벽에 튕기는 광선이 아니라 폭을 채운 파동 덩어리
+  function lump(x,y,rx,ry,c,al){if(al<=0)return;g.save();g.globalAlpha=al;g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*PI);g.fill();g.restore()}
+  function pillar(){if(!open('c3'))return;lens();var x=85,top=92,y=128,base=172;solid([[x-9,base],[x-7,top],[x+7,top],[x+9,base],[168,base],[168,208],[2,208],[2,base]]);
+    g.save();g.globalAlpha=.14;g.fillStyle=C.g;g.beginPath();g.moveTo(x-6,top);g.lineTo(x-38,30);g.lineTo(x+38,30);g.lineTo(x+6,top);g.closePath();g.fill();g.restore();
+    var v=S*430/2.4,i;for(i=0;i<3;i++){var u=v-i*13;if(u<0)continue;
+      if(u<y-top)lump(x,y-u,6,4.5,C.g,.85);else{var r=(u-(y-top))*2.4*.6;if(r<62){var b=Math.atan2(38,62);g.save();g.globalAlpha=1-r/90;g.strokeStyle=C.g;g.lineWidth=2.4;g.beginPath();g.arc(x,top+7,r+7,-PI/2-b*.95,-PI/2+b*.95);g.stroke();g.restore()}}
+      if(u<base-y)lump(x,y+u,6.5,4.5,C.r,.75);else if(u<74){var q=u-(base-y);g.save();g.beginPath();g.rect(2,base,166,36);g.clip();g.globalAlpha=.8-q/60;g.strokeStyle=C.r;g.lineWidth=2.2;g.beginPath();g.arc(x,base-4,q+6,.2*PI,.8*PI);g.stroke();g.restore()}}
+    disc(x,y,3.6,C.b);line(x+10,112,x+28,104,C.mute,1);txt('나노 기둥',x+30,106,C.ink,'left',10);txt('고체',8,202,C.a,'left',10.5)}
+  function guide(){if(!open('c4'))return;var y=112,x=85;
+    solid([[26,y-8],[144,y-8],[144,y+8],[26,y+8]]);[[2,24],[146,168]].forEach(function(q){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.2;g.beginPath();g.rect(q[0],y-12,q[1]-q[0],24);g.fill();g.stroke()});
+    var v=S*430/2.4,i;for(i=0;i<3;i++){var u=v-i*13;if(u<0||u>76)continue;lump(x+u,y,4.5,6.5,C.g,.85);lump(x-u,y,4.5,6.5,C.g,.85)}
+    disc(x,y,3.6,C.b);txt('광도파로',x,y-18,C.ink,'center',10);txt('광 채널',3,y+28,C.mute,'left',10);txt('광 채널',167,y+28,C.mute,'right',10);arrow(x+16,y+20,x+42,y+20,C.g,1.6);arrow(x-16,y+20,x-42,y+20,C.g,1.6)}
+  function draw(){bulk();crystal();pillar();guide()}
+  var held=still,t=still?1.7:0,T=4.6;
+  function go(q){t=q;S=cl(t/(T-.6));draw();$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  $('hold').onclick=function(){held=!held;go(t)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',function(){draw();fit()});var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(t);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;if(!held)go((t+dt)%T);requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(q){held=true;go(q)};
+})();
+</script>
+</body>
+</html>

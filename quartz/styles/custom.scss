@@ -108,3 +108,48 @@ li,
 iframe[src*="widgets/"]:not([src*="qd_layers"]) {
   color-scheme: light;
 }
+
+// 눌러서 이동하는 그림: 그림 위에 투명한 링크를 겹친다. 링크의 자리는 노트에서 비율(%)로 적는다.
+article .click-map {
+  position: relative;
+  max-width: 640px;
+  margin: 1.3rem auto 0.6rem;
+
+  p {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  // 첫 문단은 그림이고, 마지막 문단에 링크가 있다.
+  p:last-child {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  p:not(:first-child) > span {
+    position: absolute;
+  }
+
+  p:not(:first-child) > span > a {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    border-radius: 8px;
+    background: transparent;
+    color: transparent;
+    font-size: 0;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(47, 145, 80, 0.16);
+      outline: 2px solid rgba(47, 145, 80, 0.8);
+    }
+  }
+}
