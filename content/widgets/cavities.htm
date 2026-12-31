@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일곱 가지 공진기가 하는 일</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row h4{grid-column:1/-1;margin:0 0 4px;font-size:15px}.row p{margin:0;font-size:14px;line-height:1.6}.row img{display:block;width:100%;max-height:330px;object-fit:contain;background:#fff;border-radius:6px}.row .none{color:var(--mute);font-size:13px;text-align:center}
+.cap{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px;color:var(--mute);font-size:13px;text-align:center;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:480px}.grid h4{margin:0 0 4px;font-size:15px}.grid p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.pro{color:var(--g);font-weight:600}.con{color:var(--b);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font-size:13.5px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:560px){.row,.cap{grid-template-columns:1fr 1fr}.row p{grid-column:1/-1;font-size:13.5px;margin-top:4px}.cap :last-child{display:none}.row .none{grid-column:auto;margin:0}}
+</style>
+</head>
+<body>
+<div class="key"><span><i style="background:var(--n)"></i>공진기에 모인 빛</span><span><i style="background:var(--g)"></i>공진기에서 나가는 빛</span></div>
+<div class="btns"><button id="hold">멈추기</button></div>
+<div id="die" hidden>
+<div class="cap"><span>기사의 그림</span><span>빛이 하는 일</span><span></span></div><div class="row"><h4>(a) 광결정 공진기: 수직 방출</h4><img src="../첨부/klight2025_센서_그림4a.jpg" alt="기사 그림 4a"><canvas id="a" role="img" aria-label="구멍에 둘러싸인 가운데에 빛이 갇혔다가 위로 나가는 그림"></canvas><p>규칙적으로 뚫은 구멍이 빛을 되돌린다. 구멍을 뚫지 않은 가운데에 빛이 갇히고, 갇힌 빛이 위로 나간다.</p></div>
+<div class="row"><h4>(b) 원형 브래그 격자: 수직 방출</h4><img src="../첨부/klight2025_센서_그림4b.jpg" alt="기사 그림 4b"><canvas id="b" role="img" aria-label="동심원 고리가 옆으로 가는 빛을 되돌려 위로 보내는 그림"></canvas><p>동심원 고리가 옆으로 새는 빛을 가운데로 되돌린다. 빛은 위쪽으로 모여 나간다.</p></div>
+<div class="row"><h4>(c) 나노빔: 가로 전파</h4><img src="../첨부/klight2025_센서_그림4c.jpg" alt="기사 그림 4c"><canvas id="c" role="img" aria-label="한쪽의 구멍이 빛을 되돌려 가늘어지는 끝으로 보내는 그림"></canvas><p>한쪽에 뚫은 구멍이 빛을 되돌린다. 빛은 반대쪽의 가늘어지는 끝으로 나간다.</p></div>
+<div class="row"><h4>(d) 광결정 도파로: 가로 전파</h4><img src="../첨부/klight2025_센서_그림4d.jpg" alt="기사 그림 4d"><canvas id="d" role="img" aria-label="구멍 없는 줄을 따라 빛이 양옆으로 가는 그림"></canvas><p>위아래의 구멍이 빛을 막는다. 빛은 구멍이 없는 줄을 따라 양옆으로 간다.</p></div>
+</div>
+<div id="plas" hidden>
+<div class="cap"><span>기사의 그림</span><span>빛이 하는 일</span><span></span></div><div class="row"><h4>(e) 금속 나노입자</h4><img src="../첨부/klight2025_센서_그림4e.jpg" alt="기사 그림 4e"><canvas id="e" role="img" aria-label="두 금속 입자 사이의 틈에 빛이 모이는 그림"></canvas><p>금속 속의 전자가 빛에 맞춰 함께 출렁인다. 두 입자 사이의 좁은 틈에 빛이 모인다.</p></div>
+<div class="row"><h4>(f) 금속 박막–나노큐브</h4><img src="../첨부/klight2025_센서_그림4f.jpg" alt="기사 그림 4f"><canvas id="f" role="img" aria-label="금속 큐브와 박막 사이의 틈에 빛이 모이는 그림"></canvas><p>나노큐브와 얇은 금속 박막이 만드는 좁은 틈에 빛이 모인다.</p></div>
+<div class="row"><h4>(g) 표면 플라즈몬</h4><img src="../첨부/klight2025_센서_그림4g.jpg" alt="기사 그림 4g"><canvas id="g" role="img" aria-label="금속 표면을 따라 전하와 빛이 함께 물결치는 그림"></canvas><p>점결함의 빛이 금속 표면의 전자를 출렁이게 한다. 빛은 전자의 물결과 함께 표면을 따라간다.</p></div>
+</div>
+<p class="note">주황색 점이 점결함이다. 구조의 크기, 빛의 세기와 빠르기는 실제 값이 아니다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,k0,H=210;
+  // 가로 170을 기준으로 그리고 칸의 폭에 맞추어 키운다
+  function open(id){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return false;k0=w/170;var h=Math.round(H*k0);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r*k0,0,0,r*k0,0,0);g.clearRect(0,0,170,H);return true}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function solid(p){g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()}
+  function lens(){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.2;g.beginPath();g.ellipse(85,30,46,8,0,0,2*PI);g.fill();g.stroke();txt('대물렌즈',85,13,C.mute,'center',10.5)}
+  function spot(x,y){disc(x,y,4.2,C.b)}
+  var S0=0,now=0,Y=.5,AU='#c9a227';
+  function glow(x,y,rx,ry,a){g.save();g.translate(x,y);g.scale(1,ry/rx);var G=g.createRadialGradient(0,0,0,0,0,rx);G.addColorStop(0,C.n);G.addColorStop(1,'rgba(230,170,40,0)');g.globalAlpha=a;g.fillStyle=G;g.beginPath();g.arc(0,0,rx,0,2*PI);g.fill();g.restore()}
+  function el(x,y,r,c,w,a){g.save();g.globalAlpha=a==null?1:a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,r,r*Y,0,0,2*PI);g.stroke();g.restore()}
+  // 위로 나가는 빛: 좁은 원뿔을 따라 대물렌즈로 간다
+  function up(x,y,w,a){var h=y-30,b=Math.atan2(w,h),i;g.save();g.globalAlpha=.15;g.fillStyle=C.g;g.beginPath();g.moveTo(x-6,y);g.lineTo(x-w,30);g.lineTo(x+w,30);g.lineTo(x+6,y);g.closePath();g.fill();g.restore();
+    for(i=0;i<4;i++){var r=((now*.38+i/4)%1)*h;if(r<12)continue;g.save();g.globalAlpha=a*(1-r/h*.6);g.strokeStyle=C.g;g.lineWidth=2.3;g.beginPath();g.arc(x,y,r,-PI/2-b,-PI/2+b);g.stroke();g.restore()}}
+  function lump(x,y,rx,ry,c,a){g.save();g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*PI);g.fill();g.restore()}
+  function hole(x,y,r,sq){g.fillStyle=C.bg;g.strokeStyle=C.a;g.lineWidth=1;g.beginPath();g.ellipse(x,y,r,r*sq,0,0,2*PI);g.fill();g.stroke()}
+  function pc(){if(!open('a'))return;var x=85,y=158,i,j,H6=[[80,0],[40,69],[-40,69],[-80,0],[-40,-69],[40,-69]],P=H6.map(function(p){return [x+p[0],y+p[1]*Y]});
+    solid([P[0],[P[0][0],y+9],[P[1][0],P[1][1]+9],[P[2][0],P[2][1]+9],[P[3][0],y+9],P[3],P[2],P[1]]);solid(P);
+    for(j=-3;j<=3;j++)for(i=-4;i<=4;i++){var u=(i+(j&1?.5:0))*18,v=j*15.6;if(Math.abs(u)+Math.abs(v)*.58>66||(!u&&!v))continue;hole(x+u,y+v*Y,5.4,Y)}
+    glow(x,y,17,9,.55+.35*Math.sin(now*5));var r=12*Math.abs(Math.sin(now*2.5));el(x,y,Math.max(4,r),C.n,2);up(x,y-3,26,.9);lens();disc(x,y,3.2,C.b)}
+  function cbg(){if(!open('b'))return;var x=85,y=158,k,i;g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,80,80*Y,0,0,2*PI);g.fill();g.stroke();
+    for(k=0;k<4;k++){var a=22+k*15;g.fillStyle=C.bg;g.strokeStyle=C.a;g.lineWidth=1;g.beginPath();g.ellipse(x,y,a+5,(a+5)*Y,0,0,2*PI);g.ellipse(x,y,a,a*Y,0,0,2*PI,true);g.fill();[a,a+5].forEach(function(q){el(x,y,q,C.a,1)})}
+    glow(x,y,22,11,.55);var p=(now*.55)%1,r=p<.5?p*2*34:(1-p)*2*34;el(x,y,Math.max(4,r),C.n,2.4,.95);up(x,y-3,20,1);lens();disc(x,y,3.2,C.b)}
+  function beam(){if(!open('c'))return;var y=112,x=80,i;solid([[4,y-9],[112,y-9],[158,y-2],[158,y+2],[112,y+9],[4,y+9]]);[14,27,40,53].forEach(function(h){hole(h,y,4.6,1)});
+    glow(x,y,20,9,.6);var v=S*150;for(i=0;i<3;i++){var u=v-i*11;if(u<0)continue;var R=x+u;if(R<164)lump(R,y,4,R>112?Math.max(2.2,7-(R-112)*.11):7,C.g,.85);var l=u<19?x-u:61+(u-19);if(l<164)lump(l,y,4,l>112?Math.max(2.2,7-(l-112)*.11):7,C.g,u<19?.5:.85)}
+    disc(x,y,3.4,C.b);txt('구멍 거울',34,y-18,C.ink,'center',10);txt('가늘어지는 끝',132,y-18,C.ink,'center',10);arrow(104,y+24,140,y+24,C.g,1.8);txt('광 채널로',122,y+42,C.mute,'center',10)}
+  function wg(){if(!open('d'))return;var y=112,x=85,i,j;solid([[2,y-56],[168,y-56],[168,y+56],[2,y+56]]);
+    for(j=-3;j<=3;j++){if(!j)continue;for(i=-5;i<=5;i++){var u=x+(i+(j&1?.5:0))*17;if(u<9||u>161)continue;hole(u,y+j*15,5.4,1)}}
+    glow(x,y,20,10,.6);var v=S*150;for(i=0;i<3;i++){var q=v-i*12;if(q<0||q>80)continue;lump(x+q,y,4.5,6.5,C.g,.85);lump(x-q,y,4.5,6.5,C.g,.85)}
+    disc(x,y,3.4,C.b);arrow(x+22,y+70,x+56,y+70,C.g,1.8);arrow(x-22,y+70,x-56,y+70,C.g,1.8);txt('구멍을 뚫지 않은 한 줄이 길이 된다',x,y-66,C.ink,'center',9.5)}
+  // 금속: 전자가 좌우로 몰리며 틈에 빛을 모은다
+  function rings(x,y,top){for(var i=0;i<3;i++){var r=((now*.5+i/3)%1)*78;if(r<16)continue;g.save();g.globalAlpha=(1-r/85)*.9;g.strokeStyle=C.g;g.lineWidth=2.2;g.beginPath();g.arc(x,y,r,top?-PI:0,top?0:2*PI);g.stroke();g.restore()}}
+  function sign(x,y,v){if(Math.abs(v)<.15)return;g.save();g.globalAlpha=Math.min(1,Math.abs(v)+.15);txt(v>0?'+':'−',x,y+5,'#3a2a00','center',15,true);g.restore()}
+  function gold(f){g.fillStyle=AU;g.strokeStyle='#8a6a10';g.lineWidth=1.2;g.beginPath();f();g.fill();g.stroke()}
+  function np(){if(!open('e'))return;var x=85,y=112,v=Math.sin(now*5);rings(x,y);gold(function(){g.arc(x-36,y,30,0,2*PI)});gold(function(){g.arc(x+36,y,30,0,2*PI)});glow(x,y,17,24,.35+.6*Math.abs(v));disc(x,y,3.2,C.b);
+    [-1,1].forEach(function(q){sign(x+q*16,y,q*v);sign(x+q*56,y,-q*v)});txt('금속 입자 사이의 좁은 틈',x,y+92,C.ink,'center',10)}
+  function cube(){if(!open('f'))return;var x=85,y=126,v=Math.sin(now*5);rings(x,y,true);solid([[2,162],[168,162],[168,196],[2,196]]);gold(function(){g.rect(2,154,166,8)});g.fillStyle=C.bg;g.fillRect(2,148,166,6);solid([[2,148],[168,148],[168,154],[2,154]]);
+    gold(function(){g.rect(x-50,104,44,44)});gold(function(){g.rect(x+6,104,44,44)});glow(x,y+6,15,24,.35+.6*Math.abs(v));disc(x,y+6,3.2,C.b);[-1,1].forEach(function(q){sign(x+q*13,y,q*v);sign(x+q*42,y,-q*v)});txt('나노큐브',x,96,C.ink,'center',10);txt('↑ 금속 박막',164,176,C.ink,'right',10)}
+  function spp(){if(!open('g'))return;var y=112,i,X;solid([[2,y-30],[168,y-30],[168,y],[2,y]]);gold(function(){g.rect(2,y,166,24)});solid([[2,y+24],[168,y+24],[168,y+66],[2,y+66]]);
+    [48,122].forEach(function(X){glow(X,y-3,26,12,.5)});g.save();g.strokeStyle=C.g;g.lineWidth=2.4;g.beginPath();for(X=2;X<=168;X+=2){var h=y-4-5*Math.sin((X-2)/166*2*PI*2.5-now*3);X===2?g.moveTo(X,h):g.lineTo(X,h)}g.stroke();g.restore();
+    for(i=0;i<11;i++){X=10+i*15;sign(X,y+12,Math.sin((X-2)/166*2*PI*2.5-now*3))}
+    [48,122].forEach(function(X){disc(X,y-13,3.4,C.b)});txt('금속 표면을 따라가는 빛',x0(),y-40,C.ink,'center',10)}
+  function x0(){return 85}
+  var pl=location.hash==='#plas';$(pl?'plas':'die').hidden=false;
+  function draw(){if(pl){np();cube();spp()}else{pc();cbg();beam();wg()}}
+  var held=still,T=11.2,t=still?1.2:0;
+  function go(q){t=q;now=t;S=cl((t%2.8)/2.5);draw();$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  $('hold').onclick=function(){held=!held;go(t)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}
+  addEventListener('load',function(){draw();fit()});var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(t);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;if(!held)go((t+dt)%T);requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(q){held=true;go(q)};
+})();
+</script>
+</body>
+</html>
