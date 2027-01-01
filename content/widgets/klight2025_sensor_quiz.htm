@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스핀 점결함 양자 센서 기사 객관식 점검</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--ok:#2f7d4f;--no:#b3341e;--okf:rgba(47,125,79,.12);--nof:rgba(179,52,30,.10);color-scheme:light}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--ok:#7cc79a;--no:#f08a78;--okf:rgba(124,199,154,.14);--nof:rgba(240,138,120,.12);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+h2{font-size:14px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.q p{margin:0 0 6px;font-weight:600}
+.q label{display:flex;gap:8px;align-items:flex-start;padding:3px 6px;border-radius:5px;cursor:pointer}
+.q input{margin-top:5px;accent-color:var(--a)}
+.q label.right{background:var(--okf);outline:1px solid var(--ok)}
+.q label.wrong{background:var(--nof);outline:1px solid var(--no)}
+.q.done label{cursor:default}
+.why{display:none;margin:6px 0 0;font-size:14px;color:var(--mute)}
+.q.done .why{display:block}
+.why b{color:var(--ink)}
+.mark{font-weight:700;margin-left:6px}
+.mark.o{color:var(--ok)}.mark.x{color:var(--no)}
+.bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;background:var(--bg)}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#score{font-weight:600}
+.lead{margin:0 0 6px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<p class="lead">문제마다 답을 하나 고른 뒤 맨 아래 "채점하기"를 누른다. 채점하면 틀린 문제에 맞는 답과 다시 읽을 곳이 나온다. "처음부터"를 누르면 고른 답이 모두 지워진다.</p>
+<div id="quiz"></div>
+<div class="bar"><button id="grade">채점하기</button><button id="reset">처음부터</button><span id="score"></span></div>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  // [묶음, 문제, 보기 넷, 맞는 보기(0부터), 풀이, 다시 읽을 곳]
+  var Q=[
+  ["I절. 점결함 센서의 한계", "다이아몬드 속 점결함이 낸 빛이 대부분 밖으로 나오지 못하는 까닭은 무엇인가?", ["다이아몬드가 점결함의 빛을 대부분 흡수해서, 빛이 표면에 닿기 전에 사라지기 때문이다.", "다이아몬드의 굴절률이 공기보다 커서, 표면에 비스듬히 닿은 빛이 전반사되기 때문이다.", "점결함이 빛을 아래쪽으로만 내서, 위쪽 표면으로 가는 빛이 거의 없기 때문이다.", "다이아몬드의 굴절률이 공기보다 작아서, 빛이 표면에서 모두 안으로 꺾이기 때문이다."], 1, "다이아몬드의 굴절률은 약 2.4이고 임계각은 약 25°이다. 2020년 기사의 양자점이 GaAs에 갇힌 빛을 냈던 것과 같은 문제이다.", "I절 「한계 1」, 「편광각과 전반사」"],
+  ["I절. 점결함 센서의 한계", "점결함의 밝기가 센서의 민감도를 좌우하는 까닭은 무엇인가?", ["연구자가 빛의 색으로 스핀 상태를 읽으므로, 빛이 어두우면 색이 다른 쪽으로 옮겨 가기 때문이다.", "점결함의 빛이 시료의 자기장을 만들므로, 빛이 어두우면 재려는 자기장도 약해지기 때문이다.", "점결함의 빛이 스핀을 붙들어 두므로, 빛이 어두우면 스핀 준위의 간격이 사라지기 때문이다.", "연구자가 광자의 개수로 스핀 상태를 읽으므로, 광자가 적으면 작은 밝기 차이가 흔들림에 묻히기 때문이다."], 3, "광자를 평균 n개 세면 개수의 상대적인 흔들림은 1/√n이다. 그래서 이 기사는 빛을 더 많이 얻는 방법을 다룬다.", "I절 「한계 1」, 「봉우리 폭은 √N분의 1」"],
+  ["I절. 점결함 센서의 한계", "공초점 현미경이나 대면적 형광 이미징으로 100 nm보다 작은 대상을 구별하기 어려운 까닭은 무엇인가?", ["렌즈가 점 하나를 퍼진 원판으로 맺어서, 가까운 두 점의 상이 겹치기 때문이다.", "점결함의 크기가 100 nm보다 커서, 작은 대상에 가까이 가지 못하기 때문이다.", "100 nm보다 작은 대상은 자기장을 만들지 못하기 때문이다.", "검출기가 너무 많은 광자를 받아서, 밝기를 가려내지 못하기 때문이다."], 0, "이것이 회절 한계이다. 구별할 수 있는 가장 작은 간격은 대략 λ/2NA이다.", "I절 「한계 2」, 「Rayleigh 분해능」"],
+  ["II절 앞부분. 재는 방법과 성능", "광학 검출 자기 공명(ODMR)은 무엇인가?", ["마이크로파로 시료를 비추고, 시료가 흡수한 마이크로파의 양으로 시료의 상을 찍는 현미경이다.", "자석으로 점결함을 옮기고, 점결함이 놓인 자리를 빛의 색으로 알아내는 제작 공정이다.", "마이크로파로 스핀을 조작하고, 스핀이 옮겨 갔는지를 점결함이 내는 빛의 밝기로 읽는 측정 방법이다.", "레이저로 시료를 밀어서, 시료가 만든 자기장을 힘의 크기로 재는 측정 방법이다."], 2, "초기화, 조작, 판독을 거치는 측정이며, 첫 기사의 전자 스핀 공명 재기와 같다. ODMR은 방법의 이름이고, 공초점 현미경은 밝기를 읽는 장치의 이름이다.", "II절 「광학 검출 자기 공명 (ODMR)」"],
+  ["II절 앞부분. 재는 방법과 성능", "공초점 현미경에서 검출기 앞의 작은 구멍(핀홀)은 무슨 일을 하는가?", ["초록 레이저를 막고, 점결함이 낸 빨간 빛만 색으로 골라 보낸다.", "초점 밖에서 온 빛을 막아서, 초점에서 온 빛만 검출기로 보낸다.", "점결함이 낸 빛을 더 넓게 퍼뜨려서, 검출기 전체를 고르게 비춘다.", "시료를 한 점씩 옮겨서, 레이저가 시료 전체를 훑게 한다."], 1, "공초점은 레이저가 모이는 초점과 검출기가 보는 초점이 같은 자리라는 뜻이다. 색을 가르는 일은 핀홀이 아니라 거울(dichroic mirror)이 한다.", "II절 「주사형 공초점 현미경」"],
+  ["II절 앞부분. 재는 방법과 성능", "주사형 공초점 현미경과 AFM에 NV 센터를 붙인 장치는 둘 다 한 점씩 훑는다. 두 장치의 차이는 무엇인가?", ["공초점 현미경에서는 NV 센터가 옮겨 가고, AFM 장치에서는 빛의 초점만 옮겨 간다.", "공초점 현미경은 외부의 자기장만 재고, AFM 장치는 시료의 자기장만 잰다.", "공초점 현미경은 빛으로 점결함을 읽고, AFM 장치는 빛을 전혀 쓰지 않는다.", "공초점 현미경에서는 빛의 초점이 옮겨 가고, AFM 장치에서는 NV 센터가 옮겨 간다."], 3, "그래서 공초점 현미경의 세밀함은 빛의 회절이, AFM 장치의 세밀함은 NV 센터와 시료의 거리가 정한다. 점결함은 자기가 있는 자리의 자기장을 읽을 뿐, 누가 만든 자기장인지는 가리지 않는다.", "II절 「AFM + NV 센터와 견주기」"],
+  ["II절 앞부분. 재는 방법과 성능", "기사는 점결함의 밝기가 무엇으로 정해진다고 말하는가?", ["양자 효율, 빛 추출률, 광자 수집 효율의 곱", "양자 효율, 빛 추출률, 광자 수집 효율 가운데 가장 큰 값", "ODMR 스펙트럼의 선폭과 대비의 곱", "외부 자기장의 세기와 결맞음 시간의 곱"], 0, "곱이므로 셋 가운데 하나만 낮아도 점결함이 어둡다. 전반사는 이 가운데 빛 추출률을 낮춘다.", "II절 「성능을 제한하는 원인」"],
+  ["II절 앞부분. 재는 방법과 성능", "기사의 세 전략은 각각 주로 어떤 효율을 높이는가?", ["나노구조는 양자 효율을, 광학 렌즈는 빛 추출률을, 공진기는 광자 수집 효율을 높인다.", "나노구조는 광자 수집 효율을, 광학 렌즈는 양자 효율을, 공진기는 빛 추출률을 높인다.", "나노구조는 빛 추출률을, 광학 렌즈는 광자 수집 효율을, 공진기는 양자 효율을 높인다.", "나노구조는 빛 추출률을, 광학 렌즈는 양자 효율을, 공진기는 광자 수집 효율을 높인다."], 2, "이것은 주된 짝이다. 전략 하나가 효율 하나만 높이지는 않는다. 예를 들어 렌즈는 빛 추출률과 공간 해상도도 함께 높인다.", "II절 「세 전략과 세 효율의 짝」"],
+  ["II절 2.1–2.3. 빛을 더 많이 얻는 구조", "나노구조로 빛을 꺼낼 때 생기는 부작용은 무엇인가?", ["고체의 굴절률이 더 커져서, 전반사로 갇히는 빛이 더 많아진다.", "점결함이 너무 많은 빛을 내서, 검출기가 스핀 상태를 구별하지 못한다.", "점결함의 빛이 모두 옆으로만 나가서, 광섬유에 이을 수 없다.", "점결함이 표면의 영향을 크게 받아서, 결맞음 시간이 짧아지거나 빛이 깜빡인다."], 3, "이 부작용 때문에 센서의 감도가 오히려 나빠지기도 한다. 그래서 기사는 2.2절에서 렌즈를 결합하는 방법으로 넘어간다.", "II절 2.2절 첫머리"],
+  ["II절 2.1–2.3. 빛을 더 많이 얻는 구조", "고체 침지 렌즈가 점결함을 더 밝게 만드는 원리는 무엇인가?", ["반구의 가운데에서 나온 빛이 표면에 수직으로 닿아서, 전반사되지 않고 나온다.", "반구가 점결함을 둘러싸고 빛을 가두어서, 점결함이 광자를 더 빨리 낸다.", "반구가 점결함에 닿는 마이크로파를 모아서, 스핀이 더 자주 뒤집힌다.", "반구의 굴절률이 공기와 같아서, 빛이 표면을 전혀 느끼지 못하고 지나간다."], 0, "기사는 다이아몬드 속 NV 센터의 밝기가 10배 이상 늘어난 사례를 든다. 점결함이 반구의 가운데 가까이에 있어야 효과가 크다.", "II절 2.2절 「세 렌즈의 장단」"],
+  ["II절 2.1–2.3. 빛을 더 많이 얻는 구조", "개구수(NA)가 큰 렌즈를 쓰면 무엇이 좋아지는가?", ["더 넓은 각도의 빛을 모으지만, 두 점을 구별하는 능력은 나빠진다.", "더 넓은 각도의 빛을 모으고, 더 가까운 두 점을 구별한다.", "더 좁은 각도의 빛만 모으고, 그 대신 더 가까운 두 점을 구별한다.", "모으는 빛과 구별하는 능력은 그대로이고, ODMR의 선폭만 좁아진다."], 1, "NA는 렌즈가 받는 각도의 크기를 나타낸다. 구별할 수 있는 간격 d ≈ λ/2NA는 NA가 클수록 작아진다.", "II절 2.2절 「개구수(NA)가 크면 좋은 까닭」"],
+  ["II절 2.1–2.3. 빛을 더 많이 얻는 구조", "공진기가 나노구조나 렌즈와 다른 점은 무엇인가?", ["공진기는 점결함이 이미 낸 빛을 꺼내기만 하고, 빛을 내는 과정은 바꾸지 않는다.", "공진기는 점결함의 스핀을 바꾸어서, 마이크로파 없이도 자기장을 재게 한다.", "공진기는 점결함이 빛을 내는 속도와 파장처럼, 빛을 내는 과정 자체를 바꾼다.", "공진기는 점결함의 빛을 모두 가두어서, 빛이 밖으로 나오지 않게 한다."], 2, "공진기에 빛의 모드가 몰리면 점결함이 광자를 더 빨리 낸다(Purcell 효과). 그래서 양자 효율이 오른다.", "II절 2.3절, 2020년 기사 2.1절 「광학 구조로 효율을 높이기」"],
+  ["II절 2.1–2.3. 빛을 더 많이 얻는 구조", "플라즈모닉 공진기가 빛의 주파수가 제각각인 점결함들도 쉽게 밝게 하는 까닭은 무엇인가?", ["플라즈모닉 공진기는 공진 주파수의 폭이 아주 좁기 때문이다.", "금속이 점결함들의 주파수를 하나로 맞추어 주기 때문이다.", "금속이 전반사를 일으켜서 모든 빛을 위로 되돌리기 때문이다.", "플라즈모닉 공진기는 공진 주파수의 폭이 넓기 때문이다."], 3, "빛이 아주 작은 부피에 모이므로 감도와 공간 분해능도 좋아진다. 유전체 공진기는 반대로 폭이 좁아서, 빛의 분산을 줄여 광 집적 회로나 광섬유와 잇기에 좋다.", "II절 2.3절 「두 공진기의 차이」"],
+  ["III절. 센서로 만들기", "점결함을 결합하는 플랫폼과 그 센서의 강점을 바르게 짝지은 것은 무엇인가?", ["탐침은 넓은 면적의 빠른 측정을, 카메라는 휴대성을, 광섬유는 나노 단위의 해상도를 얻는다.", "탐침은 나노 단위의 해상도를, 카메라는 넓은 면적의 빠른 측정을, 광섬유는 휴대성을 얻는다.", "탐침은 휴대성을, 카메라는 나노 단위의 해상도를, 광섬유는 넓은 면적의 빠른 측정을 얻는다.", "탐침은 나노 단위의 해상도를, 카메라는 휴대성을, 광섬유는 넓은 면적의 빠른 측정을 얻는다."], 1, "탐침은 점결함 하나로 한 점씩 재고, 카메라는 여러 점결함의 빛을 한 번에 찍고, 광섬유는 센서의 끝을 작게 만든다.", "III절 「세 가지 조합과 이득」"],
+  ["III절. 센서로 만들기", "주사 탐침에 나노 결정 대신 나노필라(기둥)를 쓰면 무엇이 좋아지는가?", ["기둥이 빛을 렌즈 쪽으로 이끌어서, 모이는 빛이 늘고 감도가 오른다.", "기둥이 NV 센터를 여러 개로 늘려서, 넓은 면적을 한 번에 잰다.", "기둥이 시료의 자기장을 모아서, 시료에서 멀리 떨어져도 해상도가 같다.", "기둥이 초록 빛을 막아서, 마이크로파만으로 스핀을 읽는다."], 0, "기둥은 짧은 광섬유처럼 빛을 이끈다. 탐침의 해상도는 NV 센터와 시료의 거리가 정하고, 기둥의 모양은 밝기를 높인다.", "III절 3.1절"],
+  ["III절. 센서로 만들기", "연구자가 CMOS 광검출기를 점결함 소자에 바로 붙이는 까닭은 무엇인가?", ["광검출기가 초록 빛을 내게 해서, 레이저와 검출기를 하나로 합치기 위해서이다.", "점결함의 스핀을 광검출기의 전류로 뒤집어, 마이크로파를 없애기 위해서이다.", "바깥 렌즈로 빛을 모으지 않고, 소자에 붙은 검출기로 바로 재기 위해서이다.", "점결함과 시료의 거리를 일정하게 지켜서, 탐침처럼 한 점씩 재기 위해서이다."], 2, "이렇게 하면 광역 양자 현미경을 작게 만들 수 있다. 기사는 이 방향의 목표를 이차원 양자 이미징 카메라라고 부른다.", "III절 3.2절"],
+  ["III절. 센서로 만들기", "광섬유에 붙이는 나노빔의 끝을 점점 가늘게(tapered) 만드는 까닭은 무엇인가?", ["막대가 가늘어질수록 빛이 막대 안에 더 단단히 갇혀서, 끝에서 한꺼번에 나오기 때문이다.", "막대의 끝이 바늘처럼 뾰족해야, 연구자가 막대를 광섬유의 심에 찔러 넣을 수 있기 때문이다.", "막대가 가늘어질수록 전반사가 늘어서, 점결함의 빛이 되돌아와 더 밝아지기 때문이다.", "막대가 가늘어질수록 빛이 막대 밖으로 퍼져서, 나란히 붙은 광섬유로 옮겨 가기 때문이다."], 3, "가늘어지는 끝은 빛이 만나는 변화를 천천히 일으키는 경사로이다. 막대가 뭉툭하게 끊기면 많은 빛이 되돌아가거나 흩어진다.", "III절 3.3절 「tapered 나노빔」"],
+  ["III절. 센서로 만들기", "그림 5(c)의 센서가 원형 브래그 격자를 광섬유에 붙여서 얻는 이득은 무엇인가?", ["격자가 점결함의 빛을 사방으로 고르게 퍼뜨려서, 광섬유를 맞추지 않아도 빛이 들어간다.", "격자가 점결함의 빛을 수직에서 좁은 각도로 모아 내보내서, 광섬유의 심이 빛을 받기 쉽다.", "격자가 점결함의 빛을 모두 옆으로 보내서, 광섬유의 옆면이 빛을 받는다.", "격자가 광섬유의 심을 넓혀서, 광섬유가 모든 각도의 빛을 받는다."], 1, "광섬유는 축에서 좁은 각도 안으로 들어온 빛만 받는다. 연구자는 격자를 먼저 만든 다음 광섬유의 심 위에 옮겨 붙인다.", "III절 3.3절 「원형 브래그 격자」, 「광섬유와 개구수」"],
+  ["IV–V절. 응용과 결론", "기사가 점결함 센서를 항공, 우주 같은 극한 환경에서도 쓸 수 있다고 보는 근거는 무엇인가?", ["센서의 매질이 고체라서 구조가 안정하기 때문이다.", "센서가 빛을 쓰지 않아서 전력이 들지 않기 때문이다.", "센서가 극저온에서만 양자 상태를 유지하기 때문이다.", "센서가 둘레의 자기장에 전혀 반응하지 않기 때문이다."], 0, "기사는 응용 분야로 바이오, 소재와 소자 진단, 제조업, 항공우주와 방위 산업을 든다(그림 6). 철강 두께나 배터리 충전량처럼 대상에 닿거나 부수지 않고 재는 일도 그 예이다.", "IV절의 분야 표"],
+  ["IV–V절. 응용과 결론", "결론에서 기사는 고전 센싱의 한계를 넘는 양자 이득을 얻으려면 무엇이 필요하다고 말하는가?", ["점결함의 수를 줄이고, 센서를 주변과 완전히 떼어 놓는 연구가 필요하다.", "양자 얽힘을 쓰지 않고, 레이저의 세기만 계속 높이는 연구가 필요하다.", "센싱 프로토콜의 최적화와, 점결함들의 얽힘과 중첩을 이용하는 연구가 필요하다.", "점결함의 전자구조는 이미 모두 밝혀졌으므로, 값을 낮추는 연구만 필요하다."], 2, "기사는 전자구조가 아직 모호한 점결함이 있어서 제1원리 연구도 함께 해야 한다고 말한다.", "V절의 남은 과제 표, 첫 기사 2절 「양자 이득」"]
+  ];
+
+  var box=document.getElementById('quiz'),last='';
+  Q.forEach(function(q,i){
+    if(q[0]!==last){var h=document.createElement('h2');h.textContent=q[0];box.appendChild(h);last=q[0]}
+    var d=document.createElement('div');d.className='q';
+    var p=document.createElement('p');p.textContent=(i+1)+'. '+q[1];var m=document.createElement('span');m.className='mark';p.appendChild(m);d.appendChild(p);
+    q[2].forEach(function(t,k){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=k;l.appendChild(r);
+      var s=document.createElement('span');s.textContent=t;l.appendChild(s);d.appendChild(l)});
+    var w=document.createElement('div');w.className='why';
+    var b=document.createElement('b');b.textContent='풀이: ';w.appendChild(b);w.appendChild(document.createTextNode(q[4]+' 다시 읽을 곳: '+q[5]+'.'));d.appendChild(w);
+    box.appendChild(d);
+  });
+  var qs=box.querySelectorAll('.q'),score=document.getElementById('score');
+  document.getElementById('grade').addEventListener('click',function(){
+    var n=0,blank=0;
+    qs.forEach(function(d,i){
+      var ls=d.querySelectorAll('label'),pick=d.querySelector('input:checked'),m=d.querySelector('.mark');
+      ls.forEach(function(l){l.classList.remove('right','wrong')});
+      ls[Q[i][3]].classList.add('right');
+      if(!pick){blank++;m.textContent='고르지 않음';m.className='mark x'}
+      else if(+pick.value===Q[i][3]){n++;m.textContent='맞음';m.className='mark o'}
+      else{ls[+pick.value].classList.add('wrong');m.textContent='틀림';m.className='mark x'}
+      d.classList.add('done');d.querySelectorAll('input').forEach(function(r){r.disabled=true});
+    });
+    score.textContent=Q.length+'문제 가운데 '+n+'문제를 맞혔다'+(blank?' (고르지 않은 문제 '+blank+'개)':'')+'.';
+    fit();
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    qs.forEach(function(d){d.classList.remove('done');d.querySelector('.mark').textContent='';
+      d.querySelectorAll('label').forEach(function(l){l.classList.remove('right','wrong')});
+      d.querySelectorAll('input').forEach(function(r){r.checked=false;r.disabled=false})});
+    score.textContent='';fit();
+    try{if(frameElement)frameElement.scrollIntoView({block:'start'})}catch(e){scrollTo(0,0)}
+  });
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  // 본문의 높이로 맞추어야 "처음부터"를 누른 뒤 틀이 다시 줄어든다. 스크롤바가 생기면 폭이 바뀌므로 틀 안에서는 감춘다
+  function fit(){try{var f=frameElement;if(!f)return;document.documentElement.style.overflow='hidden';var h=Math.ceil(document.body.getBoundingClientRect().height)+'px';if(f.style.height!==h)f.style.height=h}catch(e){}}
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>

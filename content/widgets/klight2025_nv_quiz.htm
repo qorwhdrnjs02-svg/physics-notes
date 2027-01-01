@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고체 점결함 양자 센싱 기사 객관식 점검</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#e5e5e5;--a:#284b63;--b:#b3541e;--ok:#2f7d4f;--no:#b3341e;--okf:rgba(47,125,79,.12);--nof:rgba(179,52,30,.10);color-scheme:light}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#393639;--a:#7b97aa;--b:#e0a070;--ok:#7cc79a;--no:#f08a78;--okf:rgba(124,199,154,.14);--nof:rgba(240,138,120,.12);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+h2{font-size:14px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.q p{margin:0 0 6px;font-weight:600}
+.q label{display:flex;gap:8px;align-items:flex-start;padding:3px 6px;border-radius:5px;cursor:pointer}
+.q input{margin-top:5px;accent-color:var(--a)}
+.q label.right{background:var(--okf);outline:1px solid var(--ok)}
+.q label.wrong{background:var(--nof);outline:1px solid var(--no)}
+.q.done label{cursor:default}
+.why{display:none;margin:6px 0 0;font-size:14px;color:var(--mute)}
+.q.done .why{display:block}
+.why b{color:var(--ink)}
+.mark{font-weight:700;margin-left:6px}
+.mark.o{color:var(--ok)}.mark.x{color:var(--no)}
+.bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;background:var(--bg)}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#score{font-weight:600}
+.lead{margin:0 0 6px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<p class="lead">문제마다 답을 하나 고른 뒤 맨 아래 "채점하기"를 누른다. 채점하면 틀린 문제에 맞는 답과 다시 읽을 곳이 나온다. "처음부터"를 누르면 고른 답이 모두 지워진다.</p>
+<div id="quiz"></div>
+<div class="bar"><button id="grade">채점하기</button><button id="reset">처음부터</button><span id="score"></span></div>
+<script>
+(function(){
+  // 사이트의 밝은·어두운 화면을 따라간다 (같은 사이트 안에 끼워졌을 때만 읽을 수 있다)
+  function theme(){var d=false;try{d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    document.documentElement.classList.toggle('dark',d)}
+  theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+
+  // [묶음, 문제, 보기 넷, 맞는 보기(0부터), 풀이, 다시 읽을 곳]
+  var Q=[
+  ["1–2절. NV 센터와 밝기", "기사가 설명하는 양자 센싱의 과정은 무엇인가?", ["연구자는 큐비트로 약한 물리량을 증폭하고, 증폭된 물리량을 고전 센서로 재어 원래 값을 알아낸다.", "연구자는 큐비트를 주변과 완전히 떼어 놓고, 큐비트의 상태가 변하지 않는 것을 확인한다.", "연구자는 큐비트를 초기화하고, 주변의 물리량이 바꾼 큐비트의 상태를 재어 그 물리량을 알아낸다.", "연구자는 물리량의 값을 큐비트에 입력하고, 양자 알고리즘으로 그 값을 더 정밀하게 계산한다."], 2, "큐비트는 주변의 영향을 쉽게 받는다. 양자 컴퓨팅에서는 이 성질이 방해가 되지만, 양자 센싱은 이 성질을 이용한다.", "2절의 「기사에서」와 요지"],
+  ["1–2절. NV 센터와 밝기", "다이아몬드 NV 센터는 어떤 구조인가?", ["질소가 탄소 한 자리에 들어가 있고, 그 바로 옆 탄소 자리가 비어 있다.", "탄소 한 자리가 비어 있고, 그 빈자리 한가운데에 질소가 들어가 있다.", "질소 두 개가 이웃한 탄소 두 자리에 나란히 들어가 있다.", "질소가 탄소 원자들 사이의 틈에 끼어 있고, 빠진 탄소는 없다."], 0, "N은 질소(nitrogen), V는 빈자리(vacancy)이다. 질소와 빈자리는 서로 이웃한 두 자리이다.", "2절 「NV 센터의 구조」"],
+  ["1–2절. NV 센터와 밝기", "NV 센터의 스핀이 1인 까닭은 무엇인가?", ["빈자리 둘레의 전자 여섯 개가 모두 같은 방향의 스핀을 갖기 때문이다.", "질소 원자핵의 스핀이 1이고, 연구자가 그 핵스핀을 큐비트로 쓰기 때문이다.", "빈자리에 전자 하나가 갇혀 있고, 전자 하나의 스핀이 1이기 때문이다.", "빈자리 둘레의 전자 여섯 개 가운데 짝을 이루지 않은 두 개의 스핀이 합쳐지기 때문이다."], 3, "네 개는 둘씩 짝을 지어 스핀이 지워진다. 남은 두 전자의 triplet 세 상태가 mₛ = +1, 0, −1이다.", "2절 「NV 센터의 구조」, 「두 스핀의 덧셈」"],
+  ["1–2절. NV 센터와 밝기", "초록 빛을 비추었을 때 mₛ = ±1인 NV 센터가 mₛ = 0인 NV 센터보다 어두운 까닭은 무엇인가?", ["mₛ = ±1인 NV 센터는 초록 빛을 흡수하지 못해서 들뜬상태로 올라가지 못하기 때문이다.", "mₛ = ±1인 NV 센터는 빨간 빛을 내지 않는 옆길(시스템 간 교차)로 더 자주 빠지기 때문이다.", "mₛ = ±1인 NV 센터는 파장이 아주 다른 빛을 내서 빨간 빛 필터에 걸리기 때문이다.", "mₛ = ±1인 NV 센터는 낸 빛을 둘레의 다른 NV 센터에게 다시 빼앗기기 때문이다."], 1, "옆길로 빠진 NV 센터는 잠시 갇혀 있고, 그동안 빨간 빛을 내지 않는다. 그래서 연구자는 밝기로 스핀 상태를 안다.", "2절 「스핀 상태에 따라 밝기가 다른 까닭」"],
+  ["1–2절. NV 센터와 밝기", "연구자가 초록 빛을 충분히 오래 비추면 NV 센터의 스핀은 어떻게 되는가?", ["스핀은 mₛ = 0에 모이므로, 연구자는 초록 빛으로 큐비트를 초기화한다.", "스핀은 mₛ = ±1에 모이므로, 연구자는 초록 빛으로 큐비트를 초기화한다.", "스핀은 세 상태에 똑같이 나뉘므로, 연구자는 초록 빛으로 큐비트를 지운다.", "스핀은 mₛ = 0과 +1의 중첩 상태가 되므로, 연구자는 바로 위상을 잴 수 있다."], 0, "mₛ = ±1은 옆길로 자주 빠지고, 옆길에서 내려온 것의 일부가 mₛ = 0으로 간다. 이 일이 되풀이되면 스핀이 mₛ = 0에 모인다. 초록 빛은 초기화와 읽기에 모두 쓰인다.", "2절 「전자 스핀 공명으로 자기장을 재는 방법」"],
+  ["2절. 자기장을 재는 방법", "전자 스핀 공명으로 자기장을 잴 때, 연구자가 마이크로파의 진동수를 바꾸어 가며 직접 재는 것은 무엇인가?", ["빨간 빛의 파장", "빨간 빛의 밝기", "마이크로파의 세기", "초록 빛의 편광"], 1, "연구자는 빛이 어두워지는 진동수를 찾는다. mₛ = 0과 ±1의 간격은 빨간 빛의 에너지보다 약 16만 배 작아서, 빨간 빛의 파장으로는 이 간격이 보이지 않는다.", "2절 「전자 스핀 공명으로 자기장을 재는 방법」의 걸렸던 곳"],
+  ["2절. 자기장을 재는 방법", "전자 스핀 공명에서 마이크로파와 외부 자기장은 각각 무슨 일을 하는가?", ["마이크로파는 스핀 준위의 간격을 바꾸고, 자기장은 스핀을 다른 상태로 옮긴다.", "마이크로파는 스핀을 mₛ = 0에 모으고, 자기장은 빨간 빛을 밝게 만든다.", "마이크로파와 자기장은 모두 스핀 준위의 간격을 바꾸고, 초록 빛이 스핀을 옮긴다.", "마이크로파는 스핀을 다른 상태로 옮기고, 자기장은 스핀 준위의 간격을 바꾼다."], 3, "마이크로파는 연구자가 쏘는 도구이고, 자기장은 연구자가 재려는 대상이다. 라디오에 비유하면 자기장은 방송국의 주파수를 옮기고, 마이크로파는 연구자가 돌리는 다이얼이다.", "2절 「전자 스핀 공명으로 자기장을 재는 방법」의 걸렸던 곳"],
+  ["2절. 자기장을 재는 방법", "NV 센터의 축을 따라 건 자기장이 세지면, 밝기 그래프의 두 골은 어떻게 되는가?", ["두 골이 서로 더 멀어진다.", "두 골이 함께 높은 진동수로 옮겨 간다.", "두 골이 제자리에서 더 깊어진다.", "두 골이 가까워져 하나로 합쳐진다."], 0, "Zeeman 효과는 mₛ = +1과 −1의 준위를 서로 반대 방향으로 옮긴다. 그래서 연구자는 두 골의 간격에서 자기장을 구한다.", "2절 「전자 스핀 공명으로 자기장을 재는 방법」, 「Zeeman 효과」"],
+  ["2절. 자기장을 재는 방법", "위상 차이로 자기장을 잴 때, 기다린 다음 마이크로파를 한 번 더 쏘는 까닭은 무엇인가?", ["기다리는 동안 스핀이 mₛ = ±1로 모두 새어 나가므로, 스핀을 mₛ = 0으로 되돌리기 위해서이다.", "자기장이 만든 위상 차이가 너무 작으므로, 마이크로파로 위상 차이를 더 크게 키우기 위해서이다.", "밝기는 위상 차이에 바로 반응하지 않으므로, 위상 차이를 mₛ = 0이 나올 확률로 바꾸기 위해서이다.", "자기장이 준위의 간격을 바꾸어 놓았으므로, 준위의 간격을 처음 값으로 되돌리기 위해서이다."], 2, "빨간 빛의 밝기는 스핀이 0인지 +1인지에만 반응한다. 마지막 마이크로파가 누워 있던 화살표의 성분을 위아래 성분으로 옮겨야 밝기로 읽을 수 있다.", "2절 「둘째 마이크로파가 x 성분을 z 성분으로 옮긴다」"],
+  ["2절. 자기장을 재는 방법", "교류 자기장을 잴 때, 자기장의 방향이 바뀌는 순간에 마이크로파로 스핀을 뒤집는 까닭은 무엇인가?", ["교류 자기장을 방향이 일정한 자기장으로 바꾸어, 스핀이 돌지 않게 하기 위해서이다.", "자기장이 앞에서 돌린 각도를 뒤에서 되돌려 지우지 않고, 각도가 계속 쌓이게 하기 위해서이다.", "스핀을 mₛ = 0으로 되돌려, 반 주기마다 측정을 처음부터 다시 시작하기 위해서이다.", "교류 자기장의 진동수를 마이크로파의 진동수와 똑같이 맞추기 위해서이다."], 1, "그냥 한 주기를 기다리면 앞 절반과 뒤 절반의 각도가 서로 지운다. 박자에 맞추어 뒤집으면 신호의 각도는 쌓이고, 천천히 변하는 잡음의 각도는 지워진다.", "2절 「교류 자기장을 재는 방법」"],
+  ["2절. 자기장을 재는 방법", "결맞음 시간 T₁과 T₂는 각각 무엇인가?", ["T₁은 스핀이 위상을 잃기까지의 시간이고, T₂는 한 상태에 모아 둔 스핀이 풀리기까지의 시간이다.", "T₁은 마이크로파가 스핀을 눕히는 데 걸리는 시간이고, T₂는 스핀이 한 바퀴 도는 데 걸리는 시간이다.", "T₁은 초록 빛이 스핀을 모으는 데 걸리는 시간이고, T₂는 검출기가 밝기를 읽는 데 걸리는 시간이다.", "T₁은 한 상태에 모아 둔 스핀이 풀리기까지의 시간이고, T₂는 스핀이 위상을 잃기까지의 시간이다."], 3, "둘 다 맞추어 둔 것이 주위 환경 때문에 흐트러지기까지 버티는 시간이다. 그래서 길수록 좋고, 연구자는 이 시간 안에 측정을 마쳐야 한다.", "2절 「결맞음 시간 (T₁과 T₂)」"],
+  ["2절. 자기장을 재는 방법", "결맞음 시간이 길수록 주파수 분해능이 높아지는 까닭은 무엇인가?", ["연구자가 마이크로파를 더 세게 쏠 수 있어서, 스핀이 더 빨리 뒤집히기 때문이다.", "스핀이 더 빨리 돌게 되어서, 같은 시간에 더 많은 바퀴를 돌기 때문이다.", "연구자가 신호를 더 오래 볼 수 있어서, 비슷한 두 진동수의 차이가 드러나기 때문이다.", "NV 센터가 더 밝은 빨간 빛을 내서, 검출기가 색을 더 잘 가려내기 때문이다."], 2, "시간 t 동안 본 신호에서 가려낼 수 있는 진동수의 차이는 대략 1/t이다.", "2절 「결맞음 시간 (T₁과 T₂)」의 걸렸던 곳"],
+  ["2절. 자기장을 재는 방법", "센서의 개수를 100배로 늘리면, 잴 수 있는 가장 작은 신호는 이론적으로 얼마나 작아지는가?", ["고전 센싱에서는 1/10로, 센서들을 얽은 양자 센싱에서는 1/100로 작아진다.", "고전 센싱에서는 1/100로, 센서들을 얽은 양자 센싱에서는 1/10로 작아진다.", "고전 센싱에서는 1/100로, 센서들을 얽은 양자 센싱에서는 1/10000로 작아진다.", "고전 센싱에서는 그대로이고, 센서들을 얽은 양자 센싱에서만 1/100로 작아진다."], 0, "고전 센싱은 1/√N, 양자 센싱은 1/N을 따른다. N = 100이면 양자 이득은 √N = 10배이다. NV 센터를 여럿 쓰더라도 얽지 않으면 1/√N을 따른다.", "2절 「양자 이득」"],
+  ["3절. 양자 이미징", "스캐닝 프로브가 빛의 회절 한계보다 작은 구조를 구별할 수 있는 까닭은 무엇인가?", ["스캐닝 프로브가 초록 레이저 대신 파장이 훨씬 짧은 빛으로 시료의 상을 찍기 때문이다.", "분해능을 렌즈가 아니라, 시료에 바짝 다가간 NV 센터와 시료의 거리가 정하기 때문이다.", "탐침 끝의 소리굽쇠가 시료의 자기장을 원자 하나씩 직접 만져서 재기 때문이다.", "많은 NV 센터가 낸 빛을 카메라가 한꺼번에 모아서 평균하기 때문이다."], 1, "탐침 끝의 NV 센터 하나가 한 점씩 옮겨 가며 자기장을 잰다. 초록 레이저는 시료를 찍는 빛이 아니라 NV 센터의 스핀 상태를 읽는 빛이다.", "3.1절의 첫째 걸렸던 곳(광학 현미경과의 비교)"],
+  ["3절. 양자 이미징", "연구자가 AFM 탐침에 주기적인 진동을 주어 자기장을 재는 까닭은 무엇인가?", ["탐침이 시료의 넓은 영역을 한꺼번에 덮게 하여, 측정 시간을 줄이기 위해서이다.", "탐침에 붙은 먼지를 떨어뜨려, NV 센터가 내는 빛을 더 밝게 하기 위해서이다.", "시료의 스핀을 함께 떨게 하여, 시료가 만드는 자기장을 더 세게 하기 위해서이다.", "변하지 않는 자기장을 NV 센터에게 교류 신호로 바꾸어, 더 민감한 측정 방법을 쓰기 위해서이다."], 3, "시료의 자기장은 자리마다 다르다. 탐침이 떨면 NV 센터가 느끼는 자기장이 떨림의 박자로 변하므로, 2절의 교류 자기장 재기를 쓸 수 있다.", "3.1절 「탐침을 떨게 해서 더 민감하게 재기」"],
+  ["3절. 양자 이미징", "연구자가 스캐닝 프로브보다 대면적 현미경을 고르는 것이 나은 경우는 언제인가?", ["자성체의 스핀 배열을 수십 nm 간격으로 가려내야 할 때", "NV 센터를 하나만 써서 한 점을 재야 할 때", "시료가 넓거나 시료의 성질이 빨리 변할 때", "회절 한계보다 작은 구조를 구별해야 할 때"], 2, "대면적 현미경은 넓게 깔린 NV 센터의 빛을 카메라로 한꺼번에 찍으므로 빠르다. 그 대신 분해능은 빛의 회절에 묶인다.", "3절의 비교 표와 3.2절"],
+  ["3절. 양자 이미징", "연구자가 종양 세포나 DNA를 대면적 현미경으로 잴 때 자기 나노 입자를 붙이는 까닭은 무엇인가?", ["세포나 DNA는 자기장을 거의 만들지 않아서, 자기장을 만드는 표지가 필요하기 때문이다.", "세포나 DNA는 다이아몬드에 닿으면 상하므로, 둘 사이를 떼어 놓아야 하기 때문이다.", "세포나 DNA는 스스로 센 자기장을 만들어서, 그 자기장을 가려야 하기 때문이다.", "세포나 DNA는 투명하므로, 카메라가 시료를 직접 찍도록 색을 입혀야 하기 때문이다."], 0, "NV 센터는 표지가 만드는 자기장을 재고, 연구자는 그 자기장으로 표지가 붙은 단백질의 자리를 안다.", "3.2절 「표지를 붙이는 까닭」"],
+  ["4–5절. 연구소 밖으로", "휴대용 센서에 NV 센터 하나가 아니라 많은 수를 함께 쓰는(앙상블) 까닭은 무엇인가?", ["센서가 나노미터 크기의 구조까지 구별할 수 있게 되기 때문이다.", "NV 센터들이 저절로 얽혀서, 민감도가 1/N을 따르기 때문이다.", "NV 센터가 많으면 초록 빛과 마이크로파가 필요 없기 때문이다.", "빛이 밝아져서, 센서가 큰 신호를 짧은 시간에 얻기 때문이다."], 3, "실생활에서는 큰 신호를 짧은 시간에 얻는 것과 휴대성이 중요하다. 3.1절의 탐침은 반대로 분해능을 얻으려고 NV 센터 하나를 쓴다.", "4절 요지와 4.1절"],
+  ["4–5절. 연구소 밖으로", "소형 센서의 부품이 내는 열이 측정을 부정확하게 만드는 까닭은 무엇인가?", ["온도가 오르면 다이아몬드가 초록 빛을 통과시키지 않기 때문이다.", "온도가 오르면 NV 센터의 공명 진동수가 옮겨 가기 때문이다.", "온도가 오르면 질소와 빈자리가 서로 떨어져 흩어지기 때문이다.", "온도가 오르면 시료가 만드는 자기장이 사라지기 때문이다."], 1, "공명 진동수가 온도 때문에 옮겨 간 것을 센서가 자기장 때문으로 잘못 읽는다. 온도는 두 골을 같은 방향으로, 자기장은 반대 방향으로 옮긴다.", "4.1절 「열이 문제가 되는 까닭」"],
+  ["4–5절. 연구소 밖으로", "초록 빛을 광섬유로 센서에 보내는 방식은 어떤 점이 좋은가?", ["광섬유가 센서 안의 열을 빨아들여서, 큰 냉각 장치를 대신한다.", "광섬유가 초록 빛을 빨간 빛으로 바꾸어서, NV 센터가 필요 없어진다.", "광원을 센서 밖에 둘 수 있어서, 센서를 키우지 않고도 광원의 열을 피한다.", "광섬유가 마이크로파도 함께 만들어서, 마이크로파 제어부를 뺄 수 있다."], 2, "냉각 부품을 더하면 센서가 커져서 휴대하기 어렵다. 그림 6의 센서는 여기에 더해 초록 빛의 잡음을 지우는 방법(balanced detection)으로 344 pT/√Hz에 이른다.", "4.1절 「광섬유로 빛을 보내는 센서」"]
+  ];
+
+  var box=document.getElementById('quiz'),last='';
+  Q.forEach(function(q,i){
+    if(q[0]!==last){var h=document.createElement('h2');h.textContent=q[0];box.appendChild(h);last=q[0]}
+    var d=document.createElement('div');d.className='q';
+    var p=document.createElement('p');p.textContent=(i+1)+'. '+q[1];var m=document.createElement('span');m.className='mark';p.appendChild(m);d.appendChild(p);
+    q[2].forEach(function(t,k){var l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=k;l.appendChild(r);
+      var s=document.createElement('span');s.textContent=t;l.appendChild(s);d.appendChild(l)});
+    var w=document.createElement('div');w.className='why';
+    var b=document.createElement('b');b.textContent='풀이: ';w.appendChild(b);w.appendChild(document.createTextNode(q[4]+' 다시 읽을 곳: '+q[5]+'.'));d.appendChild(w);
+    box.appendChild(d);
+  });
+  var qs=box.querySelectorAll('.q'),score=document.getElementById('score');
+  document.getElementById('grade').addEventListener('click',function(){
+    var n=0,blank=0;
+    qs.forEach(function(d,i){
+      var ls=d.querySelectorAll('label'),pick=d.querySelector('input:checked'),m=d.querySelector('.mark');
+      ls.forEach(function(l){l.classList.remove('right','wrong')});
+      ls[Q[i][3]].classList.add('right');
+      if(!pick){blank++;m.textContent='고르지 않음';m.className='mark x'}
+      else if(+pick.value===Q[i][3]){n++;m.textContent='맞음';m.className='mark o'}
+      else{ls[+pick.value].classList.add('wrong');m.textContent='틀림';m.className='mark x'}
+      d.classList.add('done');d.querySelectorAll('input').forEach(function(r){r.disabled=true});
+    });
+    score.textContent=Q.length+'문제 가운데 '+n+'문제를 맞혔다'+(blank?' (고르지 않은 문제 '+blank+'개)':'')+'.';
+    fit();
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    qs.forEach(function(d){d.classList.remove('done');d.querySelector('.mark').textContent='';
+      d.querySelectorAll('label').forEach(function(l){l.classList.remove('right','wrong')});
+      d.querySelectorAll('input').forEach(function(r){r.checked=false;r.disabled=false})});
+    score.textContent='';fit();
+    try{if(frameElement)frameElement.scrollIntoView({block:'start'})}catch(e){scrollTo(0,0)}
+  });
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  // 본문의 높이로 맞추어야 "처음부터"를 누른 뒤 틀이 다시 줄어든다. 스크롤바가 생기면 폭이 바뀌므로 틀 안에서는 감춘다
+  function fit(){try{var f=frameElement;if(!f)return;document.documentElement.style.overflow='hidden';var h=Math.ceil(document.body.getBoundingClientRect().height)+'px';if(f.style.height!==h)f.style.height=h}catch(e){}}
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
