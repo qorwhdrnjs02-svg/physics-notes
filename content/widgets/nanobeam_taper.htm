@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>막대의 가늘어지는 끝이 빛을 광섬유로 넘기는 과정</title>
+<style>
+:root{--bg:#faf8f8;--ink:#2b2b2b;--mute:#727272;--line:#cfcfcf;--a:#284b63;--b:#b3541e;--g:#1f8a4c;--r:#cf2f2f;--e:#8a5cc2;--n:#d99a2b;--c:#8d8d8d;--fill:rgba(40,75,99,.12)}
+:root.dark{--bg:#161618;--ink:#ebebec;--mute:#9a9a9a;--line:#504c53;--a:#7fb0d0;--b:#e0a070;--g:#4fc07f;--r:#f0706a;--e:#b391e6;--n:#ecc452;--c:#8a8a8a;--fill:rgba(123,151,170,.2)}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 4px 6px;background:transparent;color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button[aria-pressed=true],#next{background:var(--fill);border-color:var(--a);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:8px}
+canvas{display:block;width:100%}
+.now{margin:0 0 8px;min-height:4.8em}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0 0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--a)}
+.btns span{align-self:center;font-weight:600}
+.note{margin:8px 0 0;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+.ph{color:var(--b);font-weight:600}.sx{color:var(--e);font-weight:600}
+sub{line-height:0}
+@media(max-width:480px){.now{min-height:6.4em}}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row h4{grid-column:1/-1;margin:0 0 4px;font-size:15px}.row p{margin:0;font-size:14px;line-height:1.6}.row img{display:block;width:100%;max-height:330px;object-fit:contain;background:#fff;border-radius:6px}.row .none{color:var(--mute);font-size:13px;text-align:center}
+.cap{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px;color:var(--mute);font-size:13px;text-align:center;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:480px}.grid h4{margin:0 0 4px;font-size:15px}.grid p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.pro{color:var(--g);font-weight:600}.con{color:var(--b);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font-size:13.5px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:560px){.row,.cap{grid-template-columns:1fr 1fr}.row p{grid-column:1/-1;font-size:13.5px;margin-top:4px}.cap :last-child{display:none}.row .none{grid-column:auto;margin:0}}
+</style>
+</head>
+<body>
+<div class="key"><span><i style="background:var(--r)"></i>점결함의 빛</span><span><i style="background:var(--a)"></i>다이아몬드 막대</span><span><i style="background:var(--mute)"></i>광섬유</span></div>
+<div class="btns"><button id="hold">멈추기</button></div>
+<h4 style="margin:6px 0 2px;font-size:15px">끝이 점점 가늘어지는 막대 (tapered)</h4>
+<canvas id="a" role="img" aria-label="막대가 가늘어지는 동안 빛이 막대에서 광섬유로 옮겨 가는 그림"></canvas>
+<p id="say" style="margin:2px 0 14px;font-size:14px;min-height:3.2em"></p>
+<h4 style="margin:6px 0 2px;font-size:15px">끝이 뭉툭하게 끊긴 막대</h4>
+<canvas id="b" role="img" aria-label="뭉툭한 끝에서 빛이 되돌아가고 흩어지는 그림"></canvas>
+<p style="margin:2px 0 0;font-size:14px">막대가 갑자기 끝나서, 빛이 되돌아가거나 사방으로 흩어진다. 광섬유로 넘어가는 빛은 적다.</p>
+<p class="note">위 그림의 빛 모양은 막대와 광섬유를 평평한 판 두 장으로 줄여 계산한 것이다. 아래 그림의 흩어지는 빛은 개념 그림이다. 실제 막대는 그림보다 훨씬 길고 완만하게 가늘어진다.</p>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,C={},PI=Math.PI;
+  function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}
+    root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';var s=getComputedStyle(root);['bg','ink','mute','line','a','b','g','r','e','n','c','fill'].forEach(function(k){C[k]=s.getPropertyValue('--'+k).trim()})}
+  if(parent===window)document.body.style.cssText='background:var(--bg);max-width:760px;margin:0 auto;padding:16px 12px';
+  theme();try{new MutationObserver(function(){theme();draw()}).observe(parent.document.documentElement,{attributes:true})}catch(e){}
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,g,k0,H=150;
+  // 가로 340을 기준으로 그리고 칸의 폭에 맞추어 키운다
+  function open(id){var cv=$(id),r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth;if(!w)return false;k0=Math.min(1.9,w/340);var h=Math.round(H*k0);if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.style.height=h+'px';cv.width=Math.round(w*r);cv.height=Math.round(h*r)}g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.translate((w-340*k0)/2,0);g.scale(k0,k0);return true}
+  function txt(s,x,y,c,al,sz,b){g.font=(b?'600 ':'')+(sz||13)+'px "Noto Sans KR",system-ui,sans-serif';g.textAlign=al||'left';g.fillStyle=c;g.fillText(s,x,y)}
+  function line(x1,y1,x2,y2,c,w,d){g.strokeStyle=c;g.lineWidth=w||1;g.setLineDash(d||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+  function arrow(x1,y1,x2,y2,c,w,d){var a=Math.atan2(y2-y1,x2-x1),h=5+w*1.6;line(x1,y1,x2-Math.cos(a)*h*.8,y2-Math.sin(a)*h*.8,c,w,d);g.fillStyle=c;g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-Math.cos(a-.45)*h,y2-Math.sin(a-.45)*h);g.lineTo(x2-Math.cos(a+.45)*h,y2-Math.sin(a+.45)*h);g.closePath();g.fill()}
+  function disc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function solid(p){g.fillStyle=C.fill;g.strokeStyle=C.a;g.lineWidth=1.2;g.beginPath();p.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill();g.stroke()}
+  function lens(){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.2;g.beginPath();g.ellipse(85,30,46,8,0,0,2*PI);g.fill();g.stroke();txt('대물렌즈',85,13,C.mute,'center',10.5)}
+  function spot(x,y){disc(x,y,4.2,C.b)}
+  var S0=0,now=0,Y=.5,AU='#c9a227';
+  function glow(x,y,rx,ry,a){g.save();g.translate(x,y);g.scale(1,ry/rx);var G=g.createRadialGradient(0,0,0,0,0,rx);G.addColorStop(0,C.n);G.addColorStop(1,'rgba(230,170,40,0)');g.globalAlpha=a;g.fillStyle=G;g.beginPath();g.arc(0,0,rx,0,2*PI);g.fill();g.restore()}
+  function el(x,y,r,c,w,a){g.save();g.globalAlpha=a==null?1:a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,r,r*Y,0,0,2*PI);g.stroke();g.restore()}
+  // 막대 폭 0.30 → 0 µm를 41칸으로 나눈 빛의 세로 모양 50칸씩 (아래에서 위로, 세기의 제곱근)
+  var D=atob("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"),DI=[0.95, 0.945, 0.948, 0.943, 0.937, 0.93, 0.933, 0.926, 0.919, 0.91, 0.913, 0.903, 0.893, 0.881, 0.883, 0.87, 0.855, 0.838, 0.839, 0.82, 0.799, 0.773, 0.772, 0.743, 0.71, 0.672, 0.664, 0.62, 0.57, 0.512, 0.49, 0.424, 0.352, 0.272, 0.228, 0.149, 0.084, 0.038, 0.024, 0.008, 0.0];
+  var U=60,Y0=78,Z1=110,Z2=250,T=5.6;            // 1 µm = 60칸, Y0: 막대와 광섬유가 닿은 면
+  function col(z){return z<=Z1?0:z>=Z2?40:(z-Z1)/(Z2-Z1)*40}
+  function at(c,j){var i=Math.floor(c),f=c-i,a=D.charCodeAt(i*50+j)||0,b=D.charCodeAt(Math.min(40,i+1)*50+j)||0;return (a*(1-f)+b*f)/255}
+  // 빛 무리: 가운데 zc, 너비 16칸
+  function light(f,zc,a,lo,hi){g.fillStyle=C.r;for(var z=Math.max(lo,zc-40);z<Math.min(hi,zc+40);z+=3){var e=Math.exp(-Math.pow((z-zc)/17,2))*a;if(e<.03)continue;for(var j=0;j<50;j++){var v=at(f(z),j)*e;if(v<.04)continue;g.globalAlpha=Math.min(1,v);g.fillRect(z,Y0-(-1.1+(j+1)*.04)*U,3.15,.04*U+.15)}}g.globalAlpha=1}
+  function glass(){g.fillStyle=C.fill;g.strokeStyle=C.mute;g.lineWidth=1.1;g.beginPath();g.rect(20,Y0,314,30);g.fill();g.stroke();txt('광섬유',330,Y0+44,C.mute,'right',11)}
+  function bar(p){solid(p);txt('막대',76,Y0-26,C.a,'left',11)}
+  function tap(){if(!open('a'))return;glass();bar([[20,Y0],[20,Y0-18],[Z1,Y0-18],[Z2,Y0],[Z2,Y0]]);
+    var zc=40+t/4.6*300;light(col,zc,1,20,334);disc(40,Y0-9,3.4,C.b);txt('점결함',40,Y0-26,C.b,'center',10.5);
+    // 지금 빛이 어디에 얼마나 있는지
+    var c=Math.min(40,Math.max(0,col(zc))),i=Math.floor(c),d=DI[i]+(DI[Math.min(40,i+1)]-DI[i])*(c-i);g.fillStyle=C.a;g.fillRect(90,136,160*d,8);g.fillStyle=C.mute;g.fillRect(90+160*d,136,160*(1-d),8);txt('막대 안',84,144,C.a,'right',10.5);txt('막대 밖',256,144,C.mute,'left',10.5);
+    var n=zc<Z1-6?0:zc<Z2-12?1:2;$('say').innerHTML=['<b>1. 굵은 곳</b>: 막대가 빛을 안에 붙잡는다. 빛은 막대를 따라간다.','<b>2. 가늘어지는 곳</b>: 막대가 빛을 안에 붙잡지 못한다. 빛이 막대 밖으로 퍼지며 광섬유 쪽으로 옮겨 간다.','<b>3. 막대가 끝난 곳</b>: 빛이 이미 광섬유 안에 있다. 막대가 끝나도 잃는 빛이 적다.'][n]}
+  function blunt(){if(!open('b'))return;var E=180,i,zc=40+t/4.6*300;glass();bar([[20,Y0],[20,Y0-18],[E,Y0-18],[E,Y0]]);light(function(){return 0},zc,1,20,E);
+    var q=zc-E;if(q>-10){light(function(){return 0},E-q,.5,20,E);light(function(){return 40},zc,.28,E,334);for(i=0;i<3;i++){var r=q+10-i*13;if(r<4||r>95)continue;g.save();g.beginPath();g.rect(0,0,340,150);g.clip();g.globalAlpha=.85*(1-r/95);g.strokeStyle=C.r;g.lineWidth=2;g.beginPath();g.arc(E,Y0-9,r,-PI*.62,PI*.42);g.stroke();g.restore()}}
+    disc(40,Y0-9,3.4,C.b);txt('점결함',40,Y0-26,C.b,'center',10.5);if(q>10&&q<100){txt('되돌아가는 빛',E-34,Y0-26,C.ink,'center',10.5);txt('흩어지는 빛',E+92,Y0-50,C.ink,'center',10.5)}}
+  function draw(){tap();blunt()}
+  var held=still,t=still?2.1:0;
+  function go(q){t=q;now=t;draw();$('hold').textContent=held?'다시 움직이기':'멈추기'}
+  $('hold').onclick=function(){held=!held;go(t)};
+  // 끼워진 틀의 높이를 내용에 맞춘다 (같은 사이트 안에서만 된다)
+  // 틀 안에 스크롤바가 생기면 폭이 줄고 그림 높이가 바뀌어 떨리므로, 높이를 맞출 수 있을 때는 스크롤바를 두지 않는다
+  function fit(){try{var f=frameElement;if(!f)return;root.style.overflow='hidden';var h=Math.ceil(document.body.getBoundingClientRect().height)+'px';if(f.style.height!==h)f.style.height=h}catch(e){}}
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+  addEventListener('load',function(){draw();fit()});var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw();fit()}});
+  go(t);
+  var prev=0;function tick(now){var dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;if(!held)go((t+dt)%T);requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);
+  window.LD=function(q){held=true;go(q)};
+})();
+</script>
+</body>
+</html>

@@ -118,7 +118,7 @@ function draw(t){
 }
 var root=document.documentElement;function theme(){var d=false;try{if(parent===window)throw 0;d=parent.document.documentElement.getAttribute('saved-theme')==='dark'}catch(e){d=matchMedia('(prefers-color-scheme: dark)').matches}root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light'}
 theme();try{new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true})}catch(e){}
-function fit(){try{if(frameElement)frameElement.style.height=document.body.offsetHeight+'px'}catch(e){}}addEventListener('load',fit);addEventListener('resize',fit);
+function fit(){try{if(frameElement){document.documentElement.style.overflow='hidden';frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().bottom+scrollY)+'px'}}catch(e){}}addEventListener('load',fit);addEventListener('resize',fit);
 var T=0,held=matchMedia('(prefers-reduced-motion: reduce)').matches,film=/film/.test(location.hash),R0=document.getElementById('t');R0.max=DUR-.05;
 document.getElementById('hold').onclick=function(){held=!held;this.textContent=held?'다시 움직이기':'멈추기'};
 if(held)document.getElementById('hold').textContent='다시 움직이기';
